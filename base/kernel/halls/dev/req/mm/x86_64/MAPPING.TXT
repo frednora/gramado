@@ -1,0 +1,289 @@
+================================================================================
+ KERNEL MEMORY MAP - REGIONS IN USE AND FREE MARGIN
+================================================================================
+ Sources : x64gpa.h (physical addresses), x64gva.h (virtual addresses)
+ Purpose : Quick lookup of what is already mapped and where there is room.
+
+ IMPORTANT CAVEATS
+ - Built ONLY from the two headers. The page-table setup code (pages.c etc.)
+   was not available, so the VA <-> PA relationship for the 0x30000000 window
+   is INFERRED from names and comments, not confirmed.
+ - Many regions have no SIZE #define. Where the size is unknown it is marked
+   "?" and the "max" is the distance to the next known region.
+ - "Free" here means "not mentioned in the headers", not "verified unused".
+
+ STATUS LEGEND
+   USED     defined and (apparently) in use
+   RESERVED claimed in a comment/define but purpose is future or partial
+   DANGER   in use but flagged as unsafe/conflicting in the source comments
+   FREE     nothing defined here
+   TEST     #test / #todo candidate, not in use yet
+   (?)      size or detail not stated in the headers
+
+
+================================================================================
+ PART 1 - PHYSICAL MEMORY MAP (x64gpa.h)
+================================================================================
+
+ -- 0 - 1 MB : legacy / real-mode area -----------------------------------------
+
+ START       END         SIZE     STATUS  NAME / USE
+ ----------  ----------  -------  ------  -------------------------------------
+ 0x00000000  0x000003FF  1 KB     USED    Real-mode IVT (REALMODE_IVT)
+ 0x00000400  0x000004FF  256 B    USED    BIOS Data Area (BDA)
+ 0x00000500  0x000005FF  256 B    FREE    REALMODE_FREEAREA
+ 0x00000600  0x000007FF  512 B    USED    MBR_ADDRESS (kernel loads MBR here)
+ 0x00000800  0x000009FF  512 B    USED    VOLUME1/2_VBR_ADDRESS (MBR + 0x200)
+ 0x00000A00  0x00000FFF  ~1.5 KB  FREE    unassigned
+ 0x00001000  0x0001FFFF  124 KB   DANGER  ____DANGER_TABLE_POINTER_HEAP_BASE
+                                           31 x 4 KB page tables/dirs
+                                           (get_table_pointer_va, paging.c)
+                                           Overlaps the 0x7C00 boot sector
+                                           area and abuts the AP trampoline.
+ 0x00020000  0x00028FFF  36 KB    DANGER  ____DANGER_TRAMPOLINE_CODE_BASE
+                                           (shared area at 0x20100)
+ 0x00029000  0x00029FFF  4 KB (?) DANGER  ____DANGER_TRAMPOLINE_CODE_SIGNATURE
+ 0x0002A000  0x0002FFFF  24 KB    FREE    unassigned
+ 0x00030000  0x0006FFFF  256 KB   USED    FAT_ADDRESS (VOLUME1_FAT). Real FAT
+                                           size not stated; 256 KB = max
+                                           before the rootdir.
+ 0x00070000  0x00073FFF  16 KB    USED    ROOTDIR_ADDRESS (512 entries x 32 B)
+ 0x00074000  0x0007CFFF  36 KB    FREE    unassigned
+ 0x0007D000  0x0007FFFF  12 KB    TEST    candidate PML4 (7D000), PDPT (7E000),
+                                           PD (7F000) "for safety" - NOT in use
+ 0x00080000  0x0008FFFF  64 KB    FREE    unassigned (header: conservative
+                                           limit for safe allocs is 0x80000)
+ 0x00090000  0x00099FFF  40 KB(?) DANGER  BOOTBLOCK_PA (0x90000), size not given
+ 0x0009A000  0x0009AFFF  4 KB     DANGER  KERNEL_PD_PA   (PML2)
+ 0x0009B000  0x0009BFFF  4 KB     DANGER  KERNEL_PDPT_PA (PML3)
+ 0x0009C000  0x0009CFFF  4 KB     DANGER  KERNEL_PML4_PA (PML4)
+ 0x0009D000  0x0009FBFF  ~11 KB   FREE    unassigned, but inside EBDA danger
+                                           zone
+ 0x0009FC00  0x0009FFFF  1 KB+    DANGER  EBDA (size varies by firmware);
+                                           boot loader stack probably ~0x9FFF0
+ 0x000A0000  0x000BFFFF  128 KB   USED    Video memory window
+                                           VGA/EGA_PA 0xA0000
+                                           MDA/HGC_PA 0xB0000
+                                           CGA_PA     0xB8000
+ 0x000C0000  0x000EFFFF  192 KB   USED    Video ROM / expansion ROMs
+                                           (BIOS_STUFF = 0xC0000)
+ 0x000F0000  0x000FFFFF  64 KB    USED    System BIOS (BIOS_ROM = 0xF0000)
+
+ -- 1 MB - 32 MB : kernel and pools ---------------------------------------------
+
+ START       END         SIZE     STATUS  NAME / USE
+ ----------  ----------  -------  ------  -------------------------------------
+ 0x00100000  0x002FFFFF  2 MB     USED    KERNEL_BASE_PA - kernel image, heap
+                                           and stack (header: "mapped 2MB").
+                                           End address inferred.
+ 0x00300000  0x003FFFFF  1 MB     RESERVED "Reserved to extend kernel image"
+                                           (2 MB mark comment)
+ 0x00400000  0x00FFFFFF  12 MB(?) USED    HEAPPOOL_BASE_PA (0x400000).
+                                           Size not defined; max 12 MB up to
+                                           the 16 MB block. Comments at 6, 8,
+                                           10, 12, 14 MB still say "reserved
+                                           for kernel image".
+ 0x01000000  0x011FFFFF  2 MB     USED    HEAPPOOL_PA (64 procs x 32 KB)
+ 0x01200000  0x013FFFFF  2 MB     USED    EXTRAHEAP1_PA  (18 MB)
+ 0x01400000  0x015FFFFF  2 MB     USED    EXTRAHEAP2_PA  (20 MB)
+ 0x01600000  0x017FFFFF  2 MB     USED    EXTRAHEAP3_PA  (22 MB)
+ 0x01800000  0x019FFFFF  2 MB     USED    PAGEDPOOL1_PA  (24 MB) = PAGEDPOOL_PA
+ 0x01A00000  0x01BFFFFF  2 MB     RESERVED PAGEDPOOL2_PA (26 MB)
+ 0x01C00000  0x01DFFFFF  2 MB     RESERVED PAGEDPOOL3_PA (28 MB)
+ 0x01E00000  0x01FFFFFF  2 MB     RESERVED PAGEDPOOL4_PA (30 MB)
+   (Slot sizes of 2 MB are inferred from the 0x200000 spacing.)
+   (Only PAGEDPOOL1 has a VA window; see Part 2.)
+
+ -- 32 MB - 4 GB ------------------------------------------------------------------
+
+ START       END         SIZE     STATUS  NAME / USE
+ ----------  ----------  -------  ------  -------------------------------------
+ 0x02000000  0x02FFFFFF  ~8 MB    USED    USER_BASE_PA - Init process (loaded
+                                           at 32 MB phys / 2 MB virt).
+                                           34, 36, 38 MB reserved to extend it.
+ 0x02600000  0x03FFFFFF  ~26 MB   FREE    40..62 MB listed as empty; "probably
+                                           reserve for init" (undecided)
+ 0x04000000  0x07FFFFFF  <=64 MB  USED    PERMANENT_TABLE_POOL_PA (64 MB).
+                                           Size not defined; max 64 MB before
+                                           the frame table.
+ 0x08000000  0x0F7FFFFF  120 MB   USED    FRAMETABLE_START_PA .. FRAMETABLE_END_PA
+ 0x0F800000  0x0FFFFFFF  8 MB     FREE    gap kept after the frame table end
+ 0x10000000  0x1FFFFFFF  256 MB   FREE    "Free area" (256 MB mark)
+ 0x20000000  0x2FFFFFFF  <=256 MB USED    NEW_BACKBUFFER_PA (512 MB mark), #test
+                                           Size not defined; max 256 MB.
+ 0x30000000  0x3FFFFFFF  256 MB   FREE    Only a "768mb mark" comment.
+                                           (NOTE: VA 0x30000000 is a VIRTUAL
+                                           alias; do not confuse with PA.)
+ 0x40000000  0x7FFFFFFF  <=1 GB   TODO    BACKBUFFER_1GB_MARK_PA, big backbuffer
+                                           not implemented yet
+ 0x80000000  0xBFFFFFFF  1 GB     FREE    __2GB_MARK_PA only a marker
+ 0xC0000000  0xFEBFFFFF  ~1 GB    FREE    __3GB_MARK_PA marker. PCI BARs and the
+                                           VBE LFB physical address normally
+                                           live in this hole (address is dynamic,
+                                           from the VBE mode info block).
+ 0xFEC00000  0xFEC00FFF  4 KB     USED    __IOAPIC_PA
+ 0xFEE00000  0xFEE00FFF  4 KB     USED    __LAPIC_PA
+
+
+================================================================================
+ PART 2 - VIRTUAL MEMORY MAP (x64gva.h)
+================================================================================
+
+ -- 0 - 64 MB : identity-style low area and user area ----------------------------
+
+ START       END         SIZE     STATUS  NAME / USE
+ ----------  ----------  -------  ------  -------------------------------------
+ 0x00000000  0x001FFFFF  2 MB     USED    RING0AREA_VA (0). Low area, 1:1 with
+                                           PA for the first MB (per header).
+                                           Contains the items below.
+   0x00000600                              MBR_ADDRESS_VA
+   0x00000800                              VOLUME1/2_VBR_ADDRESS_VA
+   0x00001000                              table pointer heap (see DANGER above)
+   0x00030000                              VOLUME1/2_FAT_ADDRESS_VA
+   0x00070000                              VOLUME1/2_ROOTDIR_ADDRESS_VA
+   0x0009C000                              KERNEL_PML4_VA
+ 0x00200000  0x003FFFFF  2 MB     USED    RING3AREA_VA (FLOWERTHREAD_BASE)
+   0x00201000                              FLOWERTHREAD_ENTRYPOINT
+   0x003FFFF0                              FLOWERTHREAD_STACK
+ 0x00400000  0x03FFFFFF  <=60 MB  USED    HEAPPOOL_BASE_VA. Size not defined.
+                                           "Big unused space" up to the table
+                                           pool.
+ 0x04000000  0x0FFFFFFF  192 MB   USED    PERMANENT_TABLE_POOL_VA at 0x04000000.
+                                           Size not defined; rest of range is
+                                           unassigned.
+ 0x10000000  0x1FFFFFFF  256 MB   FREE    "free" per comment (256 MB mark)
+ 0x20000000  0x2FFFFFFF  <=256 MB USED    NEW_BACKBUFFER_VA (512 MB), #test.
+                                           Size not defined.
+
+ -- 768 MB window (0x30000000 and up) --------------------------------------------
+
+ START       END         SIZE     STATUS  NAME / USE
+ ----------  ----------  -------  ------  -------------------------------------
+ 0x30000000  0x300FFFFF  1 MB     USED    KERNELIMAGE_VA
+                                           entry point 0x30001000
+ 0x30100000  0x301CFFFF  832 KB   USED    KERNEL_HEAP_START .. KERNEL_HEAP_END
+ 0x301D0000  0x301DFFFF  64 KB    FREE    gap between heap and stack (guard)
+ 0x301E0000  0x301FFFFF  128 KB   USED    KERNEL_STACK_END .. KERNEL_STACK_START
+                                           (start = 0x301FFFF0)
+ 0x30200000  0x303FFFFF  2 MB (?) USED    FRONTBUFFER_VA (VESA LFB)
+                                           user-accessible, WC/UC, NX
+ 0x30400000  0x305FFFFF  2 MB     RESERVED BACKBUFFER_VA (commented out in the
+                                           header; slot currently unused)
+ 0x30600000  0x307FFFFF  2 MB     USED    PAGEDPOOL_VA (512 pages)
+ 0x30800000  0x309FFFFF  2 MB     USED    HEAPPOOL_VA
+ 0x30A00000  0x30BFFFFF  2 MB     USED    EXTRAHEAP1_VA
+ 0x30C00000  0x30DFFFFF  2 MB     USED    EXTRAHEAP2_VA (slab, part 1)
+ 0x30E00000  0x30FFFFFF  2 MB     USED    EXTRAHEAP3_VA (slab, part 2)
+ 0x31000000  0x311FFFFF  2 MB     FREE    marked "free :)" in the header
+ 0x31200000  0x313FFFFF  2 MB (?) USED    NIC_INTEL_E1000_VA (BAR, UC, NX)
+ 0x31400000  0x315FFFFF  2 MB (?) USED    LAPIC_VA   (MMIO, UC, NX, 4 KB pages)
+ 0x31600000  0x317FFFFF  2 MB (?) USED    IOAPIC_VA  (MMIO, UC, NX, 4 KB pages)
+ 0x31800000  0x319FFFFF  2 MB (?) USED    RSDT_VA / XSDT_VA (ACPI tables;
+                                           MADT/FADT not yet given addresses)
+ 0x31A00000  0x33FFFFFF  38 MB    FREE    "some free virtual addresses here"
+ 0x34000000  0x341FFFFF  2 MB (?) USED    AHCI_CONTROLLER_VA
+ 0x34200000  0x35FFFFFF  30 MB    FREE    unassigned
+ 0x36000000  open        ?        USED    SHBUFFER_BASE_VA - sequence of 2 MB
+                                           shared user-mode canvases. Number of
+                                           canvases not stated; grows upward.
+ 0x37000000+ ...         ...      FREE    nothing defined above SHBUFFER
+
+
+================================================================================
+ PART 3 - VA <-> PA CORRESPONDENCE
+================================================================================
+
+ IDENTITY (VA == PA)
+   0x00000600 MBR/VBR        0x00001000 table heap     0x00030000 FAT
+   0x00070000 rootdir        0x0009C000 kernel PML4
+   0x00400000 HEAPPOOL_BASE  0x04000000 PERMANENT_TABLE_POOL
+   0x20000000 NEW_BACKBUFFER
+
+ ALIASED (VA differs from PA)
+   VA 0x30000000 KERNELIMAGE   -> PA 0x00100000 region (KERNEL_BASE_PA)  (inferred)
+   VA 0x30600000 PAGEDPOOL     -> PA 0x01800000 (PAGEDPOOL1_PA)
+   VA 0x30800000 HEAPPOOL      -> PA 0x01000000 (HEAPPOOL_PA)
+   VA 0x30A00000 EXTRAHEAP1    -> PA 0x01200000
+   VA 0x30C00000 EXTRAHEAP2    -> PA 0x01400000
+   VA 0x30E00000 EXTRAHEAP3    -> PA 0x01600000
+   VA 0x00200000 RING3AREA     -> PA 0x02000000 (USER_BASE_PA, init process)
+   VA 0x30200000 FRONTBUFFER   -> PA = VBE LFB base (dynamic, not in the headers)
+   VA 0x31400000 LAPIC         -> PA 0xFEE00000
+   VA 0x31600000 IOAPIC        -> PA 0xFEC00000
+   VA 0x31200000 NIC E1000     -> PA from PCI BAR (dynamic)
+   VA 0x34000000 AHCI          -> PA from PCI BAR (dynamic)
+   VA 0x31800000 RSDT/XSDT     -> PA from ACPI RSDP (dynamic)
+
+
+================================================================================
+ PART 4 - FREE SPACE / MARGIN FOR FUTURE MAPPINGS
+================================================================================
+
+ PHYSICAL (largest first)
+   0x80000000 - 0xBFFFFFFF   1 GB    unassigned
+   0x30000000 - 0x3FFFFFFF   256 MB  unassigned
+   0x10000000 - 0x1FFFFFFF   256 MB  "Free area"
+   0x40000000 - 0x7FFFFFFF   1 GB    only TODO big backbuffer
+   0x02600000 - 0x03FFFFFF   ~26 MB  (40..62 MB) undecided
+   0x0F800000 - 0x0FFFFFFF   8 MB    gap after frame table
+   0x00300000 - 0x003FFFFF   1 MB    reserved "extend kernel", unused
+   Low memory: 0x2A000-0x2FFFF (24 KB), 0x74000-0x7CFFF (36 KB),
+               0x80000-0x8FFFF (64 KB) - all small and in the risky area.
+
+ VIRTUAL (0x30000000 window)
+   0x31A00000 - 0x33FFFFFF   38 MB   best place for new device/MMIO slots
+   0x34200000 - 0x35FFFFFF   30 MB
+   0x30400000 - 0x305FFFFF   2 MB    BACKBUFFER slot (commented out)
+   0x31000000 - 0x311FFFFF   2 MB    explicitly free
+   0x301D0000 - 0x301DFFFF   64 KB   heap/stack gap (keep as guard)
+   0x37000000 and above      free until you decide on an upper limit
+
+ VIRTUAL (low area)
+   0x10000000 - 0x1FFFFFFF   256 MB  free
+   0x04000000 - 0x0FFFFFFF   up to 192 MB minus the table-pool size
+
+
+================================================================================
+ PART 5 - CONFLICTS / OPEN ISSUES SPOTTED IN THE HEADERS
+================================================================================
+
+ 1. Table heap (0x1000-0x1FFFF, 31 tables) vs AP trampoline (0x20000):
+    already flagged #bugbug in the source. The heap also covers 0x7C00-0x7DFF
+    (old bootloader location) - fine only if that code is no longer needed.
+ 2. Kernel PD/PDPT/PML4 (0x9A000-0x9CFFF) and BOOTBLOCK (0x90000) are inside
+    the firmware danger zone (EBDA, PXE, stacks). Candidate move: 0x7D000-0x7F000.
+ 3. FAT and ROOTDIR for VOLUME1 and VOLUME2 share the same address.
+    FAT size is not defined (max 256 KB before the rootdir).
+ 4. Two "HEAPPOOL" names: HEAPPOOL_BASE (4 MB, identity) and HEAPPOOL (PA 16 MB,
+    VA 0x30800000). Easy to confuse.
+ 5. HEAPPOOL_BASE at 4 MB has no size, while comments at 4/6/8/10/12/14 MB still
+    say "reserved to extend kernel image". The kernel VA window is only 2 MB.
+ 6. PAGEDPOOL2..4 have physical addresses but no VA windows.
+ 7. Frontbuffer slot: FRONTBUFFER_VA has only 2 MB before the commented-out
+    BACKBUFFER_VA; the next USED region is 0x30600000 (4 MB away). A 1024x768x32
+    LFB (3 MB) fits only if the backbuffer slot stays unused. Larger modes
+    (e.g. 1920x1080x32 = ~8 MB) would run into PAGEDPOOL_VA.
+ 8. Comments for __IOAPIC_PA and __LAPIC_PA have their descriptions swapped.
+ 9. "0x000B0000 - 0x000B7777" in the legacy map is probably meant to be 0xB7FFF.
+10. KERNEL_PML4_VA and MBR_ADDRESS_VA etc. assume identity mapping below 1 MB;
+    keep that mapping stable.
+
+
+================================================================================
+ PART 6 - SUGGESTED CONVENTIONS FOR NEW MAPPINGS
+================================================================================
+
+ - Take new kernel VA slots from 0x31A00000 upward in 2 MB steps and register
+   each one in x64gva.h with a size #define (e.g. NAME_VA / NAME_SIZE).
+ - Device BARs / MMIO: RW, NX, UC, 4 KB pages (no large pages).
+   Framebuffers: RW, NX, WC if supported.
+ - Add a *_SIZE #define for every region that is "(?)" above; it turns this
+   document into something that can be checked automatically.
+ - Prefer physical space above 1 MB. Do not add new structures to 0x80000-0xFFFFF.
+ - Keep at least one unmapped guard slot between stacks/heaps and other regions.
+ - Re-evaluate the ranges in Part 1 once the page-table setup code is reviewed,
+   since the aliases in Part 3 are inferred.
+
+================================================================================
+ END
+================================================================================

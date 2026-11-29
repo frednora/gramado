@@ -168,7 +168,6 @@ int mm_is_page_aligned_va(unsigned long va);
 void pages_calc_mem (void);
 
 
-
 // ============================================================
 // LIMITATION NOTICE:
 //
@@ -207,8 +206,6 @@ int
 mm_map_2mb_region_in_pd0(
     unsigned long pa,
     unsigned long va );
-
-
 
 
 //

@@ -3,6 +3,42 @@
 // Global virtual addresses.
 // Created by Fred Nora.
 
+// #todo
+//
+// ---- LIMITATIONS ----
+// With a single PML4 entry, a single PDPT entry and one PD, 
+// your whole virtual address space is 0x00000000 to 0x3FFFFFFF.
+//
+// How to grow later: 
+// Point PDPT entries 1 to 3 at new 4KB PDs. 
+// Each one adds another 1GB of virtual space, up to 4GB.
+//
+
+// #ps:
+// Each level covers a fixed amount: 
+// a PML4 entry 512 GB, 
+// a PDPT entry   1 GB, 
+// a PD   entry   2 MB, and 
+// a PT   entry   4 KB.
+
+// Possibilities to expand virtual memory:
+//
+// 1 - Add more PDPT entries (easiest). 
+//     Stay in PML4 entry 0 and fill PDPT entries 1, 2 and 3 with new 4 KB PDs, 
+//     each mapped with 2 MB pages.
+//
+// 2 - Kernel in the top 2 GB (PML4 entry 511, PDPT entry 510). 
+//     This gives the address 0xFFFFFFFF80000000, which is the usual 
+//     higher-half kernel.
+//
+// 3 - Direct map of physical memory (for example PML4 entry 256, at 0xFFFF800000000000). 
+//     All RAM is mapped at a fixed offset, so converting a physical address to a virtual one 
+//     is pa + base. That removes most hand-picked aliases (tables, frame table, pools) and 
+//     lets you use 1 GB pages if CPUID supports them. Linux works this way.
+// 
+
+
+
 #ifndef __MM_GVA_H
 #define __MM_GVA_H    1
 

@@ -576,7 +576,6 @@ See: https://wiki.osdev.org/Memory_Map_(x86)
 // ====================================================
 //
 
-
 // Physical region
 struct x64_physical_region_d 
 {
@@ -586,13 +585,5 @@ struct x64_physical_region_d
     int type;
 };
 
-
 #endif    
-
-
-
-
-
-
-
 

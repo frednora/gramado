@@ -1,0 +1,410 @@
+Design note: paging expansion
+
+================================================================================
+ DESIGN NOTE - GROWING THE KERNEL VIRTUAL ADDRESS SPACE (x86-64 PAGING)
+================================================================================
+ Status  : proposal / reference for future implementation
+ Related : x64gva.h, x64gpa.h, memory_map.txt, pages.c
+ Goal    : explain why the current layout is limited to 1 GB of virtual space,
+           list the common ways to grow it, and recommend a safe order.
+
+
+================================================================================
+ 1. CURRENT SITUATION
+================================================================================
+
+ The kernel uses ONE entry at each upper level:
+
+   CR3 --> PML4 (4 KB, at PA 0x9C000)
+             [0]        --> PDPT (PA 0x9B000)
+             [1..511]   not present
+                               [0]       --> PD (PA 0x9A000), 512 x 2 MB pages
+                               [1..511]  not present
+
+ Result: virtual addresses 0x00000000 - 0x3FFFFFFF (1 GB) are the ONLY ones
+ that can be mapped. Anything at 0x40000000 or above has no table behind it.
+
+ Practical consequences today:
+   - SHBUFFER_BASE_VA (0x36000000) is the last mapped region. Its ceiling is the
+     end of the PD: 0x3FFFFFFF  ->  PD entries 432..511 = 160 MB = 80 canvases
+     of 2 MB at most.
+   - A virtual alias for the 1 GB backbuffer (BACKBUFFER_1GB_MARK_PA) is
+     impossible: it would fill the whole address space.
+   - Kernel, user, device, MMIO and shared buffers all compete in the same GB.
+
+
+================================================================================
+ 2. PAGING BASICS (QUICK REFERENCE)
+================================================================================
+
+ 2.1 How a 48-bit virtual address is split
+
+   bit 63      48 47     39 38     30 29     21 20     12 11          0
+       +---------+---------+---------+---------+---------+-------------+
+       | sign    | PML4    | PDPT    | PD      | PT      | page offset |
+       | extend  | index   | index   | index   | index   |             |
+       +---------+---------+---------+---------+---------+-------------+
+                   9 bits    9 bits    9 bits    9 bits     12 bits
+
+   With a 2 MB page the PD entry is the leaf: PT index + offset = 21 bits.
+   With a 1 GB page the PDPT entry is the leaf: PD+PT index + offset = 30 bits.
+
+   C helpers:
+     #define PML4_INDEX(va)  (((va) >> 39) & 0x1FF)
+     #define PDPT_INDEX(va)  (((va) >> 30) & 0x1FF)
+     #define PD_INDEX(va)    (((va) >> 21) & 0x1FF)
+     #define PT_INDEX(va)    (((va) >> 12) & 0x1FF)
+
+ 2.2 What each level covers
+
+   Level   Entries   One entry covers   Whole table covers
+   ------  -------   ----------------   ------------------
+   PML4    512       512 GB             256 TB
+   PDPT    512       1 GB               512 GB
+   PD      512       2 MB               1 GB
+   PT      512       4 KB               2 MB
+
+   Rule of thumb:
+     - one more PD   = +1 GB of address space   (one new PDPT entry)
+     - one more PDPT = +512 GB                   (one new PML4 entry)
+
+ 2.3 Canonical addresses (48-bit mode)
+
+   0x0000000000000000 +-------------------------+
+                      |  LOWER HALF             |  PML4 entries 0..255
+                      |  (user space by         |  128 TB
+                      |   convention)           |
+   0x00007FFFFFFFFFFF +-------------------------+
+                      |  NON-CANONICAL HOLE     |  any access = #GP
+   0xFFFF800000000000 +-------------------------+
+                      |  UPPER HALF             |  PML4 entries 256..511
+                      |  (kernel by convention) |  128 TB
+   0xFFFFFFFFFFFFFFFF +-------------------------+
+
+   First address of some PML4 entries:
+     [0]   0x0000000000000000      [256]  0xFFFF800000000000
+     [1]   0x0000008000000000      [257]  0xFFFF808000000000
+     [510] 0xFFFFFF0000000000      [511]  0xFFFFFF8000000000
+   Top 2 GB of memory: PML4[511] + PDPT[510] = 0xFFFFFFFF80000000.
+
+ 2.2 Entry bits that matter for design
+
+   Bit   Name   Meaning / design use
+   ----  -----  ------------------------------------------------------------
+   0     P      present
+   1     RW     writable
+   2     US     user accessible (must be 1 at EVERY level for ring3 access)
+   3     PWT    write-through  \  together with PAT select the cache type
+   4     PCD    cache disable  /  (UC for MMIO, WC for framebuffers)
+   7     PS     page size: 2 MB at PD level, 1 GB at PDPT level
+   8     G      global (not flushed on CR3 reload; good for kernel pages)
+   63    NX     no-execute (needs EFER.NXE)
+   Write-Combining needs the IA32_PAT MSR programmed; the PAT index is chosen by
+   PAT/PCD/PWT bits of the leaf entry.
+
+ 2.3 Feature checks (CPUID)
+   - 1 GB pages : CPUID 0x80000001, EDX bit 26 (Page1GB)
+   - NX         : CPUID 0x80000001, EDX bit 20
+   - Global     : CPUID 1, EDX bit 13 (PGE), enable in CR4
+   - PCID       : CPUID 1, ECX bit 17 (optional, reduces TLB flushes)
+
+
+================================================================================
+ 3. EXPANSION OPTIONS
+================================================================================
+
+ ----------------------------------------------------------------------------
+ OPTION A - MORE PD TABLES IN THE SAME PML4 ENTRY   (easiest, lowest risk)
+ ----------------------------------------------------------------------------
+
+   Keep PML4[0]. Fill PDPT[1], PDPT[2], PDPT[3] with new PDs.
+
+     PML4[0] --> PDPT
+                   [0] --> PD0  (0x00000000 - 0x3FFFFFFF)   exists today
+                   [1] --> PD1  (0x40000000 - 0x7FFFFFFF)   new
+                   [2] --> PD2  (0x80000000 - 0xBFFFFFFF)   new
+                   [3] --> PD3  (0xC0000000 - 0xFFFFFFFF)   new
+
+   Steps:
+     1. Allocate a zeroed 4 KB page (physical address must end in 0x000).
+     2. Fill 512 entries as 2 MB pages (P | RW | PS, plus NX/US as needed).
+     3. Write the PD address + flags into PDPT[n].
+     4. Reload CR3 (or invlpg) if the range was touched before.
+
+   Benefits : +1 GB per PD, nothing existing moves, trivial to implement.
+   Limits   : everything stays in the low half, user and kernel still share one
+              big flat space. Up to 512 GB total inside PML4[0].
+   Breaking : none.
+
+ ----------------------------------------------------------------------------
+ OPTION B - HIGHER-HALF KERNEL (TOP 2 GB: PML4[511] / PDPT[510])
+ ----------------------------------------------------------------------------
+
+   The kernel image, heap and stack live at 0xFFFFFFFF80000000 and above.
+   The whole lower half becomes free for user programs.
+
+     PML4[0]   --> user space (per process)
+     PML4[511] --> PDPT_KERNEL
+                     [510] --> PD  0xFFFFFFFF80000000 - 0xFFFFFFFFBFFFFFFF
+                     [511] --> PD  0xFFFFFFFFC0000000 - 0xFFFFFFFFFFFFFFFF
+
+   Why the top 2 GB: with -mcmodel=kernel the compiler assumes all kernel
+   symbols fit in a signed 32-bit offset, which is exactly this range.
+
+   Steps:
+     1. Relink the kernel for 0xFFFFFFFF80000000 + offset (linker script,
+        -mcmodel=kernel).
+     2. During early boot build the new PDPT/PD while still running at the old
+        address, then add PML4[511].
+     3. Jump to the high address (absolute jump through a register).
+     4. Remove or reuse the old low mapping afterwards.
+
+   Benefits : clean user/kernel separation, user space is huge and independent,
+              the kernel half can be shared by every process.
+   Costs    : linker script, boot code, every address in x64gva.h changes.
+              User-visible items (LFB, shared canvases) cannot stay in the
+              kernel half; the US bit must be set at every level for ring3.
+   Breaking : yes (boot path, linker script, all hard-coded kernel VAs).
+
+ ----------------------------------------------------------------------------
+ OPTION C - DIRECT MAP OF ALL PHYSICAL MEMORY (e.g. PML4[256])
+ ----------------------------------------------------------------------------
+
+   Map every physical page at a fixed offset:
+
+        virtual = physical + DIRECT_MAP_BASE   (0xFFFF800000000000)
+
+   Use 2 MB pages, or 1 GB pages when CPUID reports them.
+
+     PML4[256] --> PDPT_DIRECT
+                     [0] --> 0xFFFF800000000000  = PA 0x00000000 (1 GB)
+                     [1] --> 0xFFFF800040000000  = PA 0x40000000 (1 GB)
+                     ... (one entry per GB of RAM)
+
+   What it replaces: the hand-picked aliases for the page-table pool, frame
+   table, heap pool, extra heaps, paged pools and backbuffer. All of them
+   become  PA_TO_DIRECT(pa)  with no per-region VA slot needed.
+
+     #define DIRECT_MAP_BASE   0xFFFF800000000000UL
+     #define PA_TO_DIRECT(pa)  ((void *)((unsigned long)(pa) + DIRECT_MAP_BASE))
+     #define DIRECT_TO_PA(va)  ((unsigned long)(va) - DIRECT_MAP_BASE)
+
+   Benefits : trivial PA<->VA conversion, page tables are always reachable,
+              works with any amount of RAM (one PML4 entry = 512 GB).
+   Costs    : needs the upper half to exist (Option B or a minimal upper half).
+              MMIO above RAM (LAPIC, IOAPIC, PCI BARs) is not part of RAM and
+              still needs its own UC mappings.
+   Breaking : medium (pool access code changes, but old aliases can remain
+              during the transition).
+
+ ----------------------------------------------------------------------------
+ OPTION D - RECURSIVE PAGE-TABLE MAPPING (one self-referencing PML4 entry)
+ ----------------------------------------------------------------------------
+
+   One PML4 entry points back to the PML4 itself, e.g. PML4[510]. Then all
+   tables of the current address space appear in a fixed window:
+
+     window base  = 0xFFFFFF0000000000          (512 GB window for R = 510)
+     PML4 itself  = 0xFFFFFF7FBFDFE000
+
+   Benefits : edit any page table without a direct map, very small code.
+   Costs    : uses one PML4 entry, only shows the CURRENT CR3; other address
+              spaces need a temporary mapping.
+   Breaking : none, can be added at any time.
+   Note     : if you build Option C, this is optional.
+
+ ----------------------------------------------------------------------------
+ OPTION E - DEDICATED KERNEL "DYNAMIC" AREAS (a vmalloc-style region)
+ ----------------------------------------------------------------------------
+
+   Reserve whole PDPT slices (1 GB each) for kinds of mappings, instead of
+   hand-placing every device:
+
+     PML4[257] --> PDPT_KDYN
+                     [0] device and MMIO window (BARs, LAPIC, IOAPIC, ACPI, AHCI)
+                     [1] framebuffers and backbuffers
+                     [2] kernel heaps and slab areas
+                     [3] shared buffers and per-thread kernel stacks
+                     ...
+
+   Each slice is filled by a simple allocator (bump or bitmap). Adding a device
+   no longer needs a new #define in x64gva.h, only an allocation call.
+
+   Benefits : no manual slot hunting, easy guard pages between mappings.
+   Costs    : needs an allocator and a table of live mappings.
+   Breaking : none, can be done on top of any option above.
+
+ ----------------------------------------------------------------------------
+ OPTION F - 4 KB PAGES WHERE NEEDED (split large pages)
+ ----------------------------------------------------------------------------
+
+   2 MB pages are fast and simple, but one attribute covers 2 MB. Use a PT
+   (4 KB pages) where finer control is required:
+     - MMIO slots (UC, NX)            - guard pages under stacks
+     - read-only kernel text, NX data - framebuffer with WC
+
+   A PD entry either has PS=1 (2 MB leaf) or points to a PT (PS=0).
+   Splitting means: allocate a PT, fill 512 entries with the same physical
+   range and attributes, replace the PD entry, then invlpg / reload CR3.
+
+   Benefits : proper protection and cache attributes.
+   Costs    : more tables, more TLB pressure.
+   Breaking : none.
+
+ ----------------------------------------------------------------------------
+ OPTION G - 1 GB PAGES (optimisation)
+ ----------------------------------------------------------------------------
+
+   If CPUID reports Page1GB, a PDPT entry with PS=1 maps 1 GB directly (no PD).
+   Ideal for the direct map (Option C). Not suited to regions needing fine
+   attributes.
+
+ ----------------------------------------------------------------------------
+ OPTION H - PER-PROCESS ADDRESS SPACES (design decision, not just a layout)
+ ----------------------------------------------------------------------------
+
+   Each process gets its own PML4.
+
+     process PML4:   [0..255]   private (user space)
+                     [256..511] copied from the master kernel PML4
+
+   Deeper tables (PDPT, PD, PT) of the kernel half are shared automatically
+   because the copied entries point to the same PDPTs.
+
+   IMPORTANT: pre-create every kernel-half PML4 entry you will ever use
+   (PDPT allocated, even if empty) at boot, BEFORE creating processes. If a new
+   PML4 entry is added later, existing process PML4s will not have it.
+
+ ----------------------------------------------------------------------------
+ OPTION I - OTHER COMMON EXTRAS (later)
+ ----------------------------------------------------------------------------
+
+   - Per-CPU area: one slice with a fixed per-CPU stride (fast access via GS).
+   - Fixmap / temporary mapping slots: a few fixed VAs for short mappings.
+   - KASLR: randomise the kernel window base inside its PDPT slice.
+   - PCID: keep TLB entries per address space (needs a CR3 PCID scheme).
+   - 5-level paging (LA57): only if you ever need more than 256 TB; not needed.
+
+
+================================================================================
+ 4. COMPARISON
+================================================================================
+
+   Option                  Effort    Risk    Gain                  Breaks code
+   ----------------------  ------    -----   --------------------  -----------
+   A  more PDs (PDPT[n])   very low  low     +1 GB each            no
+   B  higher-half kernel   high      high    user/kernel split     yes
+   C  direct map           medium    medium  simple PA<->VA        partly
+   D  recursive mapping    low       low     table editing         no
+   E  dynamic areas        medium    low     no manual slots       no
+   F  4 KB split           medium    low     attributes, guards    no
+   G  1 GB pages           low       low     speed (direct map)    no
+   H  per-process PML4     medium    medium  isolation             yes (scheduler)
+
+
+================================================================================
+ 5. RECOMMENDED ROADMAP
+================================================================================
+
+   Phase 0  Documentation
+            - Add *_SIZE defines for every region marked "(?)" in memory_map.txt.
+            - Record the PD index (VA >> 21) of each region.
+
+   Phase 1  Option A
+            - Add PDPT[1..3]. Gives up to 4 GB immediately, cheap and safe.
+            - Can be skipped if you jump straight to Option B/C.
+
+   Phase 2  Option F
+            - Add "split 2 MB page into 4 KB PT" support. Needed for correct
+              MMIO attributes, NX data and stack guard pages.
+
+   Phase 3  Option C (+ G if available)
+            - Build the direct map in PML4[256].
+            - Convert page-table, frame-table and pool access to PA_TO_DIRECT().
+            - Keep the old aliases until every user is converted.
+
+   Phase 4  Option B + H
+            - Move the kernel to the top 2 GB (PML4[511]/PDPT[510]).
+            - Create per-process PML4s that copy the kernel half.
+            - Move user-visible buffers (LFB window, shared canvases) to user
+              space or map them per process with US=1 at every level.
+
+   Phase 5  Optional extras
+            - Option E allocator, Option D recursive entry, per-CPU area, PCID.
+
+
+================================================================================
+ 6. PROPOSED FINAL LAYOUT
+================================================================================
+
+   PML4 index   Start address          Use
+   -----------  ---------------------  -----------------------------------------
+   0 - 255      0x0000000000000000     user space (per process)
+   256          0xFFFF800000000000     direct map of all RAM (up to 512 GB)
+   257          0xFFFF808000000000     kernel dynamic areas (Option E):
+                                         PDPT[0] devices/MMIO
+                                         PDPT[1] framebuffers and backbuffers
+                                         PDPT[2] heaps and slabs
+                                         PDPT[3] shared buffers, kernel stacks
+   258 - 509    ...                    free for future use
+   510          0xFFFFFF0000000000     recursive page-table window (optional)
+   511          0xFFFFFF8000000000     kernel image area:
+                                         PDPT[510] = 0xFFFFFFFF80000000
+                                         kernel text, data, heap, stack
+
+   How today's regions would move:
+
+   Today (x64gva.h)               Future
+   -----------------------------  --------------------------------------------
+   KERNELIMAGE / KERNEL_HEAP /    top 2 GB, same relative offsets
+     KERNEL_STACK
+   HEAPPOOL, EXTRAHEAP1-3,        direct map (no dedicated VA slot)
+     PAGEDPOOL, table pool,
+     frame table
+   LAPIC, IOAPIC, ACPI, AHCI,     kernel dynamic area, slice 0 (UC, NX, 4 KB)
+     NIC E1000
+   FRONTBUFFER, NEW_BACKBUFFER    kernel dynamic area, slice 1 (WC, NX); user
+                                  access through a per-process mapping
+   SHBUFFER canvases              user space or per-process mapping (US=1)
+   RING3AREA                      user half, per-process
+
+
+================================================================================
+ 7. PITFALLS CHECKLIST
+================================================================================
+
+   [ ] AP trampoline (PA 0x20000): APs start in real mode and enable paging
+       with a CR3 that must identity-map the trampoline page. Keep a low
+       identity mapping (or a dedicated bring-up PML4) until every AP has
+       jumped to high-half code.
+   [ ] CR3 loaded by an AP in 32-bit mode must be below 4 GB. PML4 pages used
+       only after long mode is active can be anywhere.
+   [ ] The US bit must be 1 at PML4, PDPT, PD and PT for ring3 to access a page.
+       Kernel-only mappings keep it 0 at the leaf (and ideally at all levels).
+   [ ] Set NX on every non-code mapping (EFER.NXE must be enabled first).
+   [ ] MMIO: UC, NX, 4 KB pages; framebuffer: WC (program IA32_PAT first).
+   [ ] Page-table pages must be 4 KB aligned; keep them out of firmware danger
+       areas (see memory_map.txt, section on the 0x1000 table heap and 0x9C000).
+   [ ] After changing a live mapping: invlpg for one page, CR3 reload otherwise;
+       on SMP send TLB-shootdown IPIs to the other CPUs.
+   [ ] Pre-create all kernel-half PML4 entries before spawning processes.
+   [ ] Never modify the page table you are currently executing from without a
+       mapping that stays valid across the change.
+
+
+================================================================================
+ 8. SHORT RECOMMENDATION
+================================================================================
+
+   - Short term : Option A (PDPT[1..3]) and Option F (4 KB split).
+   - Mid term   : Option C direct map, using PML4[256].
+   - Long term  : Option B + H, kernel in PML4[511]/PDPT[510] with per-process
+                  PML4s that share the kernel half.
+   - Using the last PML4 entry (511) for the kernel is a sound, common choice.
+     It is a larger step than Option A, so schedule it after the direct map and
+     4 KB splitting are working.
+
+================================================================================
+ END
+================================================================================
+
