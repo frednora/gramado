@@ -25,3 +25,24 @@
 	Maybe we're sending message to the wrong window. But we're 
 	sending message to a valid overlapped window.
 
+// #test
+// #bugbug
+// Se tentarmos pintar fora dos limites da tela,
+// então a janela sofrerá clipping e não teremos problemas.
+// O proble não é a pintura, é sim na hora do refresh.
+// Pois o refresh vai escrever em área não mapeada de memória.
+
+
+    #bugbug
+    
+    A request assíncrono não está retornando corretamente e 
+    o sistema esta travando quando o cliente faz esse request.
+    Por segurança, essa serviço quase não é usado ainda.
+    Veja a função serviceAsyncCommand() em main.c
+    
+    O request síncrono esta funcionando.
+    
+    
+    
+
+

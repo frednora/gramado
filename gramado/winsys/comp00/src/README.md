@@ -1,29 +1,28 @@
-# ds00 - Display server
+# src - Base source code for the display server/ compositor
 
-The goal here is building a compositor.
+The goal here is building a display server / compositor.
 
 ```
- comp/  - Compositor (server/compositor loop)
-        - The main loop is in comploop.c
- libds/ - Library for the server (connections)
- libos/ - OS dependencies
- libwm/ - Library for the window manager
- wm/    - Window manager
+admin/  - Project administrator only.
+bin/    - The place for the final binaries.
+comp/   - The compositor and main event loop.
+libds/  - Display server's stuff
+libgdi/ - GDI
+libos/  - Operating system dependent routines.
+wm/     - Window Manager
 ```
 
 This is the main display server for Gramado OS.
 
 ```
- * DS00 Display Server.
- * DS00.BIN
- * Name: ds00 display server.
- * codename: z8server
- * Created by Fred Nora.
+ * COMP00.BIN - Display Server / Compositor
+ * Name: Display server.
+ * Created by Fred Nora
 ```
 
 ```
 Main parts:
-+ Display server
++ Display server /  Compositor
 + Window manager
 + Compositor
 
@@ -40,7 +39,7 @@ Files and folders for the main parts:
   ds.c, ds.h, libds/
 
 + Window manager:
-  ui/wm.c, ui/wm.h,
+  wm.c, wm.h,
 
 + Compositor:
   uicomp/comp.c, uicomp/comp.h
@@ -52,10 +51,8 @@ To compose the final desktop frame there are two models:
 ```
 
 
-
-
 ```
-  DS00 is a 'Display Server'. A display server provides a way for the applications to draw 
+  COMP00 is a 'Display Server'. A display server provides a way for the applications to draw 
   in the display device, and receive input events from keyboard and mouse devices. 
   The display server needs to access the display device driver to touch 
   the real display device.

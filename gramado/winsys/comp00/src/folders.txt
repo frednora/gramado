@@ -3,8 +3,8 @@
 
 admin/  - Project administrator only.
 bin/    - The place for the final binaries.
-config/ - Configuration files.
-osdep/  - Operating system dependent routines.
-vwc/    - view: Compositor.
-vwlib/  - view: Low level functions used by the view components.
-vwui/   - view: Build the user interface components.
+comp/   - The compositor and main event loop.
+libds/  - Display server's stuff
+libgdi/ - GDI
+libos/  - Operating system dependent routines.
+wm/     - Window Manager

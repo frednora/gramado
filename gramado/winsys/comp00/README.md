@@ -1,11 +1,10 @@
-# comp00 - Compositor
+# comp00 - Display server / Compositor
 
-The compositor / display server
+Display server / compositor
 
 
 ```
-garden/  - Libraries
-gthouse/ - Libraries
+garden/  - Libraries (entries)
+gthouse/ - Libraries (low level libraries)
 src/     - The compositor / display server
-
 ```

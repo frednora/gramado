@@ -11,7 +11,10 @@
 
 // Basic type definitions
 
-#include "gwsdefs.h"  // Definitions and types
+#include "admin/gwsdefs.h"  // Definitions and types
+#include "admin/version.h"
+// The lingws protocol
+#include "admin/protocol.h"
 
 //
 // == Base ===========================================
@@ -20,23 +23,21 @@
 // Basic system components
 // Connection support
 
-#include "version.h"
 //h:d.s
 #include "base/screen.h"
 #include "base/display.h"
 #include "base/host.h"
-// Network ports used by the socket routines.
+// Network ports used by the socket routines
 #include "base/ports.h"
-// Part of the connection/communication support.
+// Part of the connection/communication support
 #include "base/packet.h"
-// Read and write from socket.
+// Read and write from socket
 #include "base/rw.h"
 #include "base/connect.h"
-// For asynch requests.
-#include "async.h" 
-// The lingws protocol.
-#include "protocol.h"
-#include "grambase.h"
+// For asynch requests
+#include "base/async.h" 
+
+#include "base/grambase.h"
 
 //
 // == User ===========================================
@@ -48,11 +49,11 @@
 #include "user/vk.h"        // Virtual keys
 #include "user/wm.h"        // Window messages
 #include "user/wt.h"        // Window types
-#include "user/colors.h"    // Colors
-#include "user/window.h"    // Windows
-#include "user/menu.h"      // Menu
-#include "user/events.h"    // Events
-#include "gramuser.h"
+#include "user/colors.h"
+#include "user/window.h"
+#include "user/menu.h"
+#include "user/events.h"
+#include "user/gramuser.h"
 
 //
 // End

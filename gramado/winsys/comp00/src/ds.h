@@ -32,14 +32,14 @@ extern int server_mode;  // DEMO ...
 // #test
 #include <fcntl.h>
 
+#include "admin/config.h"
+#include "admin/protocol.h"
 
 // Gramado Window System
 #include "wm/gws.h"
 #include "libos/gramado/callback.h"
 
-// Configuration and debug support.
-#include "config/config.h"
-#include "protocol.h"
+
 #include "async.h"
 
 #include "libds/dsglob.h"
