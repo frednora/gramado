@@ -1,0 +1,133 @@
+================================================================================
+ MEMORY PLAN OVERVIEW (BOOT LOADER + KERNEL)
+================================================================================
+ A short guide to how memory was planned for the whole system.
+ Details: boot_paging_64bit_transition.txt, memory_map.txt,
+          design_note_paging_expansion.txt
+ Note: the boot loader part comes from pages.c. The kernel part is read from
+ x64gva.h and x64gpa.h, so who maps what after boot is inferred from them.
+
+
+--------------------------------------------------------------------------------
+ 1. THE IDEA IN FIVE LINES
+--------------------------------------------------------------------------------
+
+   1. One page-table path only: PML4[0] -> PDPT[0] -> one PD. That is 1 GB of
+      virtual space (0x00000000 - 0x3FFFFFFF), mapped in 2 MB slots.
+   2. Low memory (first 2 MB) is identity mapped: virtual == physical.
+      Legacy structures, boot data and the AP trampoline live there.
+   3. The kernel runs at virtual 0x30000000 (the 768 MB mark), backed by
+      physical memory at 1 MB.
+   4. User programs run at virtual 0x00200000, backed by physical 32 MB.
+   5. Almost everything else is a 2 MB slot inside the 0x30000000 window.
+      Virtual addresses are aliases; physical addresses are kept elsewhere.
+
+
+--------------------------------------------------------------------------------
+ 2. TWO PHASES
+--------------------------------------------------------------------------------
+
+   Phase 1: 32-bit boot loader (pages.c, transfer.inc)
+     Builds 64-bit format tables with six regions, enables PAE, CR3 and
+     EFER.LME, turns paging on, jumps to the kernel at 0x30001000.
+
+     Virtual                  Physical               What
+     -----------------------  ---------------------  ------------------------
+     0x00000000-0x001FFFFF    0x00000000             identity, first 2 MB
+     0x00200000-0x003FFFFF    USER_BASE              user area (init process)
+     0x00400000-0x005FFFFF    0x000B8000 (+2 MB)     VGA text window
+     0x30000000-0x301FFFFF    0x00100000-0x002FFFFF  kernel image, heap, stack
+     0x30200000-0x303FFFFF    VESA LFB (dynamic)     front buffer (2 MB)
+     0x30400000-0x305FFFFF    0x01000000             back buffer (provisional)
+
+   Phase 2: 64-bit kernel (x64gva.h, x64gpa.h)
+     Adds the rest of the 0x30000000 window and its pools, in 2 MB slots.
+     The boot loader does not map anything above 0x305FFFFF.
+
+
+--------------------------------------------------------------------------------
+ 3. VIRTUAL MAP (WHAT THE KERNEL SEES)
+--------------------------------------------------------------------------------
+
+   0x00000000  low area, identity (tables, FAT, rootdir, PML4, ...)
+   0x00200000  user area: entry 0x00201000, stack 0x003FFFF0
+   0x00400000  HEAPPOOL_BASE
+   0x04000000  permanent table pool
+   0x20000000  new backbuffer (test)
+   ------------------------------------------------  768 MB window
+   0x30000000  kernel image (entry 0x30001000)
+   0x30100000  kernel heap       0x301E0000  kernel stack
+   0x30200000  front buffer (LFB)
+   0x30400000  back buffer
+   0x30600000  paged pool        0x30800000  heap pool
+   0x30A00000  extra heap 1      0x30C00000  extra heap 2
+   0x30E00000  extra heap 3      0x31000000  free
+   0x31200000  NIC E1000         0x31400000  Local APIC
+   0x31600000  I/O APIC          0x31800000  ACPI tables
+   0x34000000  AHCI controller
+   0x36000000  shared user canvases (2 MB each, last mapped region)
+   0x40000000  end: nothing can be mapped above this with one PD
+
+
+--------------------------------------------------------------------------------
+ 4. PHYSICAL MAP (WHERE THINGS ARE REALLY STORED)
+--------------------------------------------------------------------------------
+
+   0x00000000 - 0x000FFFFF   legacy: IVT, BIOS data, MBR/VBR, AP trampoline
+                             (0x20000), FAT (0x30000), rootdir (0x70000),
+                             boot block (0x90000), VGA, BIOS ROM
+   0x00100000                kernel image, heap, stack (2 MB)
+   0x00400000                HEAPPOOL_BASE
+   0x01000000 (16 MB)        heap pool
+   0x01200000-0x01600000     extra heaps 1-3 (18, 20, 22 MB)
+   0x01800000-0x01E00000     paged pools 1-4 (24-30 MB)
+   0x02000000 (32 MB)        user area (init process)
+   0x04000000 (64 MB)        permanent table pool
+   0x08000000-0x0F7FFFFF     frame table (128 MB - 8 MB below 256 MB)
+   0x20000000 (512 MB)       new backbuffer (test)
+   0x40000000 (1 GB)         big backbuffer (todo)
+   0xFEC00000 / 0xFEE00000   I/O APIC / Local APIC (hardware)
+   Dynamic: VESA LFB, PCI BARs (NIC, AHCI) and ACPI tables depend on the
+   machine and are mapped at run time.
+
+
+--------------------------------------------------------------------------------
+ 5. WHY IT WAS PLANNED THIS WAY
+--------------------------------------------------------------------------------
+
+   - Small and simple: one PD, 2 MB slots, no recursion, easy to read by hand.
+   - Identity low area: the boot loader, the AP trampoline and legacy tables
+     keep working after paging is enabled.
+   - Kernel at 768 MB: the kernel is linked against a fixed virtual address,
+     so physical placement can change without recompiling.
+   - Pools by purpose: each kind of memory (heaps, paged pool, tables, frame
+     table) has its own 2 MB aligned region, easy to find and to guard.
+   - Devices get their own virtual slots (UC, NX), separate from RAM.
+
+
+--------------------------------------------------------------------------------
+ 6. KNOWN LIMITS
+--------------------------------------------------------------------------------
+
+   - Only 1 GB of virtual space (one PD). Shared canvases end at 0x3FFFFFFF.
+   - The LFB window is 2 MB, so bigger video modes are partly mapped.
+   - Low-memory tables and the boot block sit in a firmware "danger zone".
+   - Back buffer physical 0x01000000 is also the heap pool (HEAPPOOL_PA).
+   - In the boot tables the upper levels lack the US bit (ring 3 needs it at
+     every level).
+   Full list: section 11 of boot_paging_64bit_transition.txt.
+
+
+--------------------------------------------------------------------------------
+ 7. WHERE IT CAN GROW
+--------------------------------------------------------------------------------
+
+   Short term : more PDs (PDPT[1..3]) for 4 GB, plus 4 KB page splitting.
+   Mid term   : direct map of all RAM in PML4[256].
+   Long term  : kernel in the top 2 GB (PML4[511] / PDPT[510]) and a PML4 per
+                process, sharing the kernel half.
+   See design_note_paging_expansion.txt.
+
+================================================================================
+ END
+================================================================================

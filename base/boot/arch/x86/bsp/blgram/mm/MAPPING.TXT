@@ -1,0 +1,524 @@
+================================================================================
+ BOOT-TIME PAGING AND TRANSITION TO THE 64-BIT KERNEL
+================================================================================
+ Files described : pages.c (SetUpPaging) and transfer.inc
+                   (BlTransferTo64bitKernel), both in the 32-bit boot loader.
+ Related docs    : memory_map.txt, design_note_paging_expansion.txt
+ Related headers : x64gva.h (virtual addresses), x64gpa.h (physical addresses)
+ Audience        : anyone who needs to understand how the machine gets from the
+                   32-bit boot loader to the 64-bit kernel running at virtual
+                   address 0x30000000.
+
+
+================================================================================
+ 1. SUMMARY
+================================================================================
+
+ The boot loader runs in 32-bit protected mode with paging OFF. Before it can
+ start the 64-bit kernel it must:
+
+   1. Build page tables in the 64-bit (long mode) format.
+   2. Enable PAE and point CR3 at the top-level table (PML4).
+   3. Set EFER.LME so that long mode can be activated.
+   4. Turn paging on (this activates long mode).
+   5. Load a 64-bit GDT and jump to a 64-bit code segment.
+   6. Enter the kernel at virtual address 0x30001000.
+
+ Steps 1-3 are done in C by SetUpPaging() (pages.c).
+ Steps 4-6 are done in assembly by BlTransferTo64bitKernel (transfer.inc).
+
+ The page tables are built in the 64-bit format even though the CPU is still in
+ 32-bit mode. This works because the tables are only read by the CPU after
+ paging is enabled, which happens when long mode is already being activated.
+
+ Result: a 1 GB virtual address space (0x00000000 - 0x3FFFFFFF) with six
+ mapped regions:
+
+   Virtual range            What
+   -----------------------  -------------------------------------------------
+   0x00000000-0x001FFFFF    identity map of the first 2 MB of RAM
+   0x00200000-0x003FFFFF    user area (init process)
+   0x00400000-0x005FFFFF    VGA text-mode window
+   0x30000000-0x301FFFFF    kernel image, heap and stack
+   0x30200000-0x303FFFFF    front buffer (VESA linear frame buffer)
+   0x30400000-0x305FFFFF    back buffer (provisional)
+
+
+================================================================================
+ 2. BOOT FLOW
+================================================================================
+
+   Boot Manager
+     - sets the VESA video mode
+     - finds the physical address of the linear frame buffer (LFB)
+     - passes that address to the boot loader (variable g_lbf_pa)
+         |
+         v
+   Boot Loader (32-bit, protected mode, paging off)
+     - head.s       fills the bootblock at physical 0x00090000
+     - bl_main      (main.c) calls SetUpPaging()
+     - SetUpPaging  (pages.c)   builds tables, PAE, CR3, EFER.LME
+     - BlTransferTo64bitKernel  (transfer.inc)   paging on, GDT, far jump
+         |
+         v
+   64-bit kernel  (KERNEL.BIN, head_64.asm, _kernel_entry_point)
+     - entry at virtual 0x30001000 (physical 0x00101000)
+
+
+================================================================================
+ 3. WHY THE TABLES USE THE 64-BIT FORMAT IN 32-BIT CODE
+================================================================================
+
+ History: this code was first written for classic 32-bit paging (2 levels,
+ 4-byte entries, 4 MB per page table, kernel at 0xC0000000). It was later
+ converted to the 64-bit format. The numbers in the code changed, and some
+ old comments (4 MB per table, PD entry 768, 0xC0000000) were left behind.
+ Those old values are wrong for the current code.
+
+ Evidence that the tables are in the 64-bit format:
+   - every entry is 8 bytes, written as two 32-bit words;
+   - there are four levels (PML4, PDPT, PD, PT);
+   - the loader sets CR4.PAE and EFER.LME but does NOT set CR0.PG;
+     paging is enabled later by transfer.inc.
+
+ Consequence: an error in these tables does not show up while building them.
+ It shows up right after "mov cr0, ebx" in transfer.inc, usually as a triple
+ fault (the machine resets with no message).
+
+
+================================================================================
+ 4. TABLE FORMAT USED
+================================================================================
+
+ 4.1 Sizes
+
+   Every table is 4 KB and has 512 entries of 8 bytes.
+
+     Level  Name   One entry covers   Whole table covers
+     -----  -----  -----------------  -------------------
+       4    PML4   512 GB             256 TB
+       3    PDPT   1 GB               512 GB
+       2    PD     2 MB               1 GB
+       1    PT     4 KB               2 MB
+
+   IMPORTANT: one page table maps 2 MB (512 x 4 KB), not 4 MB.
+
+ 4.2 How an entry is written (32-bit code, 8-byte entries)
+
+   The loader is compiled as 32-bit, so 'unsigned long' is 4 bytes. Each 64-bit
+   entry is written as two words:
+
+     table[n*2]      low 32 bits  = physical address | flags
+     table[n*2 + 1]  high 32 bits = 0 (all addresses used are below 4 GB)
+
+   Do not change the pointer type without changing the indexing.
+
+ 4.3 Flags used
+
+     Bit  Name  Meaning
+     ---  ----  ------------------------------------
+      0   P     present
+      1   RW    writable
+      2   US    user accessible
+
+     Value  Binary  Meaning
+     -----  ------  ---------------------------------------------------
+       2    0b010   RW, not present (used to clear entries)
+       3    0b011   present | writable, supervisor only
+       7    0b111   present | writable | user
+
+   Not used: cache bits (PWT/PCD), PAT, global bit, NX bit. EFER.NXE is not
+   enabled, so bit 63 of every entry must stay 0.
+
+ 4.4 How a virtual address picks its entries
+
+     bit 47      39 38      30 29      21 20      12 11           0
+        +---------+----------+----------+----------+--------------+
+        | PML4 i  | PDPT i   | PD i     | PT i     | page offset  |
+        +---------+----------+----------+----------+--------------+
+
+   PD index = virtual address / 2 MB. Example for the kernel (0x30000000):
+   bits 29..21 = 1 1000 0000b = 384; PDPT index and PML4 index are both 0.
+
+
+================================================================================
+ 5. HIERARCHY BUILT BY SetUpPaging()
+================================================================================
+
+   There is a single path through the hierarchy:
+
+     CR3 --> boot_pml4   (physical 0x00900000)
+               [0] --> boot_pdpt   (physical 0x00800000)
+                         [0] --> boot_pd0   (physical 0x00700000)
+                                   [0]    --> ptKM          (identity)
+                                   [1]    --> ptUM          (user)
+                                   [2]    --> ptVGA         (VGA)
+                                   [384]  --> ptKM2         (kernel)
+                                   [385]  --> ptLFB         (front buffer)
+                                   [386]  --> ptBACKBUFFER  (back buffer)
+                                   other entries: not present
+
+   Steps performed (in order):
+     1. Clear boot_pml4, boot_pdpt and boot_pd0 (each entry = 0x2: RW, not
+        present).
+     2. boot_pdpt[0] = boot_pd0   | 3
+     3. boot_pml4[0] = boot_pdpt  | 3
+     4. For each of the six regions: fill one page table with 512 entries and
+        install it in boot_pd0 at the matching index.
+
+   One PD maps 1 GB, so everything mapped here is below 0x40000000.
+
+
+================================================================================
+ 6. VIRTUAL ADDRESS LAYOUT (0 - 1 GB)
+================================================================================
+
+   0x00000000 +--------------------------------+ PD 0     identity, kernel (3)
+   0x00200000 +--------------------------------+ PD 1     user area (7)
+   0x00400000 +--------------------------------+ PD 2     VGA window (7)
+   0x00600000 +--------------------------------+
+              |  not present (PD 3 .. 383)     |
+              |  ~762 MB                       |
+   0x30000000 +--------------------------------+ PD 384   kernel image (3)
+   0x30200000 +--------------------------------+ PD 385   front buffer (7)
+   0x30400000 +--------------------------------+ PD 386   back buffer (7)
+   0x30600000 +--------------------------------+
+              |  not present (PD 387 .. 511)   |
+              |  160 MB                        |
+   0x40000000 +--------------------------------+ end of the single PD
+              |  no PDPT entry, cannot map     |
+              v
+
+   (n) = flags value used for that region.
+   The regions from 0x30600000 upward that appear in x64gva.h (paged pool,
+   extra heaps, device slots, ...) are NOT created by the boot loader.
+   They have to be mapped later (by the kernel, as far as the headers show).
+
+
+================================================================================
+ 7. THE SIX MAPPINGS
+================================================================================
+
+ 7.1 PD 0 - identity map of the first 2 MB
+
+     Virtual   0x00000000 - 0x001FFFFF
+     Physical  0x00000000 - 0x001FFFFF   (virtual == physical)
+     Flags     3 (supervisor)
+     Table     ptKM at physical 0x0008F000
+     Source    kernel_address, starts at 0 and grows 4 KB per page
+
+   Contains the legacy low memory: MBR/VBR, the bootblock, these page tables,
+   the VGA and ROM areas, and the first part of the kernel image at its
+   physical address.
+
+   Very important: the boot loader code, its stack and the GDT execute from
+   this range. When paging is enabled, the next instruction fetch goes
+   through these tables, so the identity map is what lets execution continue.
+
+ 7.2 PD 1 - user area (init process)
+
+     Virtual   0x00200000 - 0x003FFFFF
+     Physical  USER_BASE .. USER_BASE + 2 MB   (value from bl.h)
+     Flags     7 (user)
+     Table     ptUM at physical 0x0008D000
+
+   Matches RING3AREA_VA in x64gva.h:
+     0x00201000  entry point      0x003FFFF0  stack
+   x64gpa.h says the init process is loaded at the 32 MB physical mark
+   (0x02000000). The comment next to 'user_address' in pages.c still says
+   0x00400000: see section 11 (open items).
+
+ 7.3 PD 2 - VGA text-mode window
+
+     Virtual   0x00400000 - 0x005FFFFF
+     Physical  0x000B8000 - 0x002B7FFF   (VM_BASE, +2 MB)
+     Flags     7 (user)
+     Table     ptVGA at physical 0x0008C000
+
+   Only the first 32 KB (0xB8000-0xBFFFF) is real text video memory. A full
+   page table is filled for simplicity, so the rest of the window is just an
+   alias of other physical memory (BIOS/ROM area and the first RAM
+   megabytes).
+
+ 7.4 PD 384 - kernel image, heap and stack
+
+     Virtual   0x30000000 - 0x301FFFFF
+     Physical  0x00100000 - 0x002FFFFF   (KERNEL_BASE, 1 MB mark)
+     Flags     3 (supervisor)
+     Table     ptKM2 at physical 0x0008E000
+
+   The base kernel is compiled to run at 0x30000000. Inside this 2 MB window:
+
+     Virtual       Physical     Content
+     ------------  -----------  ---------------------------------------
+     0x30000000    0x00100000   kernel image
+     0x30001000    0x00101000   kernel entry point (_kernel_entry_point)
+     0x30100000    0x00200000   kernel heap  (KERNEL_HEAP_START)
+     0x301E0000    0x002E0000   kernel stack (KERNEL_STACK_END)
+     0x301FFFF0    0x002FFFF0   top of the kernel stack (KERNEL_STACK_START)
+
+ 7.5 PD 385 - front buffer (VESA LFB)
+
+     Virtual   0x30200000 - 0x303FFFFF
+     Physical  g_lbf_pa .. g_lbf_pa + 2 MB   (found by the Boot Manager)
+     Flags     7 (user)
+     Table     ptLFB at physical 0x0008B000
+
+   Matches FRONTBUFFER_VA in x64gva.h.
+   Limits: only 2 MB are mapped, with default caching (no Write-Combining).
+   A video mode that needs more than 2 MB (for example 1024x768x32 = 3 MB) is
+   only partly mapped. The following PD entry (386) is already used.
+
+ 7.6 PD 386 - back buffer
+
+     Virtual   0x30400000 - 0x305FFFFF
+     Physical  0x01000000 - 0x011FFFFF   (16 MB mark, provisional)
+     Flags     7 (user)
+     Table     ptBACKBUFFER at physical 0x0008A000
+
+   This is the RAM buffer that is drawn first and then copied to the LFB.
+   The 2 MB size matches the "only 2 MB of backbuffer" note in x64gva.h.
+   The physical range is the same one x64gpa.h gives to HEAPPOOL_PA
+   (see section 11).
+
+
+================================================================================
+ 8. WHERE THE BOOT TABLES LIVE (PHYSICAL)
+================================================================================
+
+   Address       Size  Table          Used by
+   ------------  ----  -------------  -----------------------------------
+   0x00900000    4 KB  boot_pml4      CR3 (top level)
+   0x00800000    4 KB  boot_pdpt      PML4[0]
+   0x00700000    4 KB  boot_pd0       PDPT[0]
+   0x0008F000    4 KB  ptKM           PD[0]
+   0x0008E000    4 KB  ptKM2          PD[384]
+   0x0008D000    4 KB  ptUM           PD[1]
+   0x0008C000    4 KB  ptVGA          PD[2]
+   0x0008B000    4 KB  ptLFB          PD[385]
+   0x0008A000    4 KB  ptBACKBUFFER   PD[386]
+
+   Notes:
+   - The three upper tables are at 7, 8 and 9 MB, which is outside the 2 MB
+     identity map. After paging is on, the CPU still walks them physically, but
+     no virtual address maps them. To edit them later, the kernel must map them.
+   - The six page tables are in 0x8A000-0x8F000, inside the firmware
+     "danger zone" described in x64gpa.h (EBDA, PXE, scratch buffers).
+   - boot_pml4 must be below 4 GB because CR3 is loaded in 32-bit mode.
+   - The kernel-side addresses KERNEL_PD_PA / KERNEL_PDPT_PA / KERNEL_PML4_PA
+     (0x9A000 / 0x9B000 / 0x9C000 in x64gpa.h) are different from these boot
+     tables. See section 11.
+
+
+================================================================================
+ 9. THE MODE SWITCH, STEP BY STEP
+================================================================================
+
+ 9.1 In pages.c (SetUpPaging)
+
+   1. Build the tables (sections 5 to 7).
+   2. enable_PAE():       CR4 |= 0x20 (bit 5).
+   3. load_pml4_table():  CR3 = physical address of boot_pml4.
+   4. cpuSetMSR(0xC0000080, 0x100, 0):  EFER.LME = 1 (bit 8).
+        Writing 0x101 would also enable SYSCALL/SYSRET (EFER.SCE); that
+        variant is commented out in the code ("tested in qemu").
+   5. BlTransferTo64bitKernel()  (no more C code may run after the tables are
+      done; the assembly code takes over).
+   enable_paging() exists in pages.c but is intentionally NOT called.
+
+ 9.2 In transfer.inc (BlTransferTo64bitKernel)
+
+   1. Reload CR3 with its own value (harmless, paging is still off).
+   2. CR0 |= 0x80000001 : set PG (bit 31) and PE (bit 0).
+        With PAE and LME already set, this activates long mode
+        (EFER.LMA = 1). The CPU is now in 32-bit COMPATIBILITY mode, because
+        CS still has the old 32-bit descriptor.
+   3. lgdt [GDT64.Pointer] : load the 64-bit GDT.
+   4. DS and ES = GDT64.Data (selector 0x10).
+   5. Load the boot parameters (see section 10).
+   6. jmp GDT64.Code:0x30001000 : far jump. Loading a CS with L=1 and D=0
+      enters real 64-bit mode and jumps to the kernel entry point.
+
+ 9.3 CPU state timeline
+
+     Point                          PE  PG  PAE  LME  LMA  Mode
+     -----------------------------  --  --  ---  ---  ---  ------------------
+     start of SetUpPaging           1   0   0    0    0    32-bit protected
+     after enable_PAE               1   0   1    0    0    32-bit protected
+     after load CR3                 1   0   1    0    0    32-bit protected
+     after cpuSetMSR                1   0   1    1    0    32-bit protected
+     after "mov cr0" (transfer.inc) 1   1   1    1    1    compatibility 32
+     after the far jump             1   1   1    1    1    64-bit
+   (The values before enable_PAE are the usual ones; they are not set by this
+    code.)
+
+ 9.4 Operating modes (decided by EFER.LMA and the CS descriptor)
+
+     Mode                          EFER.LMA  CS.L  CS.D
+     ----------------------------  --------  ----  ----
+     Legacy protected mode (32)    0         0     1
+     Long mode, compatibility 32   1         0     1
+     Long mode, compatibility 16   1         0     0
+     Long mode, 64-bit mode        1         1     0
+
+
+================================================================================
+ 10. PARAMETERS PASSED TO THE KERNEL
+================================================================================
+
+   Register  Value         Meaning
+   --------  ------------  ------------------------------------------------
+   EAX       0             unused
+   EBX       0x00090000    physical address of the bootblock
+   ECX       0             unused
+   EDX       1234          bootblock signature (0x4D2)
+
+   - The bootblock is filled by head.s during the boot loader initialization.
+   - These registers are set while the CPU is in compatibility mode, so the
+     64-bit entry code should use the low 32 bits (EBX, EDX).
+   - #todo (from the source): pass the "Gramado mode" as well; much of the
+     system depends on it.
+   - The kernel entry point is KERNEL_ENTRY_POINT_VA (0x30001000) in
+     transfer.inc. It must match KERNELIMAGE_ENTRYPOINT_VA in x64gva.h and the
+     kernel linker script.
+
+
+================================================================================
+ 11. OPEN ITEMS AND THINGS TO VERIFY
+================================================================================
+
+   [1] US bit in the upper levels.
+       boot_pml4[0] and boot_pdpt[0] use flags 3 (no US bit). A page is user
+       accessible only if US = 1 at EVERY level of the walk. So the flags 7 on
+       the PD and PT entries have no effect in ring 3 while these boot tables
+       are active. Check that the kernel switches to tables with US = 1 in the
+       upper levels before running ring 3 code.
+
+   [2] Back buffer and HEAPPOOL share a physical range.
+       PD 386 maps physical 0x01000000 as the back buffer; x64gpa.h assigns the
+       same range to HEAPPOOL_PA.
+
+   [3] Front buffer is limited to 2 MB.
+       Modes that need more are only partly mapped.
+
+   [4] Virtual 0x00400000 means two things.
+       Here it is the VGA window; x64gva.h uses it for HEAPPOOL_BASE_VA.
+
+   [5] USER_BASE value.
+       The comment in pages.c says 0x00400000; x64gpa.h says the init process
+       is at 32 MB (0x02000000). Check USER_BASE in bl.h.
+
+   [6] Interrupts.
+       transfer.inc has no CLI before CR0.PG is set (the one in pages.c is
+       commented out). Confirm that head.s disables interrupts. A 32-bit IDT is
+       invalid once long mode is active.
+
+   [7] Stack segment.
+       SS is not reloaded in transfer.inc. The 64-bit kernel should set up its
+       own stack and segments immediately.
+
+   [8] GDT pointer.
+       lgdt runs in 32-bit mode: GDT64.Pointer must be a 6-byte limit + base,
+       and the GDT must be inside the identity-mapped first 2 MB.
+
+   [9] Boot tables vs kernel tables.
+       x64gpa.h defines KERNEL_PD_PA / KERNEL_PDPT_PA / KERNEL_PML4_PA at
+       0x9A000 / 0x9B000 / 0x9C000, but this loader builds its tables at
+       7/8/9 MB. Document whether the kernel keeps using the boot tables or
+       builds its own and switches CR3.
+
+   [10] Page tables in the danger zone.
+        0x8A000-0x8F000 may be used by firmware on some machines.
+
+   [11] Caching.
+        The LFB is mapped with default caching. Write-Combining needs the PAT
+        MSR and the PAT/PCD/PWT bits in the leaf entries.
+
+
+================================================================================
+ 12. HOW TO ADD A NEW MAPPING (RECIPE)
+================================================================================
+
+   Each new 2 MB region needs one page table and one PD entry.
+
+   1. Choose the virtual address and its PD index:  N = virtual address / 2 MB.
+      The address must be 2 MB aligned, and N must be 0..511 (below 1 GB).
+      Do not reuse indexes 0, 1, 2, 384, 385 and 386.
+   2. Choose a 4 KB aligned address, below 4 GB, for the new page table.
+      Following the current pattern the next slot is 0x00089000 (also in the
+      danger zone, see item [10]). A safer place is better if you have one.
+   3. Fill 512 entries with (physical address | flags), +4 KB each.
+   4. Write the page table address + flags into boot_pd0 at index N.
+
+   Example (supervisor mapping of 2 MB at virtual 0x30600000, PD index 387):
+
+     unsigned long *ptNEW = (unsigned long *) 0x00089000;
+     unsigned long new_pa = 0x00300000;      // 4 KB aligned physical base
+
+     for (i=0; i < 512; i++)
+     {
+         ptNEW[i*2]   = new_pa | 3;
+         ptNEW[i*2+1] = 0;
+         new_pa = new_pa + 4096;
+     };
+     boot_pd0[387*2]   = (unsigned long) &ptNEW[0] | 3;
+     boot_pd0[387*2+1] = 0;
+
+   Alternative: a 2 MB large page needs no page table. Put the physical address
+   directly in the PD entry and set the PS bit (bit 7): flags 0x83 for
+   supervisor, 0x87 for user. The physical address must be 2 MB aligned.
+
+   Choosing flags:
+     - use 3 for kernel-only memory, 7 for user-accessible memory;
+     - for ring 3 access, US must be 1 at every level (see item [1]);
+     - the mapped region must not overlap another mapping you rely on.
+
+   To go beyond 1 GB, a second PD and a new PDPT entry are needed. See
+   design_note_paging_expansion.txt for the options.
+
+
+================================================================================
+ 13. DEBUGGING TIPS
+================================================================================
+
+   A fault after "mov cr0" usually means a triple fault. Common causes:
+     - the code, stack or GDT is not covered by the identity map;
+     - a table address is not 4 KB aligned or lies above 4 GB;
+     - a table entry has garbage in its high word or in reserved bits
+       (for example bit 63 set while EFER.NXE is off);
+     - a PD/PT entry is not present for an address that is used right after
+       paging is enabled (kernel entry 0x30001000 -> PD 384, PT index 1);
+     - an interrupt arrives before a valid 64-bit IDT exists;
+     - GDT64.Pointer has the wrong layout, or GDT64.Code is not a 64-bit code
+       descriptor (L = 1, D = 0).
+
+   QEMU:
+     - run with  -d int,cpu_reset -no-reboot  to see the fault and the CPU
+       state at the reset instead of an endless reboot loop;
+     - in the QEMU monitor, "info registers", "info mem" and "info tlb" show
+       CR0/CR3/CR4/EFER and the active mappings.
+
+
+================================================================================
+ 14. QUICK REFERENCE
+================================================================================
+
+   Item                         Value
+   ---------------------------  --------------------------------------------
+   Virtual space of this setup  0x00000000 - 0x3FFFFFFF (1 GB, one PD)
+   Page table coverage          2 MB (512 x 4 KB)
+   PD index of a virtual addr   virtual address / 2 MB
+   Kernel window                PD 384 -> 0x30000000 -> physical 0x00100000
+   Kernel entry point           0x30001000 (physical 0x00101000)
+   LFB window                   PD 385 -> 0x30200000 (2 MB only)
+   Back buffer window           PD 386 -> 0x30400000 -> physical 0x01000000
+   User area                    PD 1   -> 0x00200000 (flags 7)
+   VGA window                   PD 2   -> 0x00400000 -> physical 0x000B8000
+   CR3                          0x00900000 (boot_pml4)
+   EFER write                   MSR 0xC0000080, value 0x100 (LME)
+   Bootblock                    0x00090000, signature 1234
+   Far jump                     GDT64.Code : 0x30001000
+
+================================================================================
+ END
+================================================================================
