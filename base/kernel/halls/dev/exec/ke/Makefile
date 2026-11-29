@@ -79,7 +79,7 @@ LDFLAGS := -m elf_x86_64 -s -x -static
 # Dispacher: (disp/) 
 # Actually hands over the CPU. It’s the mechanism, the gear teeth grinding.
 OBJS = sched.o schedi.o schedq.o idle.o queue.o \
-ts.o dispatch.o spawn.o x64cont.o callback.o \
+ts.o dispatch.o spawn.o x64spawn.o x64cont.o callback.o \
 thread.o tlib.o te.o telib.o ithread.o clone.o \
 ipc.o \
 pit.o \
@@ -121,12 +121,15 @@ all:
 
 # Dispatcher
 
-	$(CC) -c intake/disp/ts.c               $(KERNEL_INCLUDE)  $(CFLAGS) -o ts.o  
-	$(CC) -c intake/disp/dispatch.c         $(KERNEL_INCLUDE)  $(CFLAGS) -o dispatch.o  
-	$(CC) -c intake/disp/spawn.c            $(KERNEL_INCLUDE)  $(CFLAGS) -o spawn.o  
-	$(CC) -c intake/disp/callback.c         $(KERNEL_INCLUDE)  $(CFLAGS) -o callback.o  
+	$(CC) -c intake/disp/ts.c          $(KERNEL_INCLUDE)  $(CFLAGS) -o ts.o  
+	$(CC) -c intake/disp/dispatch.c    $(KERNEL_INCLUDE)  $(CFLAGS) -o dispatch.o  
+	$(CC) -c intake/disp/callback.c    $(KERNEL_INCLUDE)  $(CFLAGS) -o callback.o  
+	$(CC) -c intake/disp/spawn.c       $(KERNEL_INCLUDE)  $(CFLAGS) -o spawn.o  
+
+	$(CC) -c intake/disp/x86_64/x64spawn.c  $(KERNEL_INCLUDE)  $(CFLAGS) -o x64spawn.o  
 	$(CC) -c intake/disp/x86_64/x64cont.c   $(KERNEL_INCLUDE)  $(CFLAGS) -o x64cont.o  
-	$(CC) -c intake/disp/x86_64/x64excep.c  $(KERNEL_INCLUDE) $(CFLAGS) -o x64excep.o
+	$(CC) -c intake/disp/x86_64/x64excep.c  $(KERNEL_INCLUDE)  $(CFLAGS) -o x64excep.o
+
 
 # IPC
 

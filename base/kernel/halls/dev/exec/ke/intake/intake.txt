@@ -6,7 +6,11 @@
 (scheduler)  → the dark room inside, rearranging lists and deciding the order of execution.
 
 Intake (Entrance Hall)
-The intake hall is where bandits (threads) are captured and processed before entering the building.
+In the perspective of an ring 3 application, the intake hall is 
+where bandits (threads) are captured and processed before entering 
+the building.
 It’s the gateway: threads arrive here, are checked, and either admitted or released.
 Intake = the subsystem that controls admission into execution.
-
+But if you look in the kernel's perspective, that is the moment 
+the kernel recovers its own freedom. This way the kernel loses 
+its freedom when a ring 3 process is running. Ring 3 is like a cage.

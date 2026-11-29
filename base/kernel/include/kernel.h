@@ -449,6 +449,7 @@ extern int system_state;
 #include "../halls/dev/exec/ke/intake/disp/ts.h"
 #include "../halls/dev/exec/ke/intake/sched/queue.h"
 #include "../halls/dev/exec/ke/intake/intake.h"
+#include "../halls/dev/exec/ke/intake/disp/x86_64/x64spawn.h"
 #include "../halls/dev/exec/ke/intake/disp/spawn.h"
 #include "../halls/dev/exec/ke/intake/disp/dispatch.h"
 
