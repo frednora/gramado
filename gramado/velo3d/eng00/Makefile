@@ -184,8 +184,8 @@ grprim.o camera.o world.o proj.o sprite.o surface.o \
 demos.o models.o intro00.o hub.o cat00.o polygon.o tri00.o lin00.o scan00.o    
 
 #extra
-	$(Q)$(CC)  -c  xxxinput.c  $(user_ccflags) $(CINCLUDES) -o xxxinput.o
-	$(Q)$(CC)  -c  font.c      $(user_ccflags) $(CINCLUDES) -o font.o
+	$(Q)$(CC)  -c  xxxinput.c    $(user_ccflags) $(CINCLUDES) -o xxxinput.o
+	$(Q)$(CC)  -c  lib00/font.c  $(user_ccflags) $(CINCLUDES) -o font.o
 	$(Q)$(LD) -r -o archive_extra.o  xxxinput.o font.o 
 
 # ui/

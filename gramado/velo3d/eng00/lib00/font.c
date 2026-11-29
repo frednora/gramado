@@ -1,8 +1,8 @@
+// font.c
+// The font support
+// Created by Fred Nora
 
-// todo: 
-// the font support.
-
-#include "gram3d.h"
+#include "../gram3d.h"
 
 
 int gfontSize=0;

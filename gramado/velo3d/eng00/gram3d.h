@@ -22,11 +22,14 @@ extern int current_mode;
 #include <rtl/gramado.h>
 #include <math.h>
 
-#include "config.h"
-#include "protocol.h"
+// Project's administrator only
+#include "admin/config.h"
+#include "admin/protocol.h"
+
 #include "globals.h"
-#include "colors.h"
-#include "nc2.h"   //nelson cole 2 font. 8x8
+#include "libui/colors.h"
+#include "lib00/font.h"
+#include "lib00/nc2.h"   // nelson_cole_2 font. 8x8
 
 // Graphics device library
 #include <libdisp.h>
@@ -108,8 +111,6 @@ unsigned long next_response[32];
 // We can put this thing in the library. (libgws)
 // or (libcon)
 #include "connect.h"
-
-#include "font.h"
 
 // Client structure.
 // O proprio servidor poderia ser o cliente 0??
