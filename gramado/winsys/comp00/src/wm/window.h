@@ -948,7 +948,7 @@ struct gws_window_d
 
     // Valido apenas para essa janela.
 
-// Type of input pointer device.
+// Type of input pointer device
     gws_ip_device_t ip_device;
 
 // Para input do tipo teclado

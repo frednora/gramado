@@ -302,6 +302,7 @@ build-install-de:
 	@-cp $(L2_WINAPPS)/bin/PAIRS.BIN    $(BUILD)/DE/
 	@-cp $(L2_WINAPPS)/bin/POWER.BIN    $(BUILD)/DE/
 	@-cp $(L2_WINAPPS)/bin/REVERSI.BIN  $(BUILD)/DE/
+	@-cp $(L2_WINAPPS)/bin/RUN.BIN      $(BUILD)/DE/
 	@-cp $(L2_WINAPPS)/bin/SYSINFO.BIN  $(BUILD)/DE/
 
 

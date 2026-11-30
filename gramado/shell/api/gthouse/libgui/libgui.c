@@ -1942,6 +1942,18 @@ struct ui_component_d *libgui_create_ui_component(
 
             if (uic->label_size > max_chars)
                 str = uic->label + (uic->label_size - max_chars);
+
+
+            
+            // #test
+            uic->textbuffer_size_in_bytes = max_chars;
+            uic->text_size_in_bytes = uic->label_size;
+            uic->window_text = (void*) malloc(max_chars);
+            if ((void*)uic->window_text == NULL)
+            {
+                printf("libgui: uic->window_text\n");
+            }
+            memset(uic->window_text, 0, uic->textbuffer_size_in_bytes);
         }
 
         libgui_drawstringblock_dc(

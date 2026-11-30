@@ -9,6 +9,7 @@ all:
 	make -C pairs/
 	make -C power/
 	make -C reversi/
+	make -C run/
 	make -C studio/
 	make -C sysinfo/
 

@@ -6,6 +6,18 @@
 #define __LIBGUI_UI_H    1
 
 
+
+// Type of input pointer device
+typedef enum {
+    IP_DEVICE_NULL,
+    IP_DEVICE_KEYBOARD,
+    IP_DEVICE_MOUSE,
+    IP_DEVICE_TOUCHSCREEN
+    // ... 
+} libgui_ip_device_t;
+
+
+
 // Button states (int)
 #define BS_NULL      0 
 #define BS_RELEASED  1
@@ -185,6 +197,38 @@ struct ui_component_d
     unsigned long top;
     unsigned long width;
     unsigned long height;
+
+
+
+// ======================================
+// DOC
+    char *window_doc;
+    size_t docbuffer_size_in_bytes;
+    size_t doc_size_in_bytes;
+    int doc_fd;  // File descriptor for the document.
+
+// ======================================
+// TEXT
+// The text support.
+// Used by input devices or just to show the text
+// when we dont have input support.
+// #todo: Create a substructure for this.
+
+    char *window_text;
+    size_t textbuffer_size_in_bytes;
+    size_t text_size_in_bytes;
+    int text_fd;             // file descriptor for the text
+    // color?
+
+
+//
+// 
+//
+
+    //unsigned long width_in_chars;
+    //unsigned long height_in_chars;
+
+    // libgui_ip_device_t ip_device;
 
     char label[64];
     size_t label_size;
