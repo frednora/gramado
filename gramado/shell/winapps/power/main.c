@@ -26,7 +26,7 @@
 
 static int toggle_flag = 0;
 
-static int isTimeToQuit = FALSE;
+// static int isTimeToQuit = FALSE;
 
 // Global display pointer
 struct gws_display_d *Display;
@@ -232,7 +232,8 @@ static void on_button_clicked(int button_id)
         case 1:  // MyButton_Restart.icon_id
             // printf("Button %d clicked!\n", button_id);
             rtl_clone_and_execute("reboot.bin");
-            isTimeToQuit = TRUE;  // #test
+            // isTimeToQuit = TRUE;  // #test
+            gws_time_to_quit(Display);
             // exit(0);
             break;
 
@@ -241,7 +242,8 @@ static void on_button_clicked(int button_id)
             rtl_clone_and_execute("shutdown.bin");
             //printf("power: Send QUIT message\n");
             //gws_async_command(fd,88,0,0);  // Send quit message
-            isTimeToQuit = TRUE;  // #test
+            //isTimeToQuit = TRUE;  // #test
+            gws_time_to_quit(Display);
             // exit(0);
             break;
 
@@ -568,7 +570,8 @@ powerProcedure(
             libgui_on_button_released(uic_button_restart, dc00);
 
             rtl_clone_and_execute("reboot.bin");
-            isTimeToQuit = TRUE;  // #test
+            //isTimeToQuit = TRUE;  // #test
+            gws_time_to_quit(Display);
             // #todo: Close our windows.
             //exit(0);
             break;
@@ -581,8 +584,9 @@ powerProcedure(
             //rtl_clone_and_execute("shutdown.bin");
             //printf("power: Send QUIT message\n");
             
-            gws_async_command(fd,88,0,0);  // Send quit message
-            isTimeToQuit = TRUE;  // #test
+            gws_async_command(fd, 88, 0, 0);  // Send quit message
+            // isTimeToQuit = TRUE;  // #test
+            gws_time_to_quit(Display);
 
             // #todo: Close our windows.
             // exit(0);
@@ -594,7 +598,8 @@ powerProcedure(
             printf("power: Q\n");
             
             // gws_async_command(fd,88,0,0);  // Send quit message
-            isTimeToQuit = TRUE;  // #test
+            // isTimeToQuit = TRUE;  // #test
+            gws_time_to_quit(Display);
             
             // #todo: Close our windows.
             //exit(0);
@@ -715,7 +720,8 @@ powerProcedure(
         //printf("PowerApp: Window closed\n");
         //exit(0);
 
-        isTimeToQuit = TRUE;  // #test
+        //isTimeToQuit = TRUE;  // #test
+        gws_time_to_quit(Display);
         break;
 
 
@@ -761,8 +767,6 @@ int main(int argc, char *argv[])
     const char *display_name = "display:name.0";
     int client_fd = -1;
 
-    isTimeToQuit = FALSE;
-
     // Connect to display server
     Display = gws_open_display(display_name);
     if ((void*) Display == NULL) {
@@ -775,6 +779,9 @@ int main(int argc, char *argv[])
         printf("power: Invalid fd\n");
         return EXIT_FAILURE;
     }
+
+    //isTimeToQuit = FALSE;
+    Display->running = TRUE;
 
     // Screen size
     unsigned long screen_w = gws_get_system_metrics(1);
@@ -1127,7 +1134,10 @@ int main(int argc, char *argv[])
 
     while (1){
 
-        if (isTimeToQuit == TRUE)
+        // if (isTimeToQuit == TRUE)
+            // break;
+
+        if(Display->running != TRUE)
             break;
 
         // #test It's working
@@ -1175,7 +1185,8 @@ int main(int argc, char *argv[])
         // };
     };
 
-    if (isTimeToQuit == TRUE)
+    //if (isTimeToQuit == TRUE)
+    if (Display->running != TRUE)
     {
         printf("PowerApp: Close window\n");
         gws_destroy_window(client_fd, main_window);

@@ -1,4 +1,4 @@
-# libgws - API for the client-side GUI library.
+# libgws - API for the client-side GUI library
 
 ```
   The client-side GUI applications are linked against this library 

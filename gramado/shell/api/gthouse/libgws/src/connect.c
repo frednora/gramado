@@ -15,8 +15,8 @@
 //#include <netinet/in.h>
 //#include <arpa/inet.h>
 
-// libgws
-#include "include/gws.h"  
+// libgws: main header
+#include "../include/gws.h"  
 
 int __gws__desktop__id=0;
 int __ws__pid=0;

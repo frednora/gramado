@@ -1,12 +1,16 @@
-
 // rw.c
-// Read and write from socket.
+// Read and write from socket
+
 
 #include <types.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+
+// libgws: main header
+// #include "../include/gws.h"  
+
 
 ssize_t 
 __gws_send ( 

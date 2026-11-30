@@ -1,7 +1,7 @@
-
 # Client-side library for gws window server.
 # 2020 - Created by Fred Nora.
 # todo: Link all togheter in a single object file .o.
+
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 0
@@ -26,22 +26,27 @@ CFLAGS = -m64 \
 
 LIBS = -I.  -I ../../garden/rtl/include/
 
-myObjects = connect.o rw.o \
-events.o gws.o    
+# Objects
+myObjects = connect.o rw.o events.o \
+gws.o    
+
 
 .PHONY: all all-c finalize clean
 all: all-c finalize clean
 	@echo "Ok?"
 all-c:
-	gcc -c connect.c  $(CFLAGS) $(LIBS) -o connect.o
-	gcc -c rw.c       $(CFLAGS) $(LIBS) -o rw.o
-	gcc -c events.c   $(CFLAGS) $(LIBS) -o events.o
-	gcc -c gws.c      $(CFLAGS) $(LIBS) -o gws.o
+
+	gcc -c src/connect.c  $(CFLAGS) $(LIBS) -o connect.o
+	gcc -c src/rw.c       $(CFLAGS) $(LIBS) -o rw.o
+	gcc -c src/events.c   $(CFLAGS) $(LIBS) -o events.o
+
+	gcc -c gws.c  $(CFLAGS) $(LIBS) -o gws.o
 
 finalize:
 	$(LD) -r -o libgws.o $(myObjects)
 	-mkdir obj/
 	-cp *.o obj/
+
 clean:
 	-rm *.o
 clean-all:

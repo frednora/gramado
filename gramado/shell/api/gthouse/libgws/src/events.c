@@ -14,8 +14,9 @@
 //#include <netinet/in.h>
 //#include <arpa/inet.h>
 
-// libgws
-#include "include/gws.h"  
+// libgws: main header
+#include "../include/gws.h"  
+
 
 char __gws_events_message_buffer[512];
 

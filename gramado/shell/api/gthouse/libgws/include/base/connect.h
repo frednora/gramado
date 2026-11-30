@@ -1,5 +1,5 @@
-// connect.c
-// Created by Fred Nora.
+// connect.h
+// Created by Fred Nora
 
 // #todo: Some connections routines for libgws.
 // This header should be included by including "gws.h".

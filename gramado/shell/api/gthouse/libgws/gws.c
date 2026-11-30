@@ -4416,15 +4416,28 @@ gws_post_request (
 // Sending the wm's pid to the ds.
 // Don't trust in this method. There is no response.
 // We can use this to broadcast.
-void gws_send_wm_magic( int fd, int pid )
+
+void gws_send_wm_magic(int fd, int pid)
 {
     if (fd<0) { return; }
     if (pid<0){ return; }
 
 // #todo: Not implemented yet in server side.
 // 7
-    gws_async_command(fd,7,0,pid);
+    gws_async_command(fd, 7, 0, pid);
 }
+
+
+void gws_time_to_quit(struct gws_display_d *display)
+{
+    if ((void*) display == NULL)
+        return;
+    if (display->magic != 1234)
+        return;
+
+    display->running = FALSE;
+};
+
 
 // gws_open_display:
 // + (1) Create the display structure.
@@ -4491,19 +4504,22 @@ struct gws_display_d *gws_open_display(const char *display_name)
         printf("gws_open_display: Couldn't create display\n");
         goto fail;
     }
+    memset(Display, 0, sizeof(struct gws_display_d));
+
+    // #todo: The display name
 
 // (2) Create the socket file
     //client_fd = socket( AF_INET, SOCK_STREAM, 0 );
-    client_fd = (int) socket( AF_INET, SOCK_RAW, 0 );
+    client_fd = (int) socket(AF_INET, SOCK_RAW, 0);
     if (client_fd < 0){
        printf ("gws_open_display: Couldn't create socket\n");
        goto fail;
     }
 // Network socket
-    Display->fd = (int) client_fd;
+    // Display->fd = (int) client_fd;  // Client
     Display->connected = FALSE;
 
-    Display->lock      = FALSE;
+    Display->lock = FALSE;
     // ...
 
 // (3) Connect to the display server
@@ -4518,6 +4534,9 @@ struct gws_display_d *gws_open_display(const char *display_name)
             break;  // Connected
         };
     };
+
+    Display->connected = TRUE;
+    Display->fd = (int) client_fd;  // Client
 
 //
 // Screens
@@ -4535,10 +4554,12 @@ struct gws_display_d *gws_open_display(const char *display_name)
 // Not running yet.
 // The application sets this flag 
 // when the server enters in a llop for requests.
+
     Display->running = FALSE;
 
+    // Display->
+
 // Flags
-    Display->connected = TRUE;
     Display->used = TRUE;
     Display->magic = 1234;
 // Current display

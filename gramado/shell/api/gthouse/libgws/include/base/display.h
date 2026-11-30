@@ -28,26 +28,27 @@ struct gws_display_d
     //int _device_fd;
 
     int fd;    // Network socket
-    int lock;  // Critical section flag
     int connected;
     int running;
+
+    int lock;  // Critical section flag
 
     //#test
     //char *buffer;  //Output buffer starting address. 
     //char *bufptr;  //Output buffer index pointer. 
     //char *bufmax;  //Output buffer maximum+1 address. 
 
-// The message buffer.
+// The message buffer
     char packet[512];
     //unsigned char packet[512];  // Use 'unsigned' instead?
 
 //
-// Screen support.
+// Screen support
 //
 
-    int default_screen;  // Current screen.
-    int nscreens;  // Number of screens.
-    struct gws_screen_d *screens;  // Screen list.
+    int default_screen;            // Current screen
+    int nscreens;                  // Number of screens
+    struct gws_screen_d *screens;  // Screen list
 
     // ...
 
@@ -65,6 +66,8 @@ struct gws_display_d
 extern struct gws_display_d *libgws_disp;
 
 // ================
+
+void gws_time_to_quit(struct gws_display_d *display);
 
 struct gws_display_d *gws_open_display(const char *display_name);
 void gws_close_display(struct gws_display_d *display);
