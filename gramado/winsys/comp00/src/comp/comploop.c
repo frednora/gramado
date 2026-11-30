@@ -2815,10 +2815,10 @@ int serviceSetText(void)
         goto fail;
     }
 
-    // Clear the window buffer.
-    memset( window->window_text, 0, 64 );
+    // Clear the text buffer
+    memset(window->window_text, 0, 64);
 
-    // Inject the text into the window buffer.
+    // Inject the text into the window buffer
     if ((void*) window->window_text != NULL)
     {
         window->text_size_in_bytes = 0;  // No text
@@ -2832,7 +2832,6 @@ int serviceSetText(void)
         };
     }
 
-    //#debug
     //printf("WINDOW: %s\n",window->window_text);
     //while(1){}
 
@@ -2851,12 +2850,9 @@ int serviceSetText(void)
     //gws_show_window_rect(window);
     //invalidate_window(window);
 
-// OK
-    //printf("done\n");
-    return 0;
+    return 0;  // OK
 
 crazy_fail:
-    //debug_print("serviceSetText: [ERROR] crazy_fail\n");
     return (int) -1;
 fail:
    printf("fail\n");
@@ -3038,7 +3034,6 @@ servicelineBackbufferDrawHorizontalLine(void)
 //
 
 // dsSendResponse:
-// Worker
 // There is a vetor with values for the next response.
 // Called by dispatcher().
 // IN:
@@ -3070,17 +3065,17 @@ static int dsSendResponse(int fd, int type)
 
 // 1:
 // Types of reply.
+// 1 - Normal reply
+// 2 - Event
+// 3 - Error
 
     switch(type){
-    // 1 - Normal reply
     case RESPONSE_IS_REPLY:
         message_buffer[1] = SERVER_PACKET_TYPE_REPLY;
         break;
-    // 2 - Event
     case RESPONSE_IS_EVENT:
         message_buffer[1] = SERVER_PACKET_TYPE_EVENT;
         break;
-    // 3 - Error
     case RESPONSE_IS_ERROR:
     default:
         message_buffer[1] = SERVER_PACKET_TYPE_ERROR;
@@ -3148,20 +3143,18 @@ static int dsSendResponse(int fd, int type)
         goto exit1;
     }
 
-// We can't write on our own socket.
-    if (fd == ____saved_server_fd){
+// We can't write on our own socket
+    if (fd == ____saved_server_fd)
+    {
         printf("dsSendResponse: fd == ____saved_server_fd\n");
         printf("The server can't write on your own socket\n");
-        while (1){
-        };
+        exit(1);
     }
 
-// #test
-// For now, the only valid fd is 31.
+// #test: For now, the only valid fd is 31.
     if (fd != 31){
         printf("dsSendResponse: fd != 31\n");
-        while (1){
-        };
+        exit(1);
     }
 
 //
@@ -3253,18 +3246,10 @@ exit0:
  * ==============================
  * dsProcedure:
  *   Display server procedure.
- *   This routine process the requests.
- *   Main dialog.
+ *   This routine process the requests. The main dialog.
  */
 // Called by dispacher().
-// #todo
-// Dependendo do tipo de request, então construiremos
-// a resposta ou prestatemos os serviço.
-// Para cada tipo de request o servidor precisa construir
-// uma resposta diferente.
-// O request afeta os campos da mensagem.
-// Esses campos estão em um buffer, mas poderiam estar
-// em um arquivo json.
+// This routine dispatches a worker and build a response (or not).
 // Types:
 // + Null: fail.
 // + Identify: The server needs to identify itself.
@@ -3289,7 +3274,6 @@ dsProcedure (
     int Status = 0;  // ok
     int rv = -1;     // return value from service routines.
 
-    // #debug
     //debug_print ("dsProcedure\n");
 
     if (client_fd < 0)
@@ -3325,7 +3309,7 @@ dsProcedure (
                 gws_show_backbuffer();
             //}
         }
-        NoReply = FALSE;  // The client-side library is waiting for response.
+        NoReply = FALSE;  // The client-side library is waiting for response
         break;
 
     // 1001
@@ -3335,8 +3319,7 @@ dsProcedure (
         rv = (int) serviceCreateWindow(client_fd);
         NoReply = FALSE;
 
-        // #test
-        // Notify that a window was created
+        // #test: Notify that a window was created
         set_notification("Window was created", NULL);
 
         if (rv<0)
@@ -3531,7 +3514,7 @@ dsProcedure (
     case GWS_Quit:
         if (windows_count == 0){
             //#todo: Não pode ter janelas abertas.
-            IsTimeToQuit=TRUE;
+            IsTimeToQuit = TRUE;
         }
         break;
 
@@ -3586,13 +3569,13 @@ fail:
 // No loop precisamos de accept() read() e write();
 // Get client's request from socket.
 
-static void dispacher(int fd)
-{
 // Getting requests from clients via socket file.
 // + Read the request.
 // + Process the request.
 // + Write a response, or not.
 
+static void dispacher(int fd)
+{
     unsigned long *message_buffer = (unsigned long *) &__buffer[0];
     ssize_t n_reads=0;
     int Status = -1;
@@ -3641,8 +3624,7 @@ static void dispacher(int fd)
     */
 
 // #important
-// We can handle only requests.
-// Drop it!
+// We can handle only requests. Drop it!
 
     int value = (int) rtl_get_file_sync( fd, SYNC_REQUEST_GET_ACTION );
     if (value != ACTION_REQUEST){
@@ -3662,11 +3644,11 @@ static void dispacher(int fd)
 
 // We can't read our own socket.
 
-    if (fd == ____saved_server_fd){
+    if (fd == ____saved_server_fd)
+    {
         printf("dispacher: fd == ____saved_server_fd\n");
         printf("The server can't read on your own socket\n");
-        while (1){
-        };
+        exit(1);
     }
 
 // accept() always return 31 when
@@ -3674,14 +3656,13 @@ static void dispacher(int fd)
 
     if (fd != 31){
         printf("dispacher: fd != 31\n");
-        while (1){
-        };
+        exit(1);
     }
 
 // Read
     n_reads = (ssize_t) read( fd, __buffer, sizeof(__buffer) );
 
-    // No data.
+    // No data
     if (n_reads <= 0)
     {
         goto exit2;
@@ -3698,7 +3679,7 @@ static void dispacher(int fd)
 // == Processing the request =============================
 //
 
-// Invalid request. 
+// Invalid request
 // Clean
     if (message_buffer[1] == 0){
         //server_debug_print ("dispacher: Invalid request\n");
@@ -3726,9 +3707,9 @@ static void dispacher(int fd)
                 (unsigned long) message_buffer[2],
                 (unsigned long) message_buffer[3] );
 
-// Como o serviço não pode ser prestado corretamente.
-// Então logo abaixo mandaremos uma resposta de erro
-// e não uma resposta normal.
+// Something went wrong. Send an error response message, 
+// instead of a normal response.
+
     if (Status < 0){
         SendErrorResponse = TRUE;
     }
@@ -3766,7 +3747,7 @@ static void dispacher(int fd)
 // Se o serviço não pode ser prestado corretamente.
 // Error message.
     if (SendErrorResponse == TRUE){
-        Status = (int) dsSendResponse(fd,RESPONSE_IS_ERROR);
+        Status = (int) dsSendResponse(fd, RESPONSE_IS_ERROR);
         goto exit2;
     }
 // ==========================================
@@ -3775,7 +3756,7 @@ static void dispacher(int fd)
 // Era uma solicitação de evento
 // Event.
     if (SendEvent == TRUE){
-        Status = (int) dsSendResponse(fd,RESPONSE_IS_EVENT);
+        Status = (int) dsSendResponse(fd, RESPONSE_IS_EVENT);
         goto exit2;
     }
 // ==========================================
@@ -3785,7 +3766,7 @@ static void dispacher(int fd)
 // então vamos enviar um reponse normal. Um REPLY.
 // Normal reply.
     if (SendEvent != TRUE){
-        Status = (int) dsSendResponse(fd,RESPONSE_IS_REPLY);
+        Status = (int) dsSendResponse(fd, RESPONSE_IS_REPLY);
         goto exit2;
     }
 // A mensagem foi enviada normalmente,
@@ -3824,12 +3805,11 @@ static void __initializeBackground(void)
     unsigned long w = gws_get_device_width();
     unsigned long h = gws_get_device_height();
 
-    // #debug
     // server_debug_print ("__initializeBackground\n");
 
-    if ( w==0 || h==0 ){
-        //server_debug_print ("__initializeBackground: w h\n");
-        printf             ("__initializeBackground: w h\n");
+    if (w == 0 || h == 0)
+    {
+        printf ("__initializeBackground: w h\n");
         exit(1);
     }
 
@@ -3838,20 +3818,18 @@ static void __initializeBackground(void)
 // Se estivermos em JAIL, podemos arriscar algum background melhor.
 // Talvez alguma imagem.
 
-    // COLOR_BACKGROUND = that green.
-    unsigned int bg_color = 
-        (unsigned int) get_color(csiDesktop);
+    unsigned int bg_color = (unsigned int) get_color(csiDesktop);
 
     //
-    // The root window!
+    // The root window
     //
 
     WindowManager.__root_window = 
         (struct gws_window_d *) CreateWindow ( 
             WT_SIMPLE, 
-            0, //style
-            1, //status 
-            1, //view
+            0,  // style
+            1,  // status 
+            1,  // view
             "RootWindow", 
             0, 0, w, h, 
             gui->screen_window, 0, 
@@ -3917,8 +3895,7 @@ static int __initializeGraphics(void)
 {
     int __init_status = -1;
 
-    //#debug
-    //debug_print("__initializeGraphics\n");
+
     //printf("__initializeGraphics: \n");
     //gws_show_backbuffer();
     //while(1){}
@@ -3932,12 +3909,11 @@ static int __initializeGraphics(void)
 
     grInit();
 
-    //#debug
     //gws_show_backbuffer();
     //while(1){}
 
 //
-// Show surface.
+// Show surface
 // 
 
     //gws_show_backbuffer();
@@ -3954,6 +3930,7 @@ static int __initializeGraphics(void)
 
     display_server->graphics_initialization_status = TRUE;
     return 0;
+
 fail:
     display_server->graphics_initialization_status = FALSE;
     return (int) -1;
@@ -3964,9 +3941,9 @@ fail:
 static void __initialize_ds_structure(void)
 {
 
-// The display server structure.
+// The display server structure
     display_server = 
-        (struct display_server_d *) malloc ( sizeof(struct display_server_d) );
+        (struct display_server_d *) malloc( sizeof(struct display_server_d) );
     if ((void*) display_server == NULL){
         printf ("__initialize_ds_structure: display_server\n");
         exit(1);
@@ -4005,7 +3982,6 @@ static void __initialize_ds_structure(void)
 // Where gonna do this only at the end of the 
 // server initialization.
 }
-
 
 static void __initialize_server_profiler(void)
 {
@@ -4062,17 +4038,17 @@ static int __initialize_gui(void)
 
     int __init_status = (int) gwsInitGUI();
     if (__init_status != 0){
-        printf ("__initialize_gui: [PANIC] Couldn't initialize the gui\n");
+        printf ("__initialize_gui: on gwsInitGUI()\n");
         exit(1);
     }
 
-// Create root window.
-// Create and update the taskbar window.
+// Create root window
+
     __initializeBackground();
 
-    //#debug
     //gws_show_backbuffer();
     //while(1){}
+
 //
 // == checks ==============
 //
@@ -4222,7 +4198,7 @@ static int ServerInitialization(void)
     int gui_status = -1;
     gui_status = (int) __initialize_gui();
     if (gui_status < 0){
-        printf("ServerLoop: __initialize_gui failed\n");
+        printf("comp00: on __initialize_gui()\n");
         goto fail;
     }
 
@@ -4231,7 +4207,7 @@ static int ServerInitialization(void)
 
     int graphics_status = (int) __initializeGraphics();
     if (graphics_status < 0){
-        printf("ServerLoop: __initializeGraphics failed\n");
+        printf("comp00: on __initializeGraphics()\n");
         goto fail;
     }
     Initialization.setup_graphics_interface_checkpoint = TRUE;
@@ -4294,7 +4270,6 @@ static int ServerInitialization(void)
     */
 // ===============
 
-    // #debug
     //gws_show_backbuffer();
     //printf ("fd: %d\n", serverClient->fd);
     //while(1){}
@@ -4710,7 +4685,7 @@ static int ServerLoop(int client_index)
     ServerState.state = SERVER_STATE_SHUTTINGDOWN;
 
     if (IsTimeToQuit != TRUE){
-        printf("ds00: Invalid IsTimeToQuit\n");
+        printf("ServerLoop: Invalid IsTimeToQuit\n");
         goto fail;
     }
 
@@ -4725,7 +4700,7 @@ static int ServerLoop(int client_index)
 
     // #test: Close the server's fd
     if (server_fd > 0){
-        printf ("ds00: Close th socket\n");
+        printf ("ServerLoop: Close the socket\n");
         close(server_fd);
     }
 
@@ -4880,13 +4855,13 @@ int comploop_main (int argc, char **argv)
 // # os dependent code.
 #if defined(PLATFORM_GRAMADO)
     int gramado_status = GramadoInitialize();
-    if (gramado_status < 0){
+    if (gramado_status < 0)
+    {
         // ...
         goto fail;
     }
 #endif  
 
-   //#debug
    //printf("main.c: Breakpoint\n");
    //while(1){}
 
@@ -4910,7 +4885,7 @@ int comploop_main (int argc, char **argv)
     };
 */
 
-    Status = (int) ServerLoop( first_client_id );
+    Status = (int) ServerLoop(first_client_id);
     if (Status != 0){
         goto fail;
     }
