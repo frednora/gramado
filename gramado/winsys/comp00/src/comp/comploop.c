@@ -4460,8 +4460,8 @@ static int ServerLoop(int client_index)
         // case FIRST_CLIENT_NULL:
         default:
             //LaunchStatus = (int) rtl_clone_and_execute(app_taskbar);
-            //LaunchStatus = (int) rtl_clone_and_execute(app_launch);
-            LaunchStatus = (int) rtl_clone_and_execute(app_run);
+            LaunchStatus = (int) rtl_clone_and_execute(app_launch);
+            //LaunchStatus = (int) rtl_clone_and_execute(app_run);
             //LaunchStatus = (int) rtl_clone_and_execute(app_calc);
             // ...
             break;
