@@ -23,6 +23,7 @@ all:
 #  + Boot time entry
 #  + AP initialization entry
 #  + Interrupt time entry
+
 	$(Q)make -C entry/
 
 clean:

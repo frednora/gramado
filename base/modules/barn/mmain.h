@@ -8,7 +8,8 @@
 // kernel sysboltable address.
 // Pointer for the table of function pointers
 // exported by the base kernel.
-extern unsigned long *kfunctions;
+
+extern unsigned long *kernel_fn_table;
 extern int FN_DIE;      //it works
 extern int FN_PUTCHARK; //it works
 extern int FN_REBOOT;   //it works

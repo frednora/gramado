@@ -1009,22 +1009,27 @@ static int __shellParseCommandLine(char *cmdline_address, size_t buffer_size)
     }
 
 // see: mod.c
-// Vamos testar um modulo que ja foi carregado previamente?
-    if ( gramado_strncmp(cmdline,"mod",3) == 0 ){
+// Let's test a module that has already been loaded 
+// during the kernel initialization phase.
+
+    if ( gramado_strncmp(cmdline, "mod", 3) == 0 )
+    {
         test_mod0();
         goto exit_cmp;
     }
-    if ( gramado_strncmp(cmdline,"mod0",4) == 0 ){
+    if ( gramado_strncmp(cmdline, "mod0", 4) == 0 )
+    {
         test_mod0();
         goto exit_cmp;
     }
-    if ( gramado_strncmp(cmdline,"dungeon",7) == 0 ){
+    if ( gramado_strncmp(cmdline, "barn", 4) == 0 )
+    {
         test_mod0();
         goto exit_cmp;
     }
 
 // see: kmain.c
-    if ( gramado_strncmp(cmdline,"ap-hlt",6) == 0 ){
+    if ( gramado_strncmp(cmdline, "ap-hlt", 6) == 0 ){
         welcome_ap_hlt();
         goto exit_cmp;
     }

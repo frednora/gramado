@@ -11,12 +11,9 @@ struct kernel_module_d  *kernel_mod0;
 
 static unsigned long kmList[KMODULE_MAX];
 
-// -------------------
-// Ring0 Module.
-// The name of the kernel of the root partition.
-// see: gramp/oskernel/
 
-const char *mod0_image_name = "DUNGEON BIN";
+// Image name for the main ring 0 module
+const char *mod0_image_name = "BARN    BIN";
 
 // Structure to save the functions imported by the display device driver.
 struct mod_fn_d  mod0_modfn;
@@ -26,13 +23,8 @@ static int __load_mod0_image(const char *image_name, unsigned long image_va);
 
 // ==================================
 
-// mod0: Call the entrypoint of the module.
-// mod0.bin entry point.
-// When this module was loaded? <<<
-// see: I_x64CreateKernelProcess in x64init.c
-// see: control/newm0/
-// Vamos testar um modulo que ja foi carregado previamente?
-// Called by input.c
+// mod0: Call the entrypoint of the module
+
 void test_mod0(void)
 {
     unsigned long return_value=0;
@@ -147,10 +139,41 @@ void test_mod0(void)
     printk ("test_mod0: gKernelOwnsDisplay = FALSE\n");
     gKernelOwnsDisplay = FALSE;
 
-    // #test Testing the imported function
+// #test: 
+// Testing the imported function
+
     unsigned long msg[10];
+
+// #test:
+// Getting a message from the kernel and printing it.
+// The results are in the message buffer.
+// msg[0] returns the message pointer
+// msg[1] returns the message size
+
     msg[0] = 88;  // Service number
-    mod0_modfn.fn_module_procedure( (unsigned long) &msg[0] );
+    unsigned long lrv;
+    lrv = mod0_modfn.fn_module_procedure( (unsigned long) &msg[0] );
+    if (lrv == 1234)
+    {
+        printk("\n");
+        printk("---- Message retreived from the module ----\n");
+        //printk ("msg[0]={%x} msg[1]={%d}\n", msg[0], msg[1] );
+
+        char *msg_string = (char *) msg[0];
+        int msg_size = (int) msg[1];
+
+        printk("String = {%s}\n", msg_string);
+        printk("\n");
+    }
+
+
+    msg[0] = 99;  // Service number
+    mod0_modfn.fn_module_procedure((unsigned long) msg);
+
+    msg[0] = 100;  // Service number
+    mod0_modfn.fn_module_procedure((unsigned long) msg);
+
+    // ...
 
 // ==============================================
 

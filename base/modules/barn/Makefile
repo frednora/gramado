@@ -1,4 +1,4 @@
-# ring0 application.
+# ring0 loadable non-dynlinked module.
 # #bugbug:
 # We don't want syscalls from ring0.
 # #todo:
@@ -10,7 +10,11 @@ SUBLEVEL = 0
 EXTRAVERSION = 
 #NAME = 
 
-linkTarget = DUNGEON.BIN  
+linkTarget := BARN.BIN  
+linkFile   := x86_64/link_r0.ld
+
+ldFlags = -m elf_x86_64 -T $(linkFile)
+
 
 
 # Make variables (CC, etc...)
@@ -65,9 +69,6 @@ user_ccflags = \
 	-fno-optimize-sibling-calls    
 	
 
-# usermode linker flags.
-user_ldflags = -m elf_x86_64 -T x86_64/link_r0.ld
-
 #todo
 # This is a invalid pathname.
 # We're gonna point this to a valid mod0.bin rtl.
@@ -115,7 +116,7 @@ all-c:
 # rtl/
 
 gws-link:
-	$(LD) $(user_ldflags) -o $(linkTarget) $(myObjects)
+	$(LD) $(ldFlags) -o $(linkTarget) $(myObjects)
 #	$(LD) -m elf_i386 -T ../link.ld -o $(linkTarget) $(myObjects)  
 finalize:
 	-cp $(linkTarget) ../bin/

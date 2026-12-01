@@ -31,11 +31,15 @@ static void __kstdio_puts(const char* str)
     if (StringLen<=0)
         return;
 
-// Print chars. 
+// Print chars.
+// We are using an imported function from the kernel 
+// to print chars on the screen
+
     for (i=0; i<StringLen; i++)
     {
         _char = (int) (str[i] & 0xFF);
-        caller1( kfunctions[FN_PUTCHAR_FGCONSOLE], _char ); 
+
+        caller1 ( kernel_fn_table[FN_PUTCHAR_FGCONSOLE], _char ); 
     };
 }
 
@@ -63,15 +67,13 @@ void newm0_print_string (char *s)
         return;
 
 // print string
-    for (i=0; i<size; i++){
-        caller1( kfunctions[FN_PUTCHAR_FGCONSOLE], s[i] );
+    for (i=0; i<size; i++)
+    {
+        caller1( kernel_fn_table[FN_PUTCHAR_FGCONSOLE], s[i] );
     };
 }
 
-
-
-
-char *kinguio_itoa (int val, char *str) 
+char *kinguio_itoa(int val, char *str) 
 {
     int value = val;
     char *valuestring = (char *) str;

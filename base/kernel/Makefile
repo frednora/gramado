@@ -1,27 +1,26 @@
-# Makefile for the Gramado kernel.
-# Codename: Project Spring/Autumn
-# Created by Fred Nora.
+# Makefile for the Gramado kernel
+# Created by Fred Nora
 
 # -----------------------------------------
 # Order of compilation:
 # -----------------------------------------
 # Zone         | Subfolders to compile
 # -----------------------------------------
-# Red          | halls/
-# Pink         | gthouse/
-# White        | garden/    (Communicatior: Link with the external world) 
+# Red          | halls/     (Internals)
+# Pink         | gthouse/   (Wrappers)
+# White        | garden/    (Communication: Link with the external world) 
 
 # Tools
 include garden/entry/x86_64/makeinc
 
-INCLUDE = include
+INCLUDE := include
 
 # Internal files
 # Used to build the kernel.
 KERNEL_INCLUDE := -I $(INCLUDE)   
 
-
-linkTarget = KERNEL.BIN
+linkTarget := KERNEL.BIN
+linkFile   := garden/entry/x86_64/link.ld
 
 # See: https://linux.die.net/man/1/ld
 # -s --strip-all:   Omit all symbol information from the output file.
@@ -34,7 +33,7 @@ linkFlags := -m elf_x86_64 \
 -x \
 -static \
 -Map=castleos.map \
--T garden/entry/x86_64/link.ld   
+-T $(linkFile)    
 
 
 #
@@ -156,12 +155,10 @@ PinkZone:
 	$(Q)$(MAKE) -C gthouse/
 
 # ----------------
+# (arch) All the files in garden/entry/
 WhiteZone:
 	@echo "\n"
 	@echo "==== Compiling: Compiling WhiteZone ===="
-
-# (arch)
-# All the files in garden/entry/
 	$(Q)$(MAKE) -C garden/
 
 # ----------------

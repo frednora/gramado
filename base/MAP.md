@@ -11,8 +11,8 @@ boot/arch/x86/bsp/
 ## Kernel
 
 ```
-kernel/             (Base kernel)
-modules/dungeon/    (Main kernel module)
+kernel/          (Base kernel)
+modules/barn/    (Main kernel module)
 ```
 
 ## Init process

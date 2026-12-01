@@ -45,15 +45,15 @@ Some extra features are:
 ## Base system
 
 ```
-base/boot/       - Gramado OS bootloader.
-base/kernel/     - Gramado OS kernel.
-modules/dungeon/ - Ring 0 loadable kernel modules. (Not dynlinked).
-sysd/            - The init process.
+base/boot/     - Gramado OS bootloader.
+base/kernel/   - Gramado OS kernel.
+modules/barn/  - Ring 0 loadable kernel modules. (Not dynlinked).
+sysd/          - The init process.
 ```
 
 ```
 This creates a very clear startup flow:
-    boot → kernel → dungeon → sysd (init)
+    boot → kernel → barn → sysd (init)
 ```
 
 ## cmds/

@@ -1,5 +1,5 @@
-
 // kal.h
+// Kernel Abstraction Layer.
 
 #ifndef __KE_KAL_H
 #define __KE_KAL_H    1

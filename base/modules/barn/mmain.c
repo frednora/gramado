@@ -16,7 +16,7 @@
 // kernel sysboltable address.
 // Pointer for the table of function pointers
 // exported by the base kernel.
-unsigned long *kfunctions;
+unsigned long *kernel_fn_table;
 // Function Number
 int FN_DIE=0;      //it works
 int FN_PUTCHARK=1; //it works
@@ -32,31 +32,60 @@ int FN_PUTCHAR_FGCONSOLE=4;  //(1arg)
 // #todo: Move this to another place.
 struct module_initialization_d  ModuleInitialization;
 
-static int mmain_procedure(unsigned long msg_buf);
+static unsigned long mmain_procedure(unsigned long msg_buf);
 
 // =====================================================
 
+
+const char *demo_string = 
+    "This is demo string exported by the module to the kernel.\n";
+
+
 // 4000
+// This procedure was exported to the kernel by the module.
+// It is a procedure that can be called by the kernel.
 // IN: message buffer
-static int mmain_procedure(unsigned long msg_buf)
+
+static unsigned long mmain_procedure(unsigned long msg_buf)
 {
+    // #ps: The size pf the buffer is 10 entries.
     unsigned long *msg = (unsigned long *) msg_buf;
     unsigned long ServiceNumber = msg[0];
 
-    newm0_print_string("mmain_procedure: \n");
+    newm0_print_string("mmain_procedure:\n");
+    newm0_print_string("\n");
+    newm0_print_string("-- This is procedure exported by the module\n");
+    newm0_print_string("and called by the kernel --\n");
+    newm0_print_string("\n");
 
-    switch (ServiceNumber){
-    case 88:
-        newm0_print_string("[88]\n");
-        break;
-    default:
-        newm0_print_string("[default]\n");
-        break;
+    switch (ServiceNumber)
+    {
+        // #test:
+        // Returning the address of an exported string and 
+        // the size of this string.
+        case 88:
+            newm0_print_string("[88]\n");
+
+            // Building the response message
+            msg[0] = (unsigned long) demo_string;
+            msg[1] = (unsigned long) module_strlen(demo_string);
+            return (unsigned long) 1234;
+            break;
+
+        case 99:
+            newm0_print_string("[99]\n");
+            break;
+
+        // ...
+
+        default:
+            newm0_print_string("[default]\n");
+            break;
     };
 
 // ...
 
-    return (int) 0;
+    return (unsigned long) 0;
 }
 
 
@@ -68,13 +97,13 @@ int newm0_1001(void)
     newm0_print_string("newm0_1001: reason 1001\n");
 
     //for (i=0; i<100; i++)
-    //    caller0( (unsigned long) kfunctions[FN_PUTCHARK] );
+    //    caller0( (unsigned long) kernel_fn_table[FN_PUTCHARK] );
 
-    //caller0( (unsigned long) kfunctions[FN_DIE] );
-    //caller0( (unsigned long) kfunctions[FN_PUTCHARK] );
-    //caller0( (unsigned long) kfunctions[FN_REBOOT] );
+    //caller0( (unsigned long) kernel_fn_table[FN_DIE] );
+    //caller0( (unsigned long) kernel_fn_table[FN_PUTCHARK] );
+    //caller0( (unsigned long) kernel_fn_table[FN_REBOOT] );
     //do_int3();
-    //caller1( kfunctions[FN_PUTCHAR_FGCONSOLE], 'x');
+    //caller1( kernel_fn_table[FN_PUTCHAR_FGCONSOLE], 'x');
 
 // #testing printk
     long value = 1234;
@@ -108,12 +137,13 @@ newm0_initialize(
 
     unsigned char *k = (unsigned char *) KERNEL_IMAGE_ENTRYPOINT;
 
-// #test
-// Lookup for "__GRAMADO__"
+// #test:
+// Lookup for "__GRAMADO__" inside the kernel image.
 // see: head_64.asm
+
     register int i=0;
     int Found=0;  //FALSE
-    unsigned long __function_table=0;
+    unsigned long __table_address = 0;
 
     ModuleInitialization.initialized = FALSE;
 
@@ -132,21 +162,25 @@ newm0_initialize(
             k[i+10] == '_')
         {
             Found = 1;
-            // The function table starts here.
-            __function_table = (unsigned long) &k[i+11];
+
+            // The function table starts here
+            __table_address = (unsigned long) &k[i+11];
+
+            break;
         }
     };
 
-// Symbol table 'exported' hehe by the kernel.
-    //unsigned long *kfunctions = (unsigned long *) __function_table;
-    kfunctions = (unsigned long *) __function_table;
+// Symbol table imported from the kernel
+
+    kernel_fn_table = (unsigned long *) __table_address;
 
 // Reinitialize the indexes for safety
-    FN_DIE=0;      //it works
-    FN_PUTCHARK=1; //it works
-    FN_REBOOT=2;   //it works
-    FN_REFESHSCREEN=3;
-    FN_PUTCHAR_FGCONSOLE=4;  //(1arg)
+
+    FN_DIE = 0;      //it works
+    FN_PUTCHARK = 1; //it works
+    FN_REBOOT = 2;   //it works
+    FN_REFESHSCREEN = 3;
+    FN_PUTCHAR_FGCONSOLE = 4;  //(1arg)
     // ...
 
 // done?
@@ -228,11 +262,11 @@ mmain (
             if (Status == TRUE)
             {
                 // #debug
-                printk("dungeon: Initialization at {%x} OK\n", 
+                printk("barn: [1000] Initialization at {%x} OK\n", 
                     entrypoint_address );
                 
                 // #debug
-                printk("dungeon: long1={%x} long2={%x} long3={%x}\n", 
+                printk("barn: [1000] long1={%x} long2={%x} long3={%x}\n", 
                     long1, long2, long3 );
                 
                 return 1234;
@@ -254,7 +288,7 @@ mmain (
         // The function table imported from the kernel
         case 1002:
             fn_table = (unsigned long *) param4;
-            printk("dungeon: fn_table {%x}\n", fn_table);
+            printk("barn: [1002] fn_table {%x}\n", fn_table);
             return (unsigned long) 0;
             //while(1){}
             break;
@@ -262,7 +296,7 @@ mmain (
         // The syscall entrypoint exported by the kernel.
         // This way we can call routines inside the kernel.
         case 1003:
-            printk("dungeon: mod_sci={%x}\n", param4);
+            printk("barn: [1003] mod_sci={%x}\n", param4);
             sci_entry = param4;
             
             // Calling the kernel service.
@@ -323,7 +357,7 @@ mmain (
 
             if (ModuleInitialization.initialized == TRUE)
             {
-                printk("dungeon: Parameters: %d | %d | %d | %d\n",
+                printk("barn: [8888] Parameters: %d | %d | %d | %d\n",
                     param1, param2, param3, param4 );
 
                 return (unsigned long) 1234;

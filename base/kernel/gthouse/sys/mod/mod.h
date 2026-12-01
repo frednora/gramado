@@ -79,7 +79,8 @@ struct mod_fn_d
 
 // This is a module procedure for multiple 
 // services that are NOT sensitive to cache locality latency.
-    int (*fn_module_procedure)(unsigned long);
+    unsigned long (*fn_module_procedure)(unsigned long);
+    // unsigned long (*fn_module_procedure2)(unsigned long);
     // ...
 };
 extern struct mod_fn_d  mod0_modfn;

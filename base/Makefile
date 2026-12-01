@@ -202,8 +202,8 @@ build-base:
 	@echo "Installing modules/"
 
 # The main kernel module
-	@cp modules/bin/DUNGEON.BIN  $(BUILD)/
-	@cp modules/bin/DUNGEON.BIN  $(BUILD)/GRAMADO
+	@cp modules/bin/BARN.BIN  $(BUILD)/
+	@cp modules/bin/BARN.BIN  $(BUILD)/GRAMADO
 
 # servers
 	@-cp modules/servers/network/bin/NET.BIN   $(BUILD)/GRAMADO/
