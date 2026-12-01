@@ -46,6 +46,9 @@
 ;   The kernel entry point is reached through PD entry 384:
 ;     virtual 0x30001000 -> physical 0x00101000.
 ;
+;   #test: New address considering the entry 511 in pml4
+;     virtual 0xFFFFFF8030001000 -> physical 0x00101000.
+;
 ; REGISTERS PASSED TO THE 64-BIT KERNEL ENTRY
 ;     EAX = 0
 ;     EBX = 0x00090000  address of the bootblock
@@ -86,7 +89,13 @@ BOOTBLOCK_SIGNATURE EQU  1234
 ;KERNEL_BASE_VA       EQU  0x30000000
 ; Virtual address of the 64-bit kernel entry point:
 ; KERNEL_BASE_VA + 0x1000. The kernel image is loaded at physical 0x00100000.
+
 KERNEL_ENTRY_POINT_VA EQU  0x30001000
+
+; #test: 
+; New address considering the entry 511 in pml4
+; KERNEL_ENTRY_POINT_VA EQU  0xFFFFFF8030001000
+
 
 ; ================================
 ; Transfer to the 64bit kernel.

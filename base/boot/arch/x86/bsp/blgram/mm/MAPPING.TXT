@@ -64,6 +64,8 @@
    64-bit kernel  (KERNEL.BIN, head_64.asm, _kernel_entry_point)
      - entry at virtual 0x30001000 (physical 0x00101000)
 
+    #test: New address considering the entry 511 in pml4
+     - entry at virtual 0xFFFFFF8030001000 (physical 0x00101000)
 
 ================================================================================
  3. WHY THE TABLES USE THE 64-BIT FORMAT IN 32-BIT CODE

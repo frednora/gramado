@@ -2776,6 +2776,15 @@ int pagesInitializePaging(void)
     kernel_pml4[0] = 
         (unsigned long) ( kernel_pml4[0] | PAGE_USER | PAGE_WRITE | PAGE_PRESENT );
 
+// #test: (Remapping)
+// Páginas presentes, pode ler e escrever, user mode.
+// flags=7
+
+//    kernel_pml4[511] = 
+//        (unsigned long) &kernel_pdpt0[0];
+//    kernel_pml4[511] = 
+//        (unsigned long) ( kernel_pml4[511] | PAGE_USER | PAGE_WRITE | PAGE_PRESENT );
+
 
 // Initialize kernel page tables
 

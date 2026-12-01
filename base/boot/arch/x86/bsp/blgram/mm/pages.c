@@ -230,6 +230,10 @@ void SetUpPaging(void)
     unsigned long *boot_pd0  = (unsigned long *) (0x01000000 - 0x00900000);  // level 2 (0x00700000)
     // level 1: One page table (PT) for each PD entry that we use.
 
+//
+// ---- Page tables ----
+//
+
     // Individual page tables (level 1). 
     // Each one is 4 KB, holds 512 entries and maps 2 MB.
     unsigned long *ptKM =         (unsigned long *) 0x0008F000;  // PD[0]:   first 2 MB (identity)
@@ -269,7 +273,7 @@ void SetUpPaging(void)
 
 // ============================
 
-// Link PD into PDPT.
+// Link PD into PDPT (entry 0).
 // PDPT entry 0 points to the page directory (boot_pd0).
 // Flags 3 = present | writable (supervisor only).
 // This single PD maps the virtual range 0x00000000 - 0x3FFFFFFF (1 GB).
@@ -277,7 +281,7 @@ void SetUpPaging(void)
     boot_pdpt[0*2]   = (unsigned long) boot_pdpt[0*2] | 3;
     boot_pdpt[0*2+1] = 0; 
 
-// Link PDPT into PML4.
+// Link PDPT into PML4 (entry 0).
 // PML4 entry 0 points to the PDPT (boot_pdpt).
 // Flags 3 = present | writable (supervisor only).
 // This is the only PML4 entry in use; the lower half of the address space
@@ -285,6 +289,18 @@ void SetUpPaging(void)
     boot_pml4[0*2]   = (unsigned long) &boot_pdpt[0];
     boot_pml4[0*2]   = (unsigned long) boot_pml4[0*2] | 3; 
     boot_pml4[0*2+1] = 0; 
+
+// #test: (Remapping)
+// Link PDPT into PML4 (entry 511).
+// PML4 entry 511 points to the PDPT (boot_pdpt).
+// Flags 3 = present | writable (supervisor only).
+// This is the only PML4 entry in use; the lower half of the address space
+// above 512 GB and the whole upper half are left unmapped.
+
+    //boot_pml4[511*2]   = (unsigned long) &boot_pdpt[0];
+    //boot_pml4[511*2]   = (unsigned long) boot_pml4[511*2] | 3; 
+    //boot_pml4[511*2+1] = 0; 
+
 
 //
 // PAGE TABLES.

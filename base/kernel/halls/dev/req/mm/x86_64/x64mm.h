@@ -6,6 +6,45 @@
 #ifndef __MM_X64MM_H
 #define __MM_X64MM_H    1
 
+/*
+================================================================================
+PAGING BASICS (QUICK REFERENCE)
+================================================================================
+
+How a 48-bit virtual address is split
+
+   bit 63      48 47     39 38     30 29     21 20     12 11          0
+       +---------+---------+---------+---------+---------+-------------+
+       | sign    | PML4    | PDPT    | PD      | PT      | page offset |
+       | extend  | index   | index   | index   | index   |             |
+       +---------+---------+---------+---------+---------+-------------+
+                   9 bits    9 bits    9 bits    9 bits     12 bits
+
+   With a 2 MB page the PD entry is the leaf: PT index + offset = 21 bits.
+   With a 1 GB page the PDPT entry is the leaf: PD+PT index + offset = 30 bits.
+*/
+
+//   C helpers:
+
+#define PML4_INDEX(va)  (((va) >> 39) & 0x1FF)
+#define PDPT_INDEX(va)  (((va) >> 30) & 0x1FF)
+#define PD_INDEX(va)    (((va) >> 21) & 0x1FF)
+#define PT_INDEX(va)    (((va) >> 12) & 0x1FF)
+
+/*
+What each level covers
+
+   Level   Entries   One entry covers   Whole table covers
+   ------  -------   ----------------   ------------------
+   PML4    512       512 GB             256 TB
+   PDPT    512       1 GB               512 GB
+   PD      512       2 MB               1 GB
+   PT      512       4 KB               2 MB
+
+   Rule of thumb:
+     - one more PD   = +1 GB of address space   (one new PDPT entry)
+     - one more PDPT = +512 GB                   (one new PML4 entry)
+*/
 
 
 /*
