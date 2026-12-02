@@ -212,13 +212,42 @@ See: apple opensource
 // Question?
 // Is the thread currently executing its own code, or has its context already 
 // been saved and the kernel is now free to manipulate it?
+// #ps: 
+// This field and that one t->context_saved are important in our mission 
+// of keeping track of the ring 0 stack state.
+
+// #todo
+// Moment we need to set the field:
+// 1. Dispatching a thread
+// 2. Hardware interrupt entry
+// 3. Entering the scheduler
+// 4. Quantum expires
+// 5. Switching to another thread
+// 6. System call entry (future)
+// 7. Nested IRQs (future)
 
 typedef enum {
-    CORE_IN_THREAD,
-    CORE_IN_INTERRUPT,
-    CORE_IN_SCHEDULER
-} core_context_t;
 
+    INITIALIZATION_CONTEXT,  // The state if the CPU core is being initialized.
+
+// The CPU is currently executing a thread's code.
+
+    THREAD_CONTEXT,
+
+// The CPU is currently executing the scheduler's code 
+// with the thread's context saved.
+// (zero gravity)
+
+    SCHED_CONTEXT,
+
+// The CPU is currently executing an interrupt handler's code.
+// It describes how the CPU entered the kernel.
+
+    HARDIRQ_CONTEXT,   // Context is fully saved
+    SYSCALL_CONTEXT,   // Context is partially saved (dangerous) (int 0x80 ...)
+    NMI_CONTEXT        // Context is fully saved
+
+} core_execution_context_t;
 
 
 // Initialization control.
@@ -228,7 +257,7 @@ struct lapic_info_d
     int initialized;
 	int running;  // Already initialized and running
 
-	// core_context_t core_context;
+	core_execution_context_t core_execution_context;
 
     unsigned long lapic_va;
     unsigned long lapic_pa; 

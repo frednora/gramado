@@ -1,5 +1,44 @@
 
 
+Set the execution context everytime it changes.
+see: apic.h
+core_execution_context_t
+
+// #todo
+// Moment we need to set the field:
+// 1. Dispatching a thread
+// 2. Hardware interrupt entry
+// 3. Entering the scheduler
+// 4. Quantum expires
+// 5. Switching to another thread
+// 6. System call entry (future)
+// 7. Nested IRQs (future)
+
+typedef enum {
+
+    INITIALIZATION_CONTEXT,  // The state if the CPU core is being initialized.
+
+// The CPU is currently executing a thread's code.
+
+    THREAD_CONTEXT,
+
+// The CPU is currently executing the scheduler's code 
+// with the thread's context saved.
+// (zero gravity)
+
+    SCHED_CONTEXT,
+
+// The CPU is currently executing an interrupt handler's code.
+// It describes how the CPU entered the kernel.
+
+    HARDIRQ_CONTEXT,   // Context is fully saved
+    SYSCALL_CONTEXT,   // Context is partially saved (dangerous) (int 0x80 ...)
+    NMI_CONTEXT        // Context is fully saved
+
+} core_execution_context_t;
+
+
+
 
  That's excectly Joe wants to see.
 

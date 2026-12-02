@@ -476,6 +476,14 @@ static void __spawn_thread_by_tid_imp(tid_t tid)
 
     IncrementDispatcherCount(SELECT_INITIALIZED_COUNT);
 
+
+//
+// Set the CPU core execution context to THREAD_CONTEXT.
+//
+
+    lapic_info[0].core_execution_context = THREAD_CONTEXT;
+
+
 // local
 // Set cr3 and flush TLB.
     //debug_print ("__spawn_thread_by_tid_imp: Load pml4\n");

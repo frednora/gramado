@@ -900,7 +900,11 @@ void I_x64ExecuteInitialProcess(int cpu_id)
     //while(1){}
 
 // Running normal thread in ring 3
-    lapic_info[0].irql = IRQL_R3_THREAD_IS_RUNNING;
+    lapic_info[cpu_id].irql = IRQL_R3_THREAD_IS_RUNNING;
+
+// Set the CPU core execution context to THREAD_CONTEXT
+    lapic_info[cpu_id].core_execution_context = THREAD_CONTEXT;
+
 
 // Entry point and ring3 stack.
 // FLOWERTHREAD_ENTRYPOINT

@@ -859,9 +859,9 @@ ZeroGravity:
 
 // The queue is NOT over, get the next into the linked list
 
-    if ((void *) lapic_info[0].currentq->next != NULL)
+    if ((void *) lapic_info[__lapic_info_id].currentq->next != NULL)
     {
-        lapic_info[0].currentq = (void *) lapic_info[0].currentq->next;
+        lapic_info[__lapic_info_id].currentq = (void *) lapic_info[__lapic_info_id].currentq->next;
         goto next_from_queue;
     }
 
@@ -875,8 +875,13 @@ ZeroGravity:
 // Priority Interleaving Policy: 
 // End of queue = end of stage, not round.
 
-    if ((void *) lapic_info[0].currentq->next == NULL)
+    if ((void *) lapic_info[__lapic_info_id].currentq->next == NULL)
     {
+        //
+        // Set the CPU core execution context to SCHED_CONTEXT
+        //
+
+        lapic_info[__lapic_info_id].core_execution_context = SCHED_CONTEXT;
 
         //
         // Set the current thread for this core
@@ -917,7 +922,7 @@ next_from_queue:
 
 
     // Get target from the queue
-    TargetThread = (void *) lapic_info[0].currentq;
+    TargetThread = (void *) lapic_info[__lapic_info_id].currentq;
 
 // Dispatch if its a valid one
     if (TargetThread != NULL)

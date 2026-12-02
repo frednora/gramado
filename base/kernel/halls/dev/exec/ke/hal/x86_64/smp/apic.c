@@ -1185,6 +1185,8 @@ int lapic_info_initializing(unsigned long lapic_pa, int lapic_info_id)
             lapic_info[i].initialized = FALSE;
             lapic_info[i].running = FALSE;
 
+            lapic_info[i].core_execution_context = INITIALIZATION_CONTEXT;
+
             // Saving physical and virtual addresses
             // see: x64gva.h
             lapic_info[i].lapic_pa = (unsigned long) (lapic_pa & 0xFFFFFFFF);
