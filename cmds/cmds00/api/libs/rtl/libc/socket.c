@@ -1,7 +1,7 @@
 // socket.c
 // See: 
 // http://man7.org/linux/man-pages/man2/socket.2.html
-// Created by Fred Nora.
+// Created by Fred Nora
 
 #include <sys/types.h>
 #include <errno.h>
@@ -13,23 +13,31 @@
 // #include <string.h>   // for memset if needed
 
 
+// #ps: New values !!!
+#define __SCI0_SYS_SOCKET   1000
+#define __SCI0_SYS_CONNECT  1001
+#define __SCI0_SYS_ACCEPT   1002
+#define __SCI0_SYS_BIND     1003
+#define __SCI0_SYS_LISTEN   1004
+
+
+
 static int __socket_pipe( int pipefd[2] );
 
-
 // -----------------
-
 
 // socket:
 // Create an endpoint for communication.
 // See: http://man7.org/linux/man-pages/man2/socket.2.html
 // OUT: fd
+
 int socket(int domain, int type, int protocol)
 {
     int value = -1;
 
     value = 
         (int) sc80 ( 
-                7000, 
+                __SCI0_SYS_SOCKET, 
                 (unsigned long) domain, 
                 (unsigned long) type, 
                 (unsigned long) protocol );
@@ -118,7 +126,7 @@ bind (
 
     value = 
         (int) sc80 ( 
-                7003, 
+                __SCI0_SYS_BIND, 
                 (unsigned long) sockfd, 
                 (unsigned long) addr, 
                 (unsigned long) addrlen );
@@ -136,6 +144,7 @@ bind (
 // IN:
 // + The socket descriptor.
 // + The maximum length for the queue of pending connections.
+
 int listen(int sockfd, int backlog)
 {
     int value = -1;
@@ -154,7 +163,7 @@ int listen(int sockfd, int backlog)
 
     value = 
         (int) sc80 ( 
-                7004, 
+                __SCI0_SYS_LISTEN, 
                 (unsigned long) sockfd, 
                 (unsigned long) backlog, 
                 (unsigned long) 0 );
@@ -242,7 +251,7 @@ int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen)
 
     value = 
         (int) sc80 ( 
-                7002, 
+                __SCI0_SYS_ACCEPT, 
                 (unsigned long) sockfd, 
                 (unsigned long) addr, 
                 (unsigned long) addrlen );
@@ -270,7 +279,7 @@ connect (
 
     value = 
         (int) sc80 ( 
-                7001, 
+                __SCI0_SYS_CONNECT, 
                 (unsigned long) sockfd, 
                 (unsigned long) addr, 
                 (unsigned long) addrlen );

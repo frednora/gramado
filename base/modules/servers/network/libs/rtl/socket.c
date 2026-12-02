@@ -13,6 +13,14 @@
 #include <rtl/gramado.h> 
 
 
+// #ps: New values !!!
+#define __SCI0_SYS_SOCKET   1000
+#define __SCI0_SYS_CONNECT  1001
+#define __SCI0_SYS_ACCEPT   1002
+#define __SCI0_SYS_BIND     1003
+#define __SCI0_SYS_LISTEN   1004
+
+
 static int __socket_pipe( int pipefd[2] );
 
 // -----------------
@@ -31,16 +39,18 @@ static int __socket_pipe( int pipefd[2] )
 // Create an endpoint for communication.
 // See: http://man7.org/linux/man-pages/man2/socket.2.html
 // OUT: fd.
+
 int socket( int domain, int type, int protocol )
 {
     int value = -1;
 
     value = 
         (int) sc80 ( 
-                  7000, 
-                  (unsigned long) domain, 
-                  (unsigned long) type, 
-                  (unsigned long) protocol );
+                __SCI0_SYS_SOCKET, 
+                (unsigned long) domain, 
+                (unsigned long) type, 
+                (unsigned long) protocol );
+
     if (value<0)
     {
         errno = (-value);
@@ -115,10 +125,10 @@ bind (
 
     value = 
         (int) sc80 ( 
-                  7003, 
-                  (unsigned long) sockfd, 
-                  (unsigned long) addr, 
-                  (unsigned long) addrlen );
+                __SCI0_SYS_BIND, 
+                (unsigned long) sockfd, 
+                (unsigned long) addr, 
+                (unsigned long) addrlen );
 
     if (value<0)
     {
@@ -133,6 +143,7 @@ bind (
 // IN:
 // + The socket descriptor.
 // + The maximum length for the queue of pending connections.
+
 int listen(int sockfd, int backlog)
 {
     int value = -1;
@@ -150,10 +161,10 @@ int listen(int sockfd, int backlog)
 
     value = 
         (int) sc80 ( 
-                  7004, 
-                  (unsigned long) sockfd, 
-                  (unsigned long) backlog, 
-                  (unsigned long) 0 );
+                __SCI0_SYS_LISTEN, 
+                (unsigned long) sockfd, 
+                (unsigned long) backlog, 
+                (unsigned long) 0 );
 
 // Fail.
     if (value<0)
@@ -203,6 +214,8 @@ int accept2 (int sockfd, struct sockaddr *addr, socklen_t *addrlen)
         return (int) (-1);
     }
 
+    // #bugbug: Invalid number
+
     value = 
         (int) sc80 ( 
                   7010, 
@@ -236,10 +249,10 @@ int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen)
 
     value = 
         (int) sc80 ( 
-                  7002, 
-                  (unsigned long) sockfd, 
-                  (unsigned long) addr, 
-                  (unsigned long) addrlen );
+                __SCI0_SYS_ACCEPT, 
+                (unsigned long) sockfd, 
+                (unsigned long) addr, 
+                (unsigned long) addrlen );
 
     if (value<0){
         errno = (-value);
@@ -265,10 +278,10 @@ connect (
 
     value = 
         (int) sc80 ( 
-                  7001, 
-                  (unsigned long) sockfd, 
-                  (unsigned long) addr, 
-                  (unsigned long) addrlen );
+                __SCI0_SYS_CONNECT, 
+                (unsigned long) sockfd, 
+                (unsigned long) addr, 
+                (unsigned long) addrlen );
 
     if (value<0)
     {

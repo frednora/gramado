@@ -92,8 +92,8 @@ void *sc80h (
     }
 
     if (cpl == 0){
-        printk("number=%d\n",number);
-        printk("pid=%d\n",CurrentPID);
+        printk("number=%d\n", number);
+        printk("pid=%d\n", CurrentPID);
         //if(CurrentPID != 0){
             panic("sc80h: cpl 0\n");
         //}
@@ -302,6 +302,7 @@ void *sc83h (
 // ex: 
 // Here we get the address for the handler 
 // selected by this thread and call it.
+
     // t->sc83_handler ?
 
 

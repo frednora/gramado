@@ -560,10 +560,47 @@
 // 913 - Sleep if socket is empty
 // is the socket full?
 
-// 970 - Create request.
+// 970 - Create request
 
-// 4444 - Show root files system info.
+// 999 - Show root files system info.
 // Print into the raw kernel console.
+
+// --------------------------------
+
+// #test:
+// Let's start in 1000 the duplication of the calls above 1023.
+// This way we can delete the calls above 1023. 
+
+// #ps: New values !!!
+#define __SCI0_SYS_SOCKET   1000
+#define __SCI0_SYS_CONNECT  1001
+#define __SCI0_SYS_ACCEPT   1002
+#define __SCI0_SYS_BIND     1003
+#define __SCI0_SYS_LISTEN   1004
+// 1005 - Nothing
+// 1006 - socket_set_gramado_server_pid
+// 1007 - sys_getsockname
+// 1008 - show_socket_for_a_process
+// 1009 - sys_socket_shutdown
+#define __SCI0_SYS_IOCTL  1010
+#define __SCI0_SYS_FCNTL  1011
+// 1012 - sys_setup_stdin
+// 
+
+
+
+//
+// =========================== cut off ============================
+//
+
+//
+// #todo:
+// If we want to build a table for the syscalls,
+// we need to cut off all the call above 1023,
+// because our table has only 1024 entries.
+//
+
+
 
 // 7000 - sys_socket() 
 #define SCI0_SYS_SOCKET  7000

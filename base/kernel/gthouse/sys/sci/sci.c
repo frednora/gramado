@@ -2018,36 +2018,39 @@ void *sci0 (
         return NULL;
     }
 
-// api - load file (string ???)
-// #todo: Tem que retornar algum identificador para a api.
-// poderia ser um indice na tabela de arquivos abertos pelo processo.
-// #todo: rever.
-// See: kstdio.c
-    //if ( number == 4002 ){
-    //    return (void *) k_fopen ( (const char *) arg2, "r+" );
-    //}
-
-// ...
-
-// 4444 - Show root files system info.
+// 999 - Show root files system info.
 // Print into the raw kernel console.
-    if (number == 4444){
+    if (number == 999)
+    {
         fs_show_root_fs_info();
         return NULL;
     }
+
+//
+// =========================== cut off ============================
+//
+
+//
+// #todo:
+// If we want to build a table for the syscalls,
+// we need to cut off all the call above 1023,
+// because our table has only 1024 entries.
+//
 
 // ...
 
 // 7000 - sys_socket() 
 // See: socket.c
 // family, type, protocol
-    if (number == SCI0_SYS_SOCKET){
+    if (number == __SCI0_SYS_SOCKET || number == SCI0_SYS_SOCKET)
+    {
         return (void *) sys_socket( (int) arg2, (int) arg3, (int) arg4 );
     }
 
 // 7001 - sys_connect()
 // fd, sockaddr struct pointer, addr len.
-    if (number == SCI0_SYS_CONNECT){
+    if (number == __SCI0_SYS_CONNECT || number == SCI0_SYS_CONNECT)
+    {
         return (void *) sys_connect ( 
                             (int) arg2, 
                             (const struct sockaddr *) arg3,
@@ -2059,7 +2062,8 @@ void *sci0 (
 // Our major goal is to return the fd for the client socket file.
 // #bugbug: Work in progress.
 // fd, sockaddr struct pointer, addr len pointer.
-    if (number == SCI0_SYS_ACCEPT){
+    if (number == __SCI0_SYS_ACCEPT || number == SCI0_SYS_ACCEPT)
+    {
         return (void *) sys_accept ( 
                             (int) arg2, 
                             (struct sockaddr *) arg3, 
@@ -2068,7 +2072,8 @@ void *sci0 (
 
 // 7003 - sys_bind()
 // fd, sockaddr struct pointer, addr len.
-    if (number == SCI0_SYS_BIND){
+    if (number == __SCI0_SYS_BIND || number == SCI0_SYS_BIND)
+    {
         return (void *) sys_bind ( 
                             (int) arg2, 
                             (const struct sockaddr *) arg3,
@@ -2078,7 +2083,8 @@ void *sci0 (
 // 7004 - sys_listen()
 // IN: fd, backlog
 // see: 
-    if (number == SCI0_SYS_LISTEN){
+    if (number == __SCI0_SYS_LISTEN || number == SCI0_SYS_LISTEN)
+    {
         return (void *) sys_listen((int) arg2, (int) arg3);  
     }
 
@@ -2087,7 +2093,8 @@ void *sci0 (
 // 7006 - Set socket gramado port
 // Salvar um pid em uma das portas.
 // IN: gramado port, PID
-    if (number == 7006)
+
+    if (number == 1006 || number == 7006)
     {
         return (void *) socket_set_gramado_server_pid ( 
             (int) arg2, 
@@ -2097,7 +2104,8 @@ void *sci0 (
 
 // 7007 - sys_getsockname()
 // fd, sockaddr struct pointer, addr len.
-    if ( number == 7007 ){
+    if (number == 1007 || number == 7007)
+    {
         return (void *) sys_getsockname ( 
                             (int) arg2, 
                             (struct sockaddr *) arg3,
@@ -2106,13 +2114,15 @@ void *sci0 (
 
 // 7008 - show socket info for a process.
 // IN: pid
-    if (number == 7008){
+    if (number == 1008 || number == 7008)
+    {
         show_socket_for_a_process((int) arg2);
         return NULL;
     }
 
 // 7009 - libc: shutdown() IN: fd, how
-    if (number == 7009){
+    if (number == 1009 || number == 7009)
+    {
         sys_socket_shutdown( (int) arg2, (int) arg3 );
         return NULL;
     }
@@ -2123,7 +2133,8 @@ void *sci0 (
 // 8000 - sys_ioctl()
 // IN: fd, request, arg
 // See: fs.c
-    if (number == SCI0_SYS_IOCTL){
+    if (number == __SCI0_SYS_IOCTL || number == SCI0_SYS_IOCTL)
+    {
         return (void *) sys_ioctl ( 
                             (int) arg2, 
                             (unsigned long) arg3, 
@@ -2132,7 +2143,8 @@ void *sci0 (
 
 // 8001 - sys_fcntl()
 // See: sys.c    
-    if (number == SCI0_SYS_FCNTL){
+    if (number == __SCI0_SYS_FCNTL || number == SCI0_SYS_FCNTL)
+    {
         return (void *) sys_fcntl ( 
                             (int) arg2, 
                             (int) arg3, 
@@ -2143,20 +2155,13 @@ void *sci0 (
 // ?? #bugbug
 // See: kstdio
 // IN: fd
-    if (number == 8002){
+
+    if (number == 1012 || number == 8002)
+    {
         return (void *) sys_setup_stdin((int) arg2);
     }
 
 // ...
-
-// 9100 - Get system icon
-// #deprecated:
-// No more support for icons inside the core kernel
-
-    if (number == 9100){
-        return NULL;
-    }
-
 
 // ========================================================
 //done:

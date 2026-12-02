@@ -177,7 +177,7 @@ RequestHall_int128:
 
 ; Current Privilege Level - (CPL)
 ; Get the first 2 bits of CS.
-; see: x64mi.c sci.c
+; see: x64sc.c, sci.c
 ; We need to get CS from the stack and not from the register.
 ; Maybe the processor load CS with the Selector value
 ; present in the IDT.
@@ -188,10 +188,10 @@ RequestHall_int128:
 
     fxsave [__sw_local_fpu_buffer]
 
-    ; Get the address for the service handler
+; Get the address for the service handler
+
     mov r10, qword _sc80h
     call r10
-    ;call _sc80h
 
 ; ------------------
 ; .sc80_exit:
@@ -339,7 +339,7 @@ RequestHall_int129:
 
 ; Current Privilege Level - (CPL)
 ; Get the first 2 bits of CS.
-; see: x64mi.c sci.c
+; see: x64sc.c, sci.c
 ; We need to get CS from the stack and not from the register.
 ; Maybe the processor load CS with the Selector value
 ; present in the IDT.
@@ -350,9 +350,10 @@ RequestHall_int129:
 
     fxsave [__sw_local_fpu_buffer]
 
+; Get the address for the service handler
+
     mov r10, qword _sc81h
     call r10
-    ;call _sc81h
 
 ;.sc81h_exit:
 
@@ -490,7 +491,7 @@ RequestHall_int130:
 
 ; Current Privilege Level - (CPL)
 ; Get the first 2 bits of CS.
-; see: x64mi.c sci.c
+; see: x64sc.c, sci.c
 ; We need to get CS from the stack and not from the register.
 ; Maybe the processor load CS with the Selector value
 ; present in the IDT.
@@ -501,9 +502,10 @@ RequestHall_int130:
 
     fxsave [__sw_local_fpu_buffer]
 
+; Get the address for the service handler
+
     mov r10, qword _sc82h
     call r10
-    ;call _sc82h
 
 ;.sc82h_exit:
 
@@ -642,7 +644,7 @@ RequestHall_int131:
 
 ; Current Privilege Level - (CPL)
 ; Get the first 2 bits of CS.
-; see: x64mi.c sci.c
+; see: x64sc.c, sci.c
 ; We need to get CS from the stack and not from the register.
 ; Maybe the processor load CS with the Selector value
 ; present in the IDT.
@@ -653,9 +655,11 @@ RequestHall_int131:
 
     fxsave [__sw_local_fpu_buffer]
 
+; Get the address for the service handler
+
     mov r10, qword _sc83h
     call r10
-    ; call _sc83h
+
 
 ;.sc83h_exit:
 
