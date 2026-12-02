@@ -3095,10 +3095,12 @@ static int __input_STDIN(int fd)
     }
 
 /*
-// We don't need this
+// #ps: We don't need this anymore
 // O kernel seleciona qual será 
 // o arquivo para teclado ps2.
-    sc80( 8002, fileno(new_stdin), 0, 0 );
+
+    sc80( 1012, fileno(new_stdin), 0, 0 );
+
 */
 
 // Poisiona no início do arquivo.

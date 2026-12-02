@@ -309,10 +309,10 @@ int shutdown(int sockfd, int how)
     }
 
     value = (int) sc80 ( 
-              7009, 
-              (unsigned long) sockfd, 
-              (unsigned long) how, 
-              (unsigned long) how );
+            1009, 
+            (unsigned long) sockfd, 
+            (unsigned long) how, 
+            (unsigned long) how );
 
     if (value<0)
     {
@@ -524,10 +524,10 @@ getsockname (
 
     value = 
         (int) sc80 ( 
-                  7007, 
-                  (unsigned long) sockfd, 
-                  (unsigned long) addr, 
-                  (unsigned long) addrlen );
+                1007, 
+                (unsigned long) sockfd, 
+                (unsigned long) addr, 
+                (unsigned long) addrlen );
 
     if (value<0)
     {

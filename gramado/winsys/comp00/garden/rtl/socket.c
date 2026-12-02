@@ -320,13 +320,13 @@ int shutdown(int sockfd, int how)
 
     value = 
         (int) sc80 ( 
-            7009, 
+            1009, 
             (unsigned long) sockfd, 
             (unsigned long) how, 
             (unsigned long) how 
         );
 
-    if (value<0)
+    if (value < 0)
     {
         errno = (-value);
         return (int) (-1);
@@ -530,7 +530,7 @@ getsockname (
 {
     int value = -1;
 
-    if (sockfd <0)
+    if (sockfd < 0)
     {
         errno = EBADF;
         return (int) (-1);
@@ -538,7 +538,7 @@ getsockname (
 
     value = 
         (int) sc80 ( 
-                7007, 
+                1007, 
                 (unsigned long) sockfd, 
                 (unsigned long) addr, 
                 (unsigned long) addrlen 

@@ -309,7 +309,7 @@ int shutdown(int sockfd, int how)
     }
 
     value = (int) sc80 ( 
-            7009, 
+            1009, 
             (unsigned long) sockfd, 
             (unsigned long) how, 
             (unsigned long) how );
@@ -683,12 +683,12 @@ getsockname (
 
     value = 
         (int) sc80 ( 
-                  7007, 
-                  (unsigned long) sockfd, 
-                  (unsigned long) addr, 
-                  (unsigned long) addrlen );
+                1007, 
+                (unsigned long) sockfd, 
+                (unsigned long) addr, 
+                (unsigned long) addrlen );
 
-    if (value<0)
+    if (value < 0)
     {
         printf("getsockname: fail\n");
         errno = (-value);

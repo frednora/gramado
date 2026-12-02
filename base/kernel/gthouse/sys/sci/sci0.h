@@ -587,55 +587,5 @@
 // 1012 - sys_setup_stdin
 // 
 
-
-
-//
-// =========================== cut off ============================
-//
-
-//
-// #todo:
-// If we want to build a table for the syscalls,
-// we need to cut off all the call above 1023,
-// because our table has only 1024 entries.
-//
-
-
-
-// 7000 - sys_socket() 
-#define SCI0_SYS_SOCKET  7000
-
-// 7001 - sys_connect()
-#define SCI0_SYS_CONNECT  7001
-
-// 7002 - sys_accept()
-#define SCI0_SYS_ACCEPT  7002
-
-// 7003 - sys_bind()
-#define SCI0_SYS_BIND  7003
-
-// 7004 - sys_listen()
-#define SCI0_SYS_LISTEN  7004
-
-// 7006 - Set socket gramado port
-// Salvar um pid em uma das portas.
-// IN: gramado port, PID
-
-// 7007 - sys_getsockname()
-
-// 7008 - show socket info for a process.
-// 7009 - libc: shutdown() IN: fd, how
-
-// 8000 - sys_ioctl()
-#define SCI0_SYS_IOCTL  8000
-
-// 8001 - sys_fcntl()
-#define SCI0_SYS_FCNTL  8001
-
-// 8002 - Setup stdin pointer
-
-// 9100 - Get system icon
-
 #endif   
-
 

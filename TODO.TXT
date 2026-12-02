@@ -1,0 +1,8 @@
+
+
+ We deleted the syscall number above 1023 in 0x80 ...
+ #todo: Lets to the same for 0x82
+
+ (our goal is building a table for the handlers)
+ 
+

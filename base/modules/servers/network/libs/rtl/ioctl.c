@@ -1,11 +1,13 @@
-
 // ioctl.c
+// Created by Fred Nora
+
 
 #include <errno.h>
 #include <sys/ioctl.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <rtl/gramado.h>
+
 
 /*
   The ioctl() system call manipulates the 
@@ -43,10 +45,10 @@ int ioctl (int fd, unsigned long request, ...)
 // # Using this syscall to have full access to the ring0 data.
     value = 
         (int) sc82 ( 
-                  8000,
-                  (unsigned long) fd,
-                  (unsigned long) request,
-                  (unsigned long) arg );
+                8000,
+                (unsigned long) fd,
+                (unsigned long) request,
+                (unsigned long) arg );
 
     va_end (ap);
 //--

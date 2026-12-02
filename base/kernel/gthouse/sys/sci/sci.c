@@ -2026,30 +2026,17 @@ void *sci0 (
         return NULL;
     }
 
-//
-// =========================== cut off ============================
-//
-
-//
-// #todo:
-// If we want to build a table for the syscalls,
-// we need to cut off all the call above 1023,
-// because our table has only 1024 entries.
-//
-
-// ...
-
-// 7000 - sys_socket() 
+// 1000 - sys_socket() 
 // See: socket.c
 // family, type, protocol
-    if (number == __SCI0_SYS_SOCKET || number == SCI0_SYS_SOCKET)
+    if (number == __SCI0_SYS_SOCKET)
     {
         return (void *) sys_socket( (int) arg2, (int) arg3, (int) arg4 );
     }
 
-// 7001 - sys_connect()
+// 1001 - sys_connect()
 // fd, sockaddr struct pointer, addr len.
-    if (number == __SCI0_SYS_CONNECT || number == SCI0_SYS_CONNECT)
+    if (number == __SCI0_SYS_CONNECT)
     {
         return (void *) sys_connect ( 
                             (int) arg2, 
@@ -2057,12 +2044,12 @@ void *sci0 (
                             (socklen_t) arg4 );
     }
 
-// 7002 - sys_accept()
+// 1002 - sys_accept()
 // This is the unix standard method.
 // Our major goal is to return the fd for the client socket file.
 // #bugbug: Work in progress.
 // fd, sockaddr struct pointer, addr len pointer.
-    if (number == __SCI0_SYS_ACCEPT || number == SCI0_SYS_ACCEPT)
+    if (number == __SCI0_SYS_ACCEPT)
     {
         return (void *) sys_accept ( 
                             (int) arg2, 
@@ -2070,9 +2057,9 @@ void *sci0 (
                             (socklen_t *) arg4 ); 
     }
 
-// 7003 - sys_bind()
+// 1003 - sys_bind()
 // fd, sockaddr struct pointer, addr len.
-    if (number == __SCI0_SYS_BIND || number == SCI0_SYS_BIND)
+    if (number == __SCI0_SYS_BIND)
     {
         return (void *) sys_bind ( 
                             (int) arg2, 
@@ -2080,21 +2067,21 @@ void *sci0 (
                             (socklen_t) arg4 );
     }
 
-// 7004 - sys_listen()
+// 1004 - sys_listen()
 // IN: fd, backlog
 // see: 
-    if (number == __SCI0_SYS_LISTEN || number == SCI0_SYS_LISTEN)
+    if (number == __SCI0_SYS_LISTEN)
     {
         return (void *) sys_listen((int) arg2, (int) arg3);  
     }
 
-// 7005
+// 1005 - Nothing
 
-// 7006 - Set socket gramado port
+// 1006 - Set socket gramado port
 // Salvar um pid em uma das portas.
 // IN: gramado port, PID
 
-    if (number == 1006 || number == 7006)
+    if (number == 1006)
     {
         return (void *) socket_set_gramado_server_pid ( 
             (int) arg2, 
@@ -2102,9 +2089,10 @@ void *sci0 (
         );
     }
 
-// 7007 - sys_getsockname()
+// 1007 - sys_getsockname()
 // fd, sockaddr struct pointer, addr len.
-    if (number == 1007 || number == 7007)
+
+    if (number == 1007)
     {
         return (void *) sys_getsockname ( 
                             (int) arg2, 
@@ -2112,28 +2100,28 @@ void *sci0 (
                             (socklen_t *) arg4 );
      }
 
-// 7008 - show socket info for a process.
+// 1008 - show socket info for a process.
 // IN: pid
-    if (number == 1008 || number == 7008)
+    if (number == 1008)
     {
         show_socket_for_a_process((int) arg2);
         return NULL;
     }
 
-// 7009 - libc: shutdown() IN: fd, how
-    if (number == 1009 || number == 7009)
+// 1009 - socket shutdown
+// libc: shutdown() IN: fd, how
+    if (number == 1009)
     {
         sys_socket_shutdown( (int) arg2, (int) arg3 );
         return NULL;
     }
 
-
 //...
 
-// 8000 - sys_ioctl()
+// 1010 - sys_ioctl()
 // IN: fd, request, arg
 // See: fs.c
-    if (number == __SCI0_SYS_IOCTL || number == SCI0_SYS_IOCTL)
+    if (number == __SCI0_SYS_IOCTL)
     {
         return (void *) sys_ioctl ( 
                             (int) arg2, 
@@ -2141,9 +2129,9 @@ void *sci0 (
                             (unsigned long) arg4 );
     }
 
-// 8001 - sys_fcntl()
+// 1011 - sys_fcntl()
 // See: sys.c    
-    if (number == __SCI0_SYS_FCNTL || number == SCI0_SYS_FCNTL)
+    if (number == __SCI0_SYS_FCNTL)
     {
         return (void *) sys_fcntl ( 
                             (int) arg2, 
@@ -2151,12 +2139,12 @@ void *sci0 (
                             (unsigned long) arg4 );
     }
 
-// 8002 - Setup stdin pointer
+// 1012 - Setup stdin pointer
 // ?? #bugbug
 // See: kstdio
 // IN: fd
 
-    if (number == 1012 || number == 8002)
+    if (number == 1012)
     {
         return (void *) sys_setup_stdin((int) arg2);
     }

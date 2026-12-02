@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <rtl/gramado.h>
 
+
 // gnu stuff?
 int fallocate(int fd, int mode, off_t offset, off_t len)
 {
@@ -65,10 +66,10 @@ int fcntl( int fd, int cmd, ... )
     unsigned arg = va_arg(ap,int);
     value = 
         (int) sc82 ( 
-                  8001,
-                  (unsigned long) fd,
-                  (unsigned long) cmd,
-                  (unsigned long) arg );
+                8001,
+                (unsigned long) fd,
+                (unsigned long) cmd,
+                (unsigned long) arg );
     va_end(ap);
 //--
 
