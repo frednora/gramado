@@ -206,6 +206,19 @@ typedef enum {
 See: apple opensource
 */
 
+// #test
+// Maybe we can have a state for the CPU,
+// telling us if it is in a thread, in an interrupt or in the scheduler.
+// Question?
+// Is the thread currently executing its own code, or has its context already 
+// been saved and the kernel is now free to manipulate it?
+
+typedef enum {
+    CORE_IN_THREAD,
+    CORE_IN_INTERRUPT,
+    CORE_IN_SCHEDULER
+} core_context_t;
+
 
 
 // Initialization control.
@@ -214,6 +227,8 @@ struct lapic_info_d
 {
     int initialized;
 	int running;  // Already initialized and running
+
+	// core_context_t core_context;
 
     unsigned long lapic_va;
     unsigned long lapic_pa; 

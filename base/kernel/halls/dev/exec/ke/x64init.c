@@ -632,14 +632,14 @@ void I_x64ExecuteInitialProcess(int cpu_id)
     }
 
     TID = (tid_t) t->tid;
-    if ( TID < 0 || TID > THREAD_COUNT_MAX ){
+    if (TID < 0 || TID > THREAD_COUNT_MAX){
         panic("I_x64ExecuteInitialProcess: TID\n");
     }
 
 // It its context is already saved, 
 // so this is not the fist time.
-    if (t->saved != FALSE){
-        panic("I_x64ExecuteInitialProcess: saved\n");
+    if (t->context_saved != FALSE){
+        panic("I_x64ExecuteInitialProcess: context_saved\n");
     }
 
 // Set the curren thread for this core

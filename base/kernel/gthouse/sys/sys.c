@@ -331,7 +331,7 @@ void *sys_create_thread (
         goto fail;
     }
 
-    Thread->saved = FALSE;
+    Thread->context_saved = FALSE;
 
 // #suspended:
 // We have another syscall to put the thread in the standby state.

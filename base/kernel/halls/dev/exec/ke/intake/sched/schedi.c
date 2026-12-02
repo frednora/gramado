@@ -676,6 +676,7 @@ fail:
  * se ela estiver com seu contexto salvo e seu estado WAITING.
  *    Estando em READY o scheduler vai escalonar ela quando for possível.
  */
+
 void wakeup_thread(tid_t tid)
 {
     struct thread_d  *t;
@@ -698,32 +699,31 @@ void wakeup_thread(tid_t tid)
         return;
     }
 
-// Se o contexto não foi salvo. 
-// Não tem como acorda-la.
-// Pois acordar significa apenas retornar ao estado RUNNING.
-    if (t->saved == FALSE){
+
+// If the context was not saved, we can't wake it up.
+// It's because waking up means just returning to the RUNNING state.
+
+    if (t->context_saved == FALSE){
         return; 
     }
 
-// Se a thread ja está acordada, então não há mais o que fazer.
+// If the thread is already awake, then there is nothing more to do.
     if (t->state == READY){
         return;
     }
 
-// Não podemos acordar uma thread que ja está rodando.
-// Ela precisa estar esperando.
+// We can't wake up a thread that is already running. It needs to be waiting.
     if (t->state == RUNNING){
         return;
     }
 
-// Se estiver bloqueada, 
-// não tem como acordar ainda. 
-// precisa desbloquear.
+// If it is blocked, we can't wake it up yet. 
+// It needs to be unblocked first.
     if (t->state == BLOCKED){
         return; 
     }
 
-// Isso acorda a thread.
+// This will wake up the thread by changing its state to READY.
     do_thread_ready(tid);
 }
 

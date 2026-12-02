@@ -584,8 +584,7 @@ static unsigned long __thread_switch(int lapic_info_id)
 // #bugbug: For now we are using the BSP
 
     arch_save_context(0);
-    CurrentThread->saved = TRUE;
-
+    CurrentThread->context_saved = TRUE;
 
 // #test
 // It means a change in the quantum requested.

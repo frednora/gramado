@@ -318,7 +318,7 @@ typedef enum {
 
 // Space states (execution-related states)
     READY,        // 5 - Thread is ready to run again.
-    RUNNING,      // 6 - Thread is currently running.
+    RUNNING,      // 6 - Thread is currently running. (This thread owns a CPU core)
     WAITING,      // 7 - Thread is waiting.
     BLOCKED,      // 8 - Thread is blocked by an event.
 
@@ -965,7 +965,8 @@ struct thread_d
 // see: x64cont.h
     struct x64_context_d  context;
 // The context is already saved or not?
-    int saved;
+    // int saved;
+    int context_saved;
 
 // Para o kernel saltar para o novo processo.
     unsigned long ring0_rip;  //usado com o pd do kernel?

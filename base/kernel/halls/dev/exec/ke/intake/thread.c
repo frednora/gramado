@@ -313,8 +313,8 @@ __ps_setup_x64_context (
 
     //Thread->tss = current_tss;
 
-// The context was not saved during the task switch yet.
-    t->saved = FALSE;
+// The context was not saved during the task switch yet
+    t->context_saved = FALSE;
 }
 
 int destroy_thread_structure(struct thread_d *thread)
@@ -444,7 +444,7 @@ unsigned long GetThreadStats(tid_t tid, int index)
             break;          
 
         case 15:  return (unsigned long) t->is_preemptable;  break;
-        case 16:  return (unsigned long) t->saved;  break;
+        case 16:  return (unsigned long) t->context_saved;   break;
 
         // 17~20: heap and stack.
 
@@ -1244,7 +1244,8 @@ struct thread_d *copy_thread_struct(struct thread_d *thread)
     //}
 
 // Is the context saved or not?
-    clone->saved = (int) father->saved;
+    clone->context_saved = (int) father->context_saved;
+
 // Is it preemptable or not?
     clone->is_preemptable = (int) father->is_preemptable;  
 

@@ -346,7 +346,7 @@ static void __spawn_thread_by_tid_imp(tid_t tid)
     }
 
 // Saved? If the context is saved, so it's not the first time.
-    if (target_thread->saved == TRUE){
+    if (target_thread->context_saved == TRUE){
         printk ("__spawn_thread_by_tid_imp: Saved TID={%d}\n", TargetTID );
         keDie();
     }
@@ -360,8 +360,7 @@ static void __spawn_thread_by_tid_imp(tid_t tid)
 // Initializing
 //
 
-// Not saved
-    target_thread->saved = FALSE;
+    target_thread->context_saved = FALSE;  // Not saved yet
 
 // No deferred actions required
     target_thread->Deferred.sleep_in_progress = FALSE;

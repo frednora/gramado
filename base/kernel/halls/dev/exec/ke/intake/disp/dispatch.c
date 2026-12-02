@@ -206,7 +206,7 @@ dispatch_current:
 // Change the return type and return with error
 // if something goes wrong. So this way we can try another thing.
 
-    TargetThread->saved = FALSE;
+    TargetThread->context_saved = FALSE;
 
 // Save the context for the current thread of the given core.
 // #bugbug: For now we are using the BSP

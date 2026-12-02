@@ -1408,9 +1408,10 @@ copy_process00(
 //
 
     // #todo:
-    // What is this? is it about the context? 
+    // What is this? is it about the context?
     // The context is not saved yet.
-    child_thread->saved = 0;  //#todo: FALSE
+
+    child_thread->context_saved = FALSE;
 
     // It says the thread is a new thread. It helps the dispatcher.
     // Used by spawn.c

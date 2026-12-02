@@ -289,7 +289,7 @@ struct thread_d *create_init_thread(void)
 // Entry point. Initial RIP.
     t->initial_rip = (unsigned long) t->context.rip; 
 
-    t->saved = FALSE; 
+    t->context_saved = FALSE;
 
 // #bugbug
 // Obs: As estruturas precisam ja estar devidamente inicializadas.
