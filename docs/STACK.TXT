@@ -1,0 +1,116 @@
+
+How do I know what's really sitting on the ring-0 stack right now?
+
+Execution Context and Context Preservation Plan
+===============================================
+
+Problem
+-------
+
+The kernel needs a reliable way to understand the current state of execution on each CPU and the current state of a thread's saved execution context.
+
+Simply inspecting the ring 0 stack is not always enough, especially as the kernel evolves and begins supporting more execution paths, nested events, software traps, scheduling phases, and multiple processors.
+
+The goal is to explicitly track the execution environment and the validity of the saved context instead of inferring everything from the stack layout.
+
+
+Core Idea
+---------
+
+Two independent concepts must be tracked:
+
+1) What the processor is currently doing.
+2) Whether the current thread's execution state has already been safely preserved.
+
+These concepts are related but represent different realities.
+
+A thread may still own a processor while the processor is temporarily executing kernel code.
+
+Likewise, a processor may be executing scheduling code while no thread is actively executing instructions.
+
+
+Execution Phases
+----------------
+
+A processor may be executing:
+
+- Normal thread code.
+- Software-trap or system-call code.
+- Hardware interrupt code.
+- Scheduler code.
+- Other special execution paths in the future.
+
+The current execution phase describes how the processor entered the kernel and what type of work it is currently performing.
+
+This information belongs to the processor rather than to a thread.
+
+
+Context Preservation
+--------------------
+
+A thread can be viewed in two ways:
+
+- Live execution.
+- Preserved execution.
+
+A live execution state means the thread is actively running and continues to modify its machine state.
+
+A preserved execution state means enough information has been captured so that execution can later continue from exactly the same point.
+
+Once a thread has reached the preserved state, the kernel can safely:
+
+- Examine it.
+- Reschedule it.
+- Change its scheduling attributes.
+- Move it between queues.
+- Select another thread for execution.
+
+This concept belongs to the thread rather than to the processor.
+
+
+The "Zero Gravity" Phase
+------------------------
+
+One important moment exists between saving a thread and dispatching another.
+
+During this phase:
+
+- The previous thread is no longer executing.
+- The next thread has not started executing.
+- The scheduler owns the processor.
+
+This is the safest moment for performing scheduling decisions and manipulating thread attributes.
+
+This phase should be considered a first-class execution phase rather than an implicit side effect of task switching.
+
+
+Design Goals
+------------
+
+- Avoid guessing execution state from stack contents alone.
+- Make scheduler behavior easier to understand.
+- Make interrupt behavior easier to debug.
+- Prepare the kernel for future SMP improvements.
+- Prepare for nested execution paths.
+- Provide a clear model for ring 0 stack ownership.
+- Keep execution tracking independent from thread scheduling states.
+
+
+Expected Benefits
+-----------------
+
+- Easier debugging.
+- Cleaner scheduling logic.
+- Better reasoning about interrupt paths.
+- Better support for multiple processors.
+- Reduced ambiguity regarding ownership of the ring 0 stack.
+- A foundation for future support of advanced execution environments.
+
+Conclusion
+----------
+
+The kernel should explicitly track both the processor's current execution phase and the preservation status of the current thread's execution state.
+
+Together, these two pieces of information provide a reliable description of who owns the processor, who owns the ring 0 stack, and whether a thread can safely be manipulated by the scheduler or other kernel subsystems.
+
+
