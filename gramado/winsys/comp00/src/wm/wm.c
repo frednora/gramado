@@ -2558,7 +2558,8 @@ void __set_foreground_tid(int tid)
     if (tid<0){
         return;
     }
-    sc82 ( 10011, tid, tid, tid );
+
+    sc82(411, tid, tid, tid);
 }
 
 // Updates the keyboard owner and foreground thread
@@ -4117,8 +4118,8 @@ wmPostMessage(
 
     // #bugbug
     // Somente a rotina de set_focus() vai vazer isso.
-    //sc82 ( 10011, ClientTID, ClientTID, ClientTID );
-    //__set_foreground_tid( 10011, ClientTID, ClientTID, ClientTID )
+    //sc82 ( 411, ClientTID, ClientTID, ClientTID );
+    //__set_foreground_tid( 411, ClientTID, ClientTID, ClientTID )
 
 // Post message to a given thread.
 // Add the message into the queue. In tail.
@@ -5520,7 +5521,7 @@ void set_window_with_focus(struct gws_window_d * window)
 //#test
     struct gws_window_d *w;
     w = (struct gws_window_d *) windowList[id];
-    sc82 (10011,w->client_tid,w->client_tid,w->client_tid);
+    sc82 (411,w->client_tid,w->client_tid,w->client_tid);
 */
 
 }

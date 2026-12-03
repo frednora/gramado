@@ -899,7 +899,7 @@ static int ServerLoop(void)
 
 /*
     while(1){
-        __saved_sync_id = sc82 (10005,0,0,0);
+        __saved_sync_id = sc82(405, 0, 0, 0);
         if( __saved_sync_id > 0 && __saved_sync_id < 1024 )
             break;
     };

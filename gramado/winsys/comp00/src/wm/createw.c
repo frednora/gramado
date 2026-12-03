@@ -228,7 +228,8 @@ int destroy_window_by_wid(int wid)
 
         // Send it to the kernel.
         // This thread will not be the foreground thread anymore.
-        sc82(10012, window->client_tid, 0, 0);
+
+        sc82(412, window->client_tid, 0, 0);
 
         window->magic = 0;
         window->used = FALSE;
@@ -333,7 +334,8 @@ int destroy_window_by_wid(int wid)
 
     // Send it to the kernel.
     // This thread will not be the foreground thread anymore.
-    sc82(10012, window->client_tid, 0, 0);
+
+    sc82(412, window->client_tid, 0, 0);
 
     window->magic = 0;
     window->used = FALSE;

@@ -26,6 +26,7 @@ int go_get_global_sync (int sync_id, int request);
 
 int go_create_new_sync(void);
 
+int go_get_saved_sync(void);
 
 int go_initialize(void);
 

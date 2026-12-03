@@ -151,7 +151,8 @@ int terminal_core_launch_child(const char *filename)
 
 // Kernel service
 // Delegate foreground to the child.
-    sc82(10013, tid, tid, tid);
+
+    sc82(413, tid, tid, tid);
 
     // Backend state
     isWaitingForOutput = TRUE;

@@ -65,7 +65,7 @@ int fcntl( int fd, int cmd, ... )
     unsigned arg = va_arg(ap,int);
     value = 
         (int) sc82 ( 
-                  8001,
+                  301,
                   (unsigned long) fd,
                   (unsigned long) cmd,
                   (unsigned long) arg );

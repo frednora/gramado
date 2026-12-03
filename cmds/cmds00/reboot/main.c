@@ -211,7 +211,7 @@ via_rtl:
     //#test
     //save fat
     //printf("saving fat...\n");
-    //sc82( 10008, 0, 0, 0);
+    //sc82(408, 0, 0, 0);
 
 // The kernel save the fat.
 // see: service 110. sys_reboot()

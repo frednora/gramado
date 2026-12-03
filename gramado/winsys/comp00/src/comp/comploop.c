@@ -1121,7 +1121,9 @@ int serviceAsyncCommand(void)
     // + Enable the use of mouse here in the server.
     case ASYNC_REQUEST_ENABLE_PS2_MOUSE:
         // syscall: Initialize ps2 controller.
-        sc82( 22011, 0, 0, 0 );
+
+        sc82(511, 0, 0, 0);
+
         // Enable the use of mouse here in the server.
         gUseMouse = TRUE;
         goto done;
@@ -4847,7 +4849,7 @@ int comploop_main (int argc, char **argv)
 
 /*
     while(1){
-        __saved_sync_id = sc82 (10005,0,0,0);
+        __saved_sync_id = sc82 (405,0,0,0);
         if( __saved_sync_id > 0 && __saved_sync_id < 1024 )
             break;
     };

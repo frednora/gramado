@@ -74,19 +74,19 @@ void do_reboot(int src_tid)
 // Disable network
 void do_net_off(void)
 {
-    sc82(22001, NET_OFF, 0, 0);
+    sc82(501, NET_OFF, 0, 0);
 }
 
 // Enable network
 void do_net_on(void)
 {
-    sc82(22001, NET_ON, 0, 0);
+    sc82(501, NET_ON, 0, 0);
 }
 
-// Do the dhcp dialog for the first time.
+// Do the dhcp dialog for the first time
 void do_dhcp_dialog(void)
 {
-    sc82(22003, 3, 0, 0);
+    sc82(503, 3, 0, 0);
 }
 
 // Process the hello request.

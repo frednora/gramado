@@ -2401,7 +2401,8 @@ void set_focus(struct gws_window_d *window)
     if (ClientTID<0){
         return;
     }
-    sc82 ( 10011, ClientTID, ClientTID, ClientTID );
+
+    sc82(411, ClientTID, ClientTID, ClientTID);
 }
 
 
@@ -2912,9 +2913,7 @@ void __switch_focus(void)
     int tid = w->client_tid;
     if (tid < 0)
         return;
-    sc82 (
-        10011,
-        tid, tid, tid);
+    sc82 (411, tid, tid, tid);
 
     invalidate_window(w);
 */
@@ -2986,7 +2985,8 @@ wmPostMessage(
 // Seleciona o próximo 'input reponder'.
 // Assim o kernel colocará as próximas mensagens
 // na fila dessa thread.
-    sc82 ( 10011, ClientTID, ClientTID, ClientTID );
+
+    sc82(411, ClientTID, ClientTID, ClientTID);
 
     return 0;
 }

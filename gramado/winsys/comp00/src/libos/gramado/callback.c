@@ -107,9 +107,9 @@ void callbackInitialize(void)
     //unsigned long ms = 999;
 
     sc82(
-        44000,
+        600,
         (unsigned long) address,  // ring 3 address
-        (unsigned long) lpid,         // pid
-        (unsigned long) ms );       // desired ms.
+        (unsigned long) lpid,     // pid
+        (unsigned long) ms );     // desired ms
 }
 

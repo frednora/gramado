@@ -86,6 +86,11 @@ int go_create_new_sync(void)
     return (int) sys_create_new_sync();
 }
 
+int go_get_saved_sync(void)
+{
+    return (int) sys_get_saved_sync();
+}
+
 
 int go_initialize(void)
 {

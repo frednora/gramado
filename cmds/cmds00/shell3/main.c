@@ -129,7 +129,7 @@ static void process_run_command(const char *cmdline)
     // write(__fd_stdout, msg, strlen(msg));
 
     // Make the child the foreground thread (kernel console / VT)
-    sc82(10011, tid, tid, tid);
+    sc82(411, tid, tid, tid);
 
     // Wait until the child finishes
     rtl_join_thread(tid);

@@ -87,7 +87,7 @@ static void process_run_command(const char *cmdline, int use_pipes)
 /*
     // #backup: Old way. (it's working)
     // Inject cmdline: The kernel passes it to the child.
-    sc82(44010, cmdline, cmdline, cmdline);
+    sc82(610, cmdline, cmdline, cmdline);
     // Launch child with just the filename
     int tid = rtl_clone_and_execute_return_tid(filename);
 */
@@ -110,7 +110,7 @@ static void process_run_command(const char *cmdline, int use_pipes)
         write(STDOUT_FILENO, msg, strlen(msg));
 
         // Tell the kernel the child is now foreground 
-        sc82 (10011, tid, tid, tid);
+        sc82(411, tid, tid, tid);
 
         printf("Waiting ...\n");
         int _status;

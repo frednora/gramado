@@ -185,15 +185,7 @@ inline void rtl_btc(void *bit_field, unsigned long bit_number)
 int gramado_open_device(char *string);
 int gramado_open_device(char *string)
 {
-    int value = -1;
-    //#todo: Create the implementation in ring0.
-    value = (int) sc82(22888,string,string,string);
-    if( value < 0 )
-    {
-        errno = (-value);
-        return -1;
-    }
-    return (int) value;
+    return -1;
 }
 */
 
@@ -220,14 +212,6 @@ int rtl_get_key_state(int vk)
 // ring3
 void *rtl_shm_get_2mb_surface(void)
 {
-
-// #deprecated
-// The 22777 syscall is deprecated.
-
-    //void *ptr;
-    //ptr = (void*) sc82(22777,0,0,0);
-    //return (void*) ptr;
-
     printf("rtl_shm_get_2mb_surface: Deprecated\n");
     return NULL;
 }
@@ -277,7 +261,8 @@ void rtl_set_global_sync(int sync_id, int request, int data)
     //if (request<0){
         //return;
     //}
-    sc82 ( 10002, sync_id, request, data );
+
+    sc82(402, sync_id, request, data);
 }
 
 int rtl_get_global_sync(int sync_id, int request)
@@ -288,7 +273,8 @@ int rtl_get_global_sync(int sync_id, int request)
     //if (request<0){
         //return;
     //}
-    return (int) sc82 (10003,sync_id,request,0);
+
+    return (int) sc82(403, sync_id, request, 0);
 }
 
 // ========================
@@ -301,7 +287,8 @@ void rtl_set_file_sync(int fd, int request, int data)
     //if (request<0){
         //return;
     //}
-    sc82 ( 10006, fd, request, data );
+
+    sc82(406, fd, request, data);
 }
 
 int rtl_get_file_sync(int fd, int request)
@@ -312,7 +299,8 @@ int rtl_get_file_sync(int fd, int request)
     //if(request<0){
     //    return -1;
     //}
-    return (int) sc82 ( 10007, fd, request, 0 );
+
+    return (int) sc82(407, fd, request, 0);
 }
 
 unsigned char rtl_to_uchar (char ch)
@@ -2155,7 +2143,8 @@ fail:
 int rtl_focus_on_this_thread(void)
 {
     int tid = (int) pthread_self();
-    sc82 (10011,tid,tid,tid);
+
+    sc82(411, tid, tid, tid);
 
     return (int) tid;
 }

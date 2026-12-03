@@ -280,7 +280,9 @@ void crt0_startup(unsigned long rdi)
 
 // Get cmdline passed by father via kernel.
 // Overriding only if there is some cmdline for us.
-    sc82(44011,buffer,buffer,buffer);
+
+    sc82(611, buffer, buffer, buffer);
+
     size_t nBytes = sizeof(buffer);
     buffer[nBytes] = '\0';
 

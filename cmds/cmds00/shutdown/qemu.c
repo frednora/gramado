@@ -25,7 +25,7 @@ static void __poweroff(void);
 // Save FAT cache into the real disk.
 static void __save_fat_cache(void)
 {
-    sc82( 10008, 0, 0, 0);
+    sc82(408, 0, 0, 0);
 }
 
 // Power off:

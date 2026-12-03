@@ -228,7 +228,7 @@ on_reentrancy:
  * Behavior:
  *   - Checks if the callback subsystem has been initialized.
  *   - If not initialized, returns -1 and does not issue the syscall.
- *   - If initialized, issues sc82(44001, 0, 0, 0) to mark the thread
+ *   - If initialized, issues sc82(601, 0, 0, 0) to mark the thread
  *     as alertable.
  *
  * Notes:
@@ -249,7 +249,8 @@ int rtl_enter_alertable_state_for_callback(void)
         return -1;
     }
 
-    sc82(44001, 0, 0, 0);
+    sc82(601, 0, 0, 0);
+
     return 0;
 }
 
@@ -304,7 +305,7 @@ int rtl_register_callback_handler(unsigned long new_handler)
  * Behavior:
  *   - Clears and resets the internal callback state structure.
  *   - Registers the fixed trampoline (__rtl_cb_trampoline) with the kernel
- *     using syscall 44000.
+ *     using syscall 600 in sc82
  *   - Marks the subsystem as initialized.
  *
  * Notes:
@@ -332,8 +333,10 @@ void rtl_initialize_callback_support(void)
 
 // Simply register the trampoline.
 // Fixed trampoline entry: Kernel invokes a single library entry point.
-// Do NOT put the tread into alertable state;
-    sc82( 44000, (unsigned long) &__rtl_cb_trampoline, 0, 0);
+// Do NOT put the tread into alertable state
+
+    sc82(600, (unsigned long) &__rtl_cb_trampoline, 0, 0);
+
     CBTrampolineInfo.initialized = TRUE;
 }
 
@@ -383,15 +386,7 @@ inline void rtl_btc(void *bit_field, unsigned long bit_number)
 int gramado_open_device(char *string);
 int gramado_open_device(char *string)
 {
-    int value = -1;
-    //#todo: Create the implementation in ring0.
-    value = (int) sc82(22888,string,string,string);
-    if( value < 0 )
-    {
-        errno = (-value);
-        return -1;
-    }
-    return (int) value;
+    return -1;
 }
 */
 
@@ -417,14 +412,6 @@ int rtl_get_key_state(int vk)
 // ring3
 void *rtl_shm_get_2mb_surface(void)
 {
-
-// #deprecated
-// The 22777 syscall is deprecated.
-
-    //void *ptr;
-    //ptr = (void*) sc82(22777,0,0,0);
-    //return (void*) ptr;
-
     printf("rtl_shm_get_2mb_surface: Deprecated\n");
     return NULL;
 }
@@ -478,7 +465,7 @@ void rtl_set_global_sync(int sync_id, int request, int data)
     //if (request<0)
         //return;
 
-    sc82 (10002,sync_id,request,data);
+    sc82(402, sync_id, request, data);
 }
 
 int rtl_get_global_sync(int sync_id, int request)
@@ -489,7 +476,7 @@ int rtl_get_global_sync(int sync_id, int request)
     //if(request<0)
     //    return -1;
 
-    return (int) sc82 (10003,sync_id,request,0);
+    return (int) sc82(403, sync_id, request, 0);
 }
 
 // ========================
@@ -502,7 +489,7 @@ void rtl_set_file_sync(int fd, int request, int data)
     //if (request<0)
         //return;
 
-    sc82 (10006,fd,request,data);
+    sc82(406, fd, request, data);
 }
 
 int rtl_get_file_sync(int fd, int request)
@@ -513,7 +500,7 @@ int rtl_get_file_sync(int fd, int request)
     //if(request<0)
     //    return -1;
 
-    return (int) sc82(10007,fd,request,0);
+    return (int) sc82(407, fd, request, 0);
 }
 
 unsigned char rtl_to_uchar (char ch)
@@ -2470,8 +2457,9 @@ rtl_clone_and_execute_return_tid_ex(
     }
 
 // Inject cmdline: The kernel passes it to the child.
-    if (useCmdline == TRUE){
-        sc82(44010, cmdline, cmdline, cmdline);
+    if (useCmdline == TRUE)
+    {
+        sc82(610, cmdline, cmdline, cmdline);
     }
 
 // Clone it.
@@ -2507,7 +2495,8 @@ fail:
 int rtl_focus_on_this_thread(void)
 {
     int tid = (int) pthread_self();
-    sc82 (10011,tid,tid,tid);
+
+    sc82(411, tid, tid, tid);
 
     return (int) tid;
 }
@@ -2815,7 +2804,7 @@ int rtl_send_raw_packet(const char *frame_address, size_t frame_lenght)
 
     RetVal = 
         (unsigned long) sc82(
-                22009,
+                509,
                 (unsigned long) frame_address,
                 (unsigned long) frame_lenght,
                 0 );

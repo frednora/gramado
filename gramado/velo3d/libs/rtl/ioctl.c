@@ -43,7 +43,7 @@ int ioctl (int fd, unsigned long request, ...)
 // # Using this syscall to have full access to the ring0 data.
     value = 
         (int) sc82 ( 
-                  8000,
+                  300,
                   (unsigned long) fd,
                   (unsigned long) request,
                   (unsigned long) arg );

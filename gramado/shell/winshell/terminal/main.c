@@ -1164,19 +1164,18 @@ static void compareStrings(int fd)
 // Unlock network
     if ( gramado_strncmp(prompt, "net-on", 6) == 0 )
     {
-        sc82 ( 22001, 
+        sc82 ( 501, 
         1,  // ON 
         0, 0 );
 
-        // #test
-        // Also make the DORA DHCP dialog.
-        sc82( 22003, 3, 0, 0 );
+        // Also make the DORA DHCP dialog
+        sc82(503, 3, 0, 0);
         goto exit_cmp;
     }
 // Lock network
     if ( gramado_strncmp(prompt, "net-off", 7) == 0 )
     {
-        sc82 ( 22001, 
+        sc82 ( 501, 
         0,  // OFF
         0, 0 );
         goto exit_cmp;
@@ -1281,24 +1280,24 @@ static void compareStrings(int fd)
 
 // arp
     if ( gramado_strncmp(prompt,"n1", 2) == 0 ){
-        sc82( 22003, 1, 0, 0 );
+        sc82(503, 1, 0, 0);
         goto exit_cmp;
     }
 // udp
     if( gramado_strncmp(prompt,"n2", 2) == 0 ){
-        sc82 ( 22003, 2, 0, 0 );
+        sc82(503, 2, 0, 0);
         goto exit_cmp;
     }
 // dhcp
     if ( gramado_strncmp(prompt,"n3", 2) == 0 ){
-        sc82( 22003, 3, 0, 0 );
+        sc82(503, 3, 0, 0);
         goto exit_cmp;
     }
 
 // Enable mouse.
 // Begging the display server to initialize
 // the mouse support. The kernel part and the ws part.
-    if ( gramado_strncmp(prompt,"ps2-qemu", 8) == 0 )
+    if ( gramado_strncmp(prompt, "ps2-qemu", 8) == 0 )
     {
         // #todo
         // Create a wrapper for that request.
@@ -4195,7 +4194,7 @@ int terminal_init(unsigned short flags)
 // Only the foreground thread can change this.
 // Allow a second reader
 
-    // sc82(10013, tid, tid, tid);
+    // sc82(413, tid, tid, tid);
 
 
 // #test
@@ -4208,7 +4207,11 @@ int terminal_init(unsigned short flags)
 // We need to incorporate it to the launch syscall.
 // The launch syscall needs more parameters.
 
-    sc82(10014, tid, tid, tid);
+// This thread will not be setted as foreground thread.
+// The terminal wants that the shell do not receive input,
+// because the input needs to stay with the terminal.
+
+    sc82(414, tid, tid, tid);
 
 
 /*

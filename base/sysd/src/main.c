@@ -200,13 +200,14 @@ static void worker_nb_test(void)
 // Create a function in rtl for this.
 static void do_clear_console(void)
 {
-// Change the console color.
+
+    // Change the console color.
     //ioctl(1,440, 0x0011DD11);
+
 // White on blue.
 // Clear the background of the fg console.
-    //sc82( 8003,__COLOR_BLUE,0,0 );
+
 // Change the fg color of the fg console.
-    //sc82( 8004,__COLOR_WHITE,0,0 );
 
 //#todo
 // Use ioctl instead
@@ -609,7 +610,7 @@ static int input_compare_string(void)
         if (CONFIG_TEST_CALLBACK == 1)
         {
             rtl_enter_alertable_state_for_callback();
-            //sc82( 44001, 0, 0, 0);
+            //sc82(601, 0, 0, 0);
         }
     }
 */
@@ -670,14 +671,17 @@ static int input_compare_string(void)
 //==============================
 // wink: Windowing system in kernel side.
 
-    if (gramado_strncmp(prompt,"wink",4) == 0 )
+    if (gramado_strncmp(prompt, "wink", 4) == 0 )
     {
         printf("wink: ~\n");
         rtl_use_wink_windowing_system();
+
         // Calling the kernel to make the full ps2 initialization.
         // #todo: Create a wrapper fot that syscall.
         // #todo: Allow only the ws pid to make this call.
-        sc82 ( 22011, 0, 0, 0 );
+
+        sc82(511, 0, 0, 0);
+
         goto exit_cmp;
     }
 
@@ -808,7 +812,7 @@ static int input_compare_string(void)
         if (shell2_tid > 0)
         {
             // rtl_sleep(2000);  //2sec
-            sc82(10011, shell2_tid, shell2_tid, shell2_tid);
+            sc82(411, shell2_tid, shell2_tid, shell2_tid);
             // #todo:
             // Actually the purpose is not exit the init process.
             // Maybe we can keep it alive while running the shell2.
@@ -829,7 +833,7 @@ static int input_compare_string(void)
         uname_tid = (int) rtl_clone_and_execute_return_tid("uname.bin");
         if (uname_tid > 0){
             //rtl_sleep(2000);  //2sec
-            sc82(10011, uname_tid, uname_tid, uname_tid);
+            sc82(411, uname_tid, uname_tid, uname_tid);
         }
         exit(0);
         //isTimeToQuitCmdLine = TRUE;
@@ -1121,10 +1125,8 @@ static int loopSTDIN(void)
             // The kernel will consume this state, and we will set it again.
             // ps: The kernel turn it of and we turn it on again.
 
-            if (CONFIG_TEST_CALLBACK == 1)
-            {
+            if (CONFIG_TEST_CALLBACK == 1){
                 rtl_enter_alertable_state_for_callback();
-                //sc82( 44001, 0, 0, 0);
             }
         }
         if (C > 0){
@@ -1554,10 +1556,8 @@ Standard Linux Runlevels (0-6)
 // Simply install the handler. 
 // It doesn't put the thread into the alertable state.
 
-    if (CONFIG_TEST_CALLBACK == 1)
-    {
+    if (CONFIG_TEST_CALLBACK == 1){
         rtl_register_callback_handler( &callback_handler );
-        //sc82( 44000, &callback_handler, 0, 0);
     }
 
 // ---------------------------------------------
@@ -1664,7 +1664,7 @@ Standard Linux Runlevels (0-6)
         printf("Launching shell.bin #todo\n");
         do_clear_console();
         int __shell2_tid = (int) rtl_clone_and_execute_return_tid("#shell2.bin");
-        sc82(10011, __shell2_tid, __shell2_tid, __shell2_tid);
+        sc82(411, __shell2_tid, __shell2_tid, __shell2_tid);
         msgloop_RunServer();
         goto unexpected_exit;
 

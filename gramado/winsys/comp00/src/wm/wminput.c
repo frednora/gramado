@@ -776,7 +776,8 @@ int wmProcessCombinationEvent(int msg_code)
         // Calling the kernel to make the full ps2 initialization.
         // #todo: Create a wrapper fot that syscall.
         // #todo: Allow only the ws pid to make this call.
-        sc82 ( 22011, 0, 0, 0 );
+
+        sc82(511, 0, 0, 0);
 
         // Enable the use of mouse here in the server.
         gUseMouse = TRUE;

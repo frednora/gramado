@@ -2250,15 +2250,12 @@ void *sci2 (
     unsigned long arg3, 
     unsigned long arg4 )
 {
+    struct te_d *p;      // thread environment
     struct thread_d *t;  // thread
 
     // #todo: Get the current value
     int lapic_info_id = 0; // BSP
-
-    tid_t CurrentTID = 
-        (tid_t) lapic_info[lapic_info_id].current_tid;
-
-    struct te_d *p;      // thread environment
+    tid_t CurrentTID = (tid_t) lapic_info[lapic_info_id].current_tid;
 
     // Get PID for the current process for a given core.
     // IN: core id
@@ -2423,6 +2420,18 @@ void *sci2 (
         go_sleep( (tid_t) CurrentTID, (unsigned long) arg2 );
         return NULL;
     }
+
+
+//
+//  ============ Empty space here =================
+//
+
+
+// 300 <<<<< 
+// 400 <<<<< 
+// 500 <<<<< 
+// 600 <<<<< 
+
 
 // #test
 // 777 - Implementation of rtl_nice() from ring 3 library. 
@@ -2659,10 +2668,30 @@ void *sci2 (
         return NULL;
     }
 
-// 8000 - sys_ioctl()
+//
+// ======== Cut off ======================
+//
+
+
+// #test
+// Our goal here is ncluding a second number for the syscalls above 1023.
+// These numbers will be lower than 1024.
+// #todo: For the future we can delete the number above 1023.
+// This we we can build a table with 1024 entries for the syscalls.
+// Lets use these:
+//
+// 300 <<<<< 
+// 400 <<<<< 
+// 500 <<<<< 
+// 600 <<<<< 
+
+// #todo: Our goal here is removing the bigger number when it has two of them.
+
+// 300 - 8000 - sys_ioctl()
 // See: fs.c
 // IN: fd, request, arg
-    if (number == SCI2_SYS_IOCTL)
+    //if (number == 300)
+    if (number == 300 || number == SCI2_SYS_IOCTL)
     {
         debug_print("sci2: [SCI2_SYS_IOCTL] ioctl\n");
         //printk("sci2: [SCI2_SYS_IOCTL] ioctl\n");
@@ -2678,10 +2707,11 @@ void *sci2 (
                             (unsigned long) arg4 );
     }
 
-// 8001 - sys_fcntl()
+// 301 - 8001 - sys_fcntl()
 // (second time) see: number 5.
 // See: sys.c
-    if (number == SCI2_SYS_FCNTL)
+    //if (number == 301)
+    if (number == 301 || number == SCI2_SYS_FCNTL)
     {
         debug_print("sci2: [SCI2_SYS_FCNTL] fcntl\n");
 
@@ -2696,12 +2726,15 @@ void *sci2 (
                             (unsigned long) arg4 );
     }
 
-// 8003
+// 302 - Nothing
+
+// 303 - 8003
 // Clear the fg console background with a given color.
 // Do not change the colors.
     unsigned int bg_color = COLOR_BLACK;
     unsigned int fg_color = COLOR_WHITE;
-    if (number == 8003)
+    //if (number == 303)
+    if (number == 303 || number == 8003)
     {
         if (fg_console < 0)
             return NULL;
@@ -2716,9 +2749,10 @@ void *sci2 (
         return NULL;
     }
 
-// 8004
+// 304 - 8004
 // Change the foreground color of the current console.
-    if (number == 8004)
+    //if (number == 304)
+    if (number == 304 || number == 8004)
     {
         if (fg_console<0 || fg_console > 3){
             return NULL;
@@ -2733,15 +2767,21 @@ void *sci2 (
         return NULL;
     }
 
+//
+// ====================================================================
+//
+
+// #todo: Our goal here is removing the bigger number when it has two of them.
+
 // ----------------------------------
-// 10000 - sys_set_file_sync
+// 400 - 10000 - sys_set_file_sync
 // Configurando sincronização de leitura e escrita em arquivo.
 // principalmente socket.
 // A estrutura de arquivo contém uma estrutura de sincronização de leitura e escrita.
 // #ok: podemos usar ioctl
 // See: fs.c
 
-    if (number == 10000)
+    if (number == 400 || number == 10000)
     {
         //debug_print("sci2: [10000] sys_set_file_sync\n");
         // IN: fd, request, data
@@ -2751,14 +2791,14 @@ void *sci2 (
     }
 
 // ----------------------------------
-// 10001 - sys_get_file_sync
+// 401 - 10001 - sys_get_file_sync
 // Pegando informação sobre sincronização de leitura e escrita de arquivos.
 // principalmente para socket.
 // A estrutura de arquivo contém uma estrutura de sincronização de leitura e escrita.
 // #ok: podemos usar ioctl
 // See: fs.c
 // IN: fd, request
-    if (number == 10001)
+    if (number == 401 || number == 10001)
     {
         //debug_print("sci2: [10000] sys_get_file_sync\n");
         //return (void*) sys_get_file_sync((int) arg2, (int) arg3);
@@ -2774,30 +2814,35 @@ void *sci2 (
 // ============
 // See: sys.c
 // Set action.
-    if (number == 10002)
+// 402
+    if (number == 402 || number == 10002)
     {
         //sys_set_global_sync( (int) arg2, (int) arg3, (int) arg4 );
         go_set_global_sync( (int) arg2, (int) arg3, (int) arg4 );
         return NULL;
     }
 // Get action.
-    if (number == 10003)
+// 403
+    if (number == 403 || number == 10003)
     {
         //return (void*) sys_get_global_sync( (int) arg2, (int) arg3 );
         return (void*) go_get_global_sync( (int) arg2, (int) arg3 );
     }
 // Create sync.
 // OUT: sync id.
-    if (number == 10004)
+// 404
+    if (number == 404 || number == 10004)
     {
         //return (void*) sys_create_new_sync();
         return (void*) go_create_new_sync();
     }
 // Get sync id.
 // Provisorio para teste
-    if(number == 10005)
+// 405
+    if(number == 405 || number == 10005)
     {
-        return (void*) sys_get_saved_sync();
+        // return (void*) sys_get_saved_sync();
+        return (void*) go_get_saved_sync();
     }
 //=====
 
@@ -2809,7 +2854,8 @@ void *sci2 (
 // Set file sync action
 // IN: fd, request, data
 // see: fs.c
-    if (number == 10006)
+// 406
+    if (number == 406 || number == 10006)
     {
         //sys_set_file_sync( (int) arg2, (int) arg3, (int) arg4 );
         go_set_file_sync( (int) arg2, (int) arg3, (int) arg4 );
@@ -2818,7 +2864,8 @@ void *sci2 (
 // Get file sync action
 // IN: fd, request
 // see: fs.c
-    if (number == 10007)
+// 407
+    if (number == 407 || number == 10007)
     {
         //return (void*) sys_get_file_sync( (int) arg2, (int) arg3 );
         return (void*) go_get_file_sync( (int) arg2, (int) arg3 );
@@ -2830,8 +2877,9 @@ void *sci2 (
 // FAT cache.
 // This is the FAT cache for the system disk.
 // The boot partition.
+// 408
     int savefat_Status = -1;
-    if (number == 10008)
+    if (number == 408 || number == 10008)
     {
         savefat_Status = (int) fs_save_fat16_cache();
         if ( savefat_Status < 0 || 
@@ -2842,15 +2890,17 @@ void *sci2 (
         return NULL;
     }
 
-// 10010 - Get the tid of the current thread of a given core
-    if (number == 10010)
+// 409 - nothing
+
+// 410 - 10010 - Get the tid of the current thread of a given core
+    if (number == 410 || number == 10010)
     {
         // #bugbug: Using BSP
         return (void*) GetCurrentTID( lapic_info_id );
     }
 
 // -----------------------------
-// 10011
+// 411 - 10011
 // Set the foreground thread given it's tid.
 // #todo: We need a method for that.
 // IN: arg2=tid.
@@ -2858,7 +2908,7 @@ void *sci2 (
 // The permission to change the foreground thread 
 // depends on the input authority.
 
-    if (number == 10011)
+    if (number == 411 || number == 10011)
     {
         //printk("10011: BEGIN — CurrentTID=%d arg2=%d\n",
            //CurrentTID, arg2);
@@ -2963,7 +3013,10 @@ void *sci2 (
 // #test
 // The permission to change the foreground thread 
 // depends on the input authority.
-    if (number == 10012)
+// 412 
+
+    // if (number == 412)
+    if (number == 412 || number == 10012)
     {
         debug_print("sci2: [10012] lose input focus\n");
 
@@ -3036,7 +3089,12 @@ void *sci2 (
 
 // Delegate a second stdin reader for the foreground thread.
 // Only the foreground thread can change this.
-    if (number == 10013)
+// Kernel service
+// Delegate foreground to the child.
+// 413
+
+    // if (number == 413)
+    if (number == 413 || number == 10013)
     {
         // The authority is the fg thread
         if (CurrentTID != foreground_thread)
@@ -3056,11 +3114,21 @@ void *sci2 (
         return NULL;
     }
 
+// 414 ??
+// #test
+// We are saying that this thread will not receive any input at all.
+// This way the terminal keeps receiving input.
+// #todo
+// This flag where the terminal selects the input mode of the child is working. ... 
+// but for now im doing it after the launch. 
+// We need to incorporate it to the launch syscall.
+// The launch syscall needs more parameters.
 // This thread will not be setted as foreground thread.
 // The terminal wants that the shell do not receive input,
 // because the input needs to stay with the terminal.
 
-    if (number == 10014)
+    // if (number == 414)
+    if (number == 414 || number == 10014)
     {
         tid_t __thistid = (tid_t) (arg2 & 0xFFFFFFFF);
         struct thread_d *this_thread = 
@@ -3074,43 +3142,64 @@ void *sci2 (
         return NULL;
     }
 
+// ...
 
 // Get Init PID
-    if (number == 10020){ 
+// 420
+
+    // if (number == 420)
+    if (number == 420 || number == 10020)
+    { 
         return (void*) GRAMADO_PID_INIT;
     }
+
 // Get Init TID
-    if (number == 10021){
+// 421
+
+    // if (number == 421)
+    if (number == 421 || number == 10021)
+    {
         return (void*) INIT_TID;
     }
+
+// =====================================================
 
 //
 // Network
 //
 
+
+// 500 - Nothing
+
 // #todo:
 // We can put all the network services in a single dialog function.
 // Just like a procedure. networkProcesure(....);
 
-// 22001 
+// 501 - 22001 
 // Lock or unlock the network.
 
-    if (number == 22001)
+    // if (number == 501 || number == 22001)
+    if (number == 501)
     {
         if (arg2 == TRUE)
             networkUnlock();
         if (arg2 == FALSE)
             networkLock();
+
         return NULL;
     }
 
-// 22002 - Get network status.
-    if (number == 22002){
+// 502 - 22002 - Get network status
+    // if (number == 502 || number == 22002)
+    if (number == 502)
+    {
         return (void*) networkGetStatus();
     }
 
-// 22003 - Test some net component.
-    if (number == 22003)
+
+// 503 - 22003 - Test some net components
+    // if (number == 503 || number == 22003)
+    if (number == 503)
     {
         switch (arg2){
         case 1:  network_send_arp_request();  break;
@@ -3128,7 +3217,7 @@ void *sci2 (
 // =================================
 
 // #test
-// 22004 - Send ARP
+// 504 - 22004 - Send ARP
 
     /*
     //#todo
@@ -3140,7 +3229,7 @@ void *sci2 (
     */
 
 // #test
-// 22005 - Send ETHERNET
+// 505 - 22005 - Send ETHERNET
 
     /*
     //#todo
@@ -3152,10 +3241,10 @@ void *sci2 (
     */
 
 // #test
-// 22006 - Send IP
+// 506 - 22006 - Send IP
 
 // #test
-// 22007 - Send UDP
+// 507 - 22007 - Send UDP
 
     /*
     // #todo
@@ -3176,30 +3265,34 @@ void *sci2 (
     */
 
 // #test
-// 22008 - Send TCP
+// 508 - 22008 - Send TCP
 
 // #test
-// 22009 - Send XXX
+// 509 - 22009 - network_send_raw_packet
 
-    if (number == 22009)
+    // if (number == 509 || number == 22009)
+    if (number == 509)
     {
         //if ((void*)currentNIC == NULL)
             //return NULL;
         network_send_raw_packet (
             (size_t) arg3,          // Frame lenght
             (const char *) arg2 );  // Frame address
+
         return NULL;
     }
 
 //--------------
 // #test
-// 22010 
+// 510 - 22010 - Nothing
 
 //--------------
-// 22011 - PS2 full initialization
+// 511 - 22011 - PS2 full initialization
 // Depending on the current virtualization.
 // see: hv.c
-    if (number == 22011)
+
+    // if (number == 511 || number == 22011)
+    if (number == 511)
     {
         // Checking the virtualization
         // hv_ps2_full_initialization();
@@ -3209,26 +3302,11 @@ void *sci2 (
         return NULL;
     }
 
-// #deprecated
-// shared memory 2mb surface.
-// ring 3.
-    if (number == 22777)
-    {
+//
+// ===========================================================
+//
 
-        // #bugbug
-        // Is it true?
-        // I guess we are using all the extraheaps for slab allocations.
-        // This syscall was called to provide shared memory for surfaces 
-        // for ring3.
-
-        //if (g_extraheap3_initialized==TRUE)
-        //    return (void*) g_extraheap3_va;
-
-        panic("[22777] Deprecated syscall\n");
-        return NULL;
-    }
-
-// 44000
+// 600 - 44000
 // #important: We're avoiding the callback support.
 // Callback support.
 // see: ts.c
@@ -3236,12 +3314,13 @@ void *sci2 (
 // arg2 = address
 // arg3 = pid
 // arg4 = signature
-
-
 // We built good routines for callback support.
 // But we're not gonna use them now ...
 // Remember the restorer interrupt.
-    if (number == 44000)
+// Installing a ring 3 callback handler for the current thread.
+
+    // if (number == 600 || number == 44000)
+    if (number == 600)
     {
         tid_t cb_target_tid = CurrentTID;
         if (cb_target_tid < 0 || cb_target_tid >= THREAD_COUNT_MAX)
@@ -3259,12 +3338,16 @@ void *sci2 (
         // Install the r3 procedure
         t->cb_r3_address = (unsigned long) arg2;
         printk("44000: Callback handler installed\n");
+
         return NULL;
     }
 
+// 601
 // Put the thread into the alertable state
 // This is necessary for callback to happen
-    if (number == 44001)
+
+    // if (number == 601 || number == 44001)
+    if (number == 601)
     {
        tid_t alertable_target_tid = CurrentTID;
         if (alertable_target_tid < 0 || alertable_target_tid >= THREAD_COUNT_MAX)
@@ -3296,9 +3379,15 @@ void *sci2 (
         return NULL;
     }
 
+
+// ...
+
+// 610
 // Inject a cmdline into the thread structure 
 // for sharing it with the child.
-    if (number == 44010)
+
+    // if (number == 610 || number == 44010)
+    if (number == 610)
     {
         if (CurrentTID < 0 || CurrentTID >= THREAD_COUNT_MAX)
             return NULL;
@@ -3314,7 +3403,7 @@ void *sci2 (
         }
 
         // Copy from userbuffer
-        memset(t->cmdline,0,512-1);
+        memset(t->cmdline, 0, 512-1);
         if (arg2 != 0){
             strncpy(t->cmdline, arg2, 512-1);
             t->cmdline[511] = '\0'; // ensure null termination
@@ -3324,9 +3413,12 @@ void *sci2 (
         return NULL;
     }
 
+// 611
 // Read a cmdline from the thread structure.
 // Probably shared by the father
-    if (number == 44011)
+
+    // if (number == 611 || number == 44011)
+    if (number == 611)
     {
         if (CurrentTID < 0 || CurrentTID >= THREAD_COUNT_MAX)
             return NULL;
@@ -3390,9 +3482,7 @@ void *sci3 (
     // #todo: Get the current value
     int lapic_info_id = 0; // BSP
 
-    tid_t CurrentTID = 
-        (tid_t) lapic_info[lapic_info_id].current_tid;
-
+    tid_t CurrentTID = (tid_t) lapic_info[lapic_info_id].current_tid;
 
     //debug_print("sci3: [TODO]\n");
 

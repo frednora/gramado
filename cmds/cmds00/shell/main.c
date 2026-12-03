@@ -275,7 +275,7 @@ Now the two children are connected directly through the pipe.
 
     if (use_pipes != TRUE){
         // Inject cmdline: The kernel passes it to the child.
-        sc82(44010, cmdline, cmdline, cmdline);
+        sc82(610, cmdline, cmdline, cmdline);
     }
     // Launch child with just the filename
     int tid = rtl_clone_and_execute_return_tid(filename);
@@ -312,7 +312,7 @@ Now the two children are connected directly through the pipe.
 
         // Tell the kernel the child is now foreground 
         // #not in the case of running inside the terminal
-        // sc82 (10011, tid, tid, tid);
+        // sc82(411, tid, tid, tid);
 
         printf("Waiting ...\n");
         int _status;
@@ -339,7 +339,7 @@ Now the two children are connected directly through the pipe.
         // rtl_sleep(2000);  //2sec
 
         // Tell the kernel the child is now foreground 
-        // sc82 (10011,tid,tid,tid);
+        // sc82 (411,tid,tid,tid);
 
         //if (use_pipes == TRUE){
             //pipe_worker(fd[0]);  // Read from the pipe
