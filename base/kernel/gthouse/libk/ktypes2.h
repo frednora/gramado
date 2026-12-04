@@ -33,8 +33,8 @@
  *	@(#)types.h	7.17 (Berkeley) 5/6/91
  */
 
-#ifndef __PUBLIC_TYPES2_H
-#define __PUBLIC_TYPES2_H    1
+#ifndef __LIBK_KTYPES2_H
+#define __LIBK_KTYPES2_H    1
 
 /* BSD types. */
 typedef  unsigned char    u_char;
@@ -122,25 +122,6 @@ typedef long  time_t;    // time in sec since 1 Jan 1970 0000 GMT.
 typedef long  clock_t;    // unit for system accounting.
 #endif
 
-/* 
- Process IDentifier 
- posix.  
- */
-
-#ifndef __UID_T
-#define __UID_T 
-typedef int  uid_t;
-#endif 
-
-#ifndef __PID_T
-#define __PID_T 
-typedef int  pid_t;
-#endif 
-
-#ifndef __GID_T
-#define __GID_T 
-typedef int  gid_t;
-#endif
 
 #ifndef _POSIX_SOURCE
 #define NBBY  8    /* number of bits in a byte */
@@ -193,5 +174,5 @@ struct	uio;
 
 #endif /* !_POSIX_SOURCE */
 
-#endif    //____TYPES2_H
+#endif    
 

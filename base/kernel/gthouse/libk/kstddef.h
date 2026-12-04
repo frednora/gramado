@@ -2,8 +2,8 @@
 // Standard definitions for libc.
 // Created by Fred Nora.
 
-#ifndef ____STDDEF_H
-#define ____STDDEF_H    1
+#ifndef __LIBK_KSTDDEF_H
+#define __LIBK_KSTDDEF_H    1
 
 enum {
     false  = 0,
@@ -22,11 +22,10 @@ Variables:
     typedef size_t
 */
 
-
-// Defining NULL handle.
+// Defining NULL handle
 #define NULL  ((void *)0)
 
-// Signed integral type of the result of subtracting two pointers.
+// Signed integral type of the result of subtracting two pointers
 typedef int  ptrdiff_t;
 
 /*
@@ -45,11 +44,12 @@ typedef int  wchar_t;
 typedef int  size_t;
 
 // offset_of - "deslocamento dentro de uma estrutura"
-//linux like. 
+// linux-like 
 #define offsetof(TYPE, MEMBER)  ((size_t) &((TYPE *)0)->MEMBER)
 
 //#define offsetof(st, m) ((size_t)&(((st *)0)->m))
 //#define offset_of(tp, member) (((char*) &((tp*)0)->member) - (char*)0)
 
-#endif    //____STDDEF_H
+#endif    
+
 

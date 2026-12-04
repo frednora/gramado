@@ -2,8 +2,8 @@
 // see: kioctls.c
 // Created by Fred Nora.
 
-#ifndef ____IOCTL_H
-#define ____IOCTL_H    1
+#ifndef __LIBK_KIOCTL_H
+#define __LIBK_KIOCTL_H    1
 
 /*
  * Window/terminal size structure.  

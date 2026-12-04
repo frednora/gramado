@@ -277,8 +277,7 @@ extern unsigned long syncList[SYNC_COUNT_MAX];
 // =============================
 //
 
-// File structure.
-// Ring 0.
+// File structure. (ring 0)
 struct file_d
 {
     int used;
@@ -310,9 +309,8 @@ struct file_d
 // arquivos abertos.
     int filetable_index;
 
-    pid_t pid;  // Process
-    // tid_t tid;  // Thread
-    int tid;       // #ps: tid_t undefined for this document
+    tid_t tid;  // Thread ID
+    pid_t pid;  // Process ID
 
     uid_t uid;  // User 
     gid_t gid;  // Group

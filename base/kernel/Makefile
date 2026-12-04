@@ -1,4 +1,6 @@
-# Makefile for the Gramado kernel
+#!/bin/bash
+
+# Makefile for the 64bit Gramado Kernel
 # Created by Fred Nora
 
 # -----------------------------------------
@@ -50,7 +52,6 @@ else
 	Q = @
 endif
 
-# test: gramado 64bit
 # See: https://gcc.gnu.org/onlinedocs/gcc/Code-Gen-Options.html
 CFLAGS := \
 	-Wall \
@@ -171,6 +172,7 @@ link-kernel:
 clean:
 	rm -rf *.o   
 	@echo "~clean"
+
 clean-all:
 
 	rm -rf *.o   

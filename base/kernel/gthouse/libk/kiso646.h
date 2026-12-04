@@ -1,8 +1,8 @@
 // kiso646.h
 // Created by Fred Nora.
 
-#ifndef ISO646_H
-#define ISO646_H    1
+#ifndef __LIBK_KISO646_H
+#define __LIBK_KISO646_H    1
 
 /*
 	<iso646.h> -- macros for use in place of certain tokens that are

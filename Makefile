@@ -1,3 +1,4 @@
+#!/bin/bash
 
 DE_DIR = gramado
 CMDS_DIR = cmds

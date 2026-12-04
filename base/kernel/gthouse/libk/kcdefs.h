@@ -39,7 +39,6 @@
 #ifndef ____CDEFS_H
 #define ____CDEFS_H    1
 
-
 #ifndef	_SYS_CDEFS_H_
 #define	_SYS_CDEFS_H_
 

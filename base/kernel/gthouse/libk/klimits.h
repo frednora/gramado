@@ -4,9 +4,8 @@
 // See: klimits2.h
 // 2005 - Created by Fred Nora.
 
-
-#ifndef ____LIMITS_H
-#define ____LIMITS_H    1
+#ifndef __LIBK_KLIMITS_H
+#define __LIBK_KLIMITS_H    1
 
 // Max number of open files in a process.
 #define OPEN_MAX  GRAMADO_FOPEN_MAX

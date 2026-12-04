@@ -2,8 +2,8 @@
 // ktypes.h
 // Created by Fred Nora.
 
-#ifndef __PUBLIC_KTYPES_H
-#define __PUBLIC_KTYPES_H    1 
+#ifndef __LIBK_KTYPES_H
+#define __LIBK_KTYPES_H    1 
 
 #define TRUE  1
 #define FALSE  0

@@ -26,14 +26,15 @@
 #define _HEX     _X  // hexadecimal digit
 #define _BLANK   _B  // space char
 
-
 // __ismask()
 // see: kctype.c
 extern const unsigned char _ctype[];
 #define __ismask(x)  (_ctype[(int)(unsigned char)(x)])
 
+//
+// Prototypes
+//
 
-// prototypes
 inline int isdigit(int c);
 inline unsigned char __tolower(unsigned char c);
 inline unsigned char __toupper(unsigned char c);
@@ -50,7 +51,8 @@ inline int isodigit(const char c);
 //função que criamos não está funcionando.
 //#obs: então outras funções aqui podem estar falahndo ... tem que testar todo o ctype.
 
-//#define isalnum(char) ((char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z') || (char >= '0' && char <= '9'))
+// #define isalnum(char) \
+// ((char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z') || (char >= '0' && char <= '9'))
 
 //linux 
 #define isalpha(c)   ((__ismask(c)&(_U|_L)) != 0)

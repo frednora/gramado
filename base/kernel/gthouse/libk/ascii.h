@@ -135,15 +135,14 @@ not granted by other DCs.
 #define ASCII_Y 0x59
 #define ASCII_Z 0x5A
 
+#define ASCII_LBRACKET    0x5b  /* Left bracket ([) */
+#define ASCII_BACKSLASH   0x5c  /* Back slash (\) */
+#define ASCII_RBRACKET    0x5d  /* Right bracket (]) */
+#define ASCII_CARET       0x5e  /* Caret (^) */
+#define ASCII_CIRCUMFLEX  0x5e  /* Circumflex (^) */
+#define ASCII_UNDERSCORE  0x5f  /* Underscore (_) */
 
-#define ASCII_LBRACKET   0x5b /* Left bracket ([) */
-#define ASCII_BACKSLASH  0x5c /* Back slash (\) */
-#define ASCII_RBRACKET   0x5d /* Right bracket (]) */
-#define ASCII_CARET      0x5e /* Caret (^) */
-#define ASCII_CIRCUMFLEX 0x5e /* Circumflex (^) */
-#define ASCII_UNDERSCORE 0x5f /* Underscore (_) */
-	
-#define ASCII_RSQUOT     0x60 /* Closing single quote */
+#define ASCII_RSQUOT  0x60  /* Closing single quote */
 
 #define ASCII_a 0x61
 #define ASCII_b 0x62

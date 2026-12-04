@@ -1,9 +1,9 @@
 // kioctls.h
 // Document created by Fred Nora.
-// Credits: linux.
+// Linux-style
 
-#ifndef __ASM_GENERIC_IOCTLS_H
-#define __ASM_GENERIC_IOCTLS_H    1
+#ifndef __LIBK_KIOCTLS_H
+#define __LIBK_KIOCTLS_H    1
 
 //#include <linux/ioctl.h>
 
@@ -115,7 +115,8 @@
 
 #define TIOCSER_TEMT	0x01	/* Transmitter physically empty */
 
-#endif  /* __ASM_GENERIC_IOCTLS_H */
+#endif    
+
 
 //
 // End

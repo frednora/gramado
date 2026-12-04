@@ -73,6 +73,9 @@ extern int system_state;
 #include "../../admin/utsname.h"    // System and machine
 #include "../../admin/u.h"          // System, machine and user.
 
+// Canonical definitions for Gramado Kernel
+#include "gramdef.h"
+
 // == kernel Configuration ========
 #include "config/config.h"    // Select components
 
@@ -133,6 +136,7 @@ extern int system_state;
 // ==================================
 // libk/
 // kernel-side support for libc implementation.
+
 
 #include "../gthouse/libk/utsname.h"
 #include "../gthouse/libk/ktypes.h"

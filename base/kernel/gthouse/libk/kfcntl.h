@@ -1,8 +1,8 @@
 // kfcntl.h
 // Created by Fred Nora.
 
-#ifndef ____FCNTL_H
-#define ____FCNTL_H    1
+#ifndef __LIBK_KFCNTL_H
+#define __LIBK_KFCNTL_H    1
 
 /* 
  * These values are used for cmd in fcntl(). 
@@ -28,13 +28,11 @@
 //#define FD_CLOFORK   0x04   /* close on fork (experimental) */
 // ...
 
-
 /* L_type values for record locking with fcntl().  POSIX Table 6-3. */
 #define F_RDLCK            1	/* shared or read lock */
 #define F_WRLCK            2	/* exclusive or write lock */
 #define F_UNLCK            3	/* unlock */
 
-//
 // O_ flags.
 // Flags passed in the function open() and fcntl().
 // It came from ring3.

@@ -1,4 +1,4 @@
-// kerro.h
+// kerrno.h
 // List of error numbers.
 // Created by Fred Nora.
 
