@@ -176,8 +176,10 @@ static void worker_nb_test(void)
 
     printf ("Start listening from 11888\n");
 
-    while (1) {
-        // syscall: service 119 = sys_network_pop_packet
+    while (1) 
+    {
+        // syscall: 
+        // Service 119 = sys_network_pop_packet
         n = sc80(119, buf, sizeof(buf), 0);
 
         if (n > 0) {
@@ -187,7 +189,7 @@ static void worker_nb_test(void)
             // nothing available, yield or sleep
             // rtl_sleep(8000);  // 8ms pause
         }
-    }
+    };
 }
 
 //
@@ -490,34 +492,23 @@ static int input_compare_string(void)
         goto exit_cmp;
     }
 
-    //#test
-    if ( gramado_strncmp(prompt,"list",4) == 0 ){
+    // #test
+    if ( gramado_strncmp(prompt, "list", 4) == 0 )
+    {
         do_launch_list();
         goto exit_cmp;
     }
 
-    //char tty_buffer[256];
-    if ( gramado_strncmp(prompt,"t1",2) == 0 )
+    // t1: Testing some basic operations on file/device.
+    if ( gramado_strncmp(prompt, "t1", 2) == 0 )
     {
-        //#test
-        // write and read from a tty that belongs to an oen file.
-        //tty_buffer[0] = (char) 'X'; // Inject
-        //sc80(273,1,tty_buffer,5);  // Write to the tty that belongs to stdout.
-        //tty_buffer[0] = (char) 'Y'; // Inject
-        //sc80(272,1,tty_buffer,5);  // Read from the tty that belongs to stdout.
-        //printf("buf: %s\n",tty_buffer);
-
-        // #hack fake address to stdout
-        // ok. its working
         //int fd01 = (int) open("/dev/tty",0,0);
         //write(fd01,"Hello",5);
-        //memset(tty_buffer,0,255);
-        //sc80(272,1,tty_buffer,5);  // Read from the tty that belongs to stdout.
-        //printf("buf: %s\n",tty_buffer);
 
         //creat("saved1.txt",0);
         //fd = open("saved1.txt",0,0);
         //close(fd);
+
         //fp = fopen("SYSLOG  TXT","r+");
         //fprintf(fp,"Writing on syslog.txt from ring3.");
         //close(fp->_file);
@@ -530,7 +521,8 @@ static int input_compare_string(void)
         goto exit_cmp;
     }
 
-    if ( gramado_strncmp(prompt, "cls",3) == 0 ){
+    if ( gramado_strncmp(prompt, "cls",3) == 0 )
+    {
         do_clear_console();
         goto exit_cmp;
     }
@@ -610,7 +602,6 @@ static int input_compare_string(void)
         if (CONFIG_TEST_CALLBACK == 1)
         {
             rtl_enter_alertable_state_for_callback();
-            //sc82(601, 0, 0, 0);
         }
     }
 */
@@ -676,6 +667,7 @@ static int input_compare_string(void)
         printf("wink: ~\n");
         rtl_use_wink_windowing_system();
 
+        // #test: PS2 full initialization
         // Calling the kernel to make the full ps2 initialization.
         // #todo: Create a wrapper fot that syscall.
         // #todo: Allow only the ws pid to make this call.
@@ -812,7 +804,10 @@ static int input_compare_string(void)
         if (shell2_tid > 0)
         {
             // rtl_sleep(2000);  //2sec
+
+            // Set the foreground thread given it's tid
             sc82(411, shell2_tid, shell2_tid, shell2_tid);
+
             // #todo:
             // Actually the purpose is not exit the init process.
             // Maybe we can keep it alive while running the shell2.
@@ -831,8 +826,11 @@ static int input_compare_string(void)
         printf("Launching uname.bin\n");
         do_clear_console();
         uname_tid = (int) rtl_clone_and_execute_return_tid("uname.bin");
-        if (uname_tid > 0){
+        if (uname_tid > 0)
+        {
             //rtl_sleep(2000);  //2sec
+
+            // Set the foreground thread given it's tid
             sc82(411, uname_tid, uname_tid, uname_tid);
         }
         exit(0);
@@ -1589,11 +1587,10 @@ Standard Linux Runlevels (0-6)
 // ----------------------------------------
 // Interrupts
 // Only the init process is able to do this.
-// + Unlock the taskswitching support.
-// + Unlock the scheduler embedded into the base kernel.
+// + 641 - Unlock the taskswitching support.
+// + 643 - Unlock the scheduler embedded into the base kernel.
 
-    //gws_debug_print ("gws.bin: Unlock taskswitching and scheduler \n");
-    //printf          ("gws.bin: Unlock taskswitching and scheduler \n");
+    //printf ("init.bin: Unlock taskswitching and scheduler\n");
 
     sc80 (641,0,0,0);
     Init.taskswitching_unlocked = TRUE;
@@ -1664,6 +1661,7 @@ Standard Linux Runlevels (0-6)
         printf("Launching shell.bin #todo\n");
         do_clear_console();
         int __shell2_tid = (int) rtl_clone_and_execute_return_tid("#shell2.bin");
+        // Set the foreground thread given it's tid
         sc82(411, __shell2_tid, __shell2_tid, __shell2_tid);
         msgloop_RunServer();
         goto unexpected_exit;

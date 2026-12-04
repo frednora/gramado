@@ -947,18 +947,9 @@ fail:
     return (int) -1;
 }
 
-/*
- * rtl_show_backbuffer:
- *     Refresh Screen.
- *     Passa o conteúdo do backbuffer para o lfb. 
- */
-void rtl_show_backbuffer (void)
+// Copy from backbuffer to LFB
+void rtl_show_backbuffer(void)
 {
-
-// #todo
-// trocar o nome dessa systemcall.
-// refresh screen será associado à refresh all windows.
-
     sc80(SYSTEMCALL_REFRESHSCREEN, 0, 0, 0);
 }
 

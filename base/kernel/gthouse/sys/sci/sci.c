@@ -1739,6 +1739,10 @@ void *sci0 (
                             (int)   arg4 );
     }
 
+// #test: fstat() support
+    if (number == 610)
+        return NULL;
+
 // ...
 
 // 640 - Lock the taskswtiching.
@@ -1751,7 +1755,7 @@ void *sci0 (
         return NULL;
     }
 
-// 641 - Unlock taskswitching.
+// 641 - Unlock taskswitching
 // Only the init thread can call this service.
     if (number == 641)
     {
@@ -1761,7 +1765,7 @@ void *sci0 (
         return NULL;
     }
 
-// 642 Lock the scheduler.
+// 642 Lock the scheduler
 // Only the init thread can call this service.
     if (number == 642)
     {
@@ -2076,6 +2080,7 @@ void *sci0 (
     }
 
 // 1005 - Nothing
+// Reserved for socket related thing?
 
 // 1006 - Set socket gramado port
 // Salvar um pid em uma das portas.
@@ -2100,7 +2105,7 @@ void *sci0 (
                             (socklen_t *) arg4 );
      }
 
-// 1008 - show socket info for a process.
+// 1008 - Show socket info for a process
 // IN: pid
     if (number == 1008)
     {
@@ -2115,8 +2120,6 @@ void *sci0 (
         sys_socket_shutdown( (int) arg2, (int) arg3 );
         return NULL;
     }
-
-//...
 
 // 1010 - sys_ioctl()
 // IN: fd, request, arg
@@ -2901,9 +2904,9 @@ void *sci2 (
 
 // -----------------------------
 // 411 - 10011
-// Set the foreground thread given it's tid.
+// Set the foreground thread given it's tid
 // #todo: We need a method for that.
-// IN: arg2=tid.
+// IN: arg2 = tid
 // #test
 // The permission to change the foreground thread 
 // depends on the input authority.

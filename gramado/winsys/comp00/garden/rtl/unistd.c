@@ -1808,7 +1808,7 @@ int fstat(int fd, struct stat *buf)
 
     value = 
         (int) sc80 ( 
-                4005, 
+                610, 
                 (unsigned long) fd,
                 (unsigned long) buf,
                 (unsigned long) buf );

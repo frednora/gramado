@@ -504,8 +504,8 @@ int setuid(uid_t uid)
 // Ainda não temos a suystem call.
 // SYSTEMCALL_SETCURRENTUSERID
 
-    value = (uid_t) sc80 ( 151, 0, 0, 0 );
-    if (value<0){
+    value = (uid_t) sc80(151, 0, 0, 0);
+    if (value < 0){
         errno = (-value);
         return (int) -1; 
     }
@@ -545,7 +545,7 @@ int setgid(gid_t gid)
 gid_t getgid (void)
 {
     //SYSTEMCALL_GETCURRENTGROUPID
-    return (gid_t) sc80 ( 154, 0, 0, 0 );
+    return (gid_t) sc80(154, 0, 0, 0);
 }
 
 // ===============================
@@ -1795,12 +1795,12 @@ int fstat(int fd, struct stat *buf)
 
     value = 
         (int) sc80 ( 
-                  4005, 
-                  (unsigned long) fd,
-                  (unsigned long) buf,
-                  (unsigned long) buf );
+                610, 
+                (unsigned long) fd,
+                (unsigned long) buf,
+                (unsigned long) buf );
 
-    if (value<0){
+    if (value < 0){
         errno = (-value);
         return (int) -1;
     }

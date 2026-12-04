@@ -190,12 +190,14 @@ int gnssrv_decode_buffer(unsigned long buffer_address)
 // ?
 void gnssrv_send_packet(void)
 {
+    const size_t Len = 1500;
+
     while (1)
     {
         sc80( 
             891, 
             (unsigned long) test_packet,  //buf
-            (unsigned long) 1500,         //len
+            (unsigned long) Len,
             0);
     };  
 }
@@ -204,27 +206,20 @@ void gnssrv_send_packet(void)
 void gnssrv_get_and_decode_buffer(void)
 {
     char buf[4096];
+    const size_t Len = 1500;
 
-// Pega o pacote
+// Get the packet
 
     sc80( 
         890, 
-        (unsigned long) &buf[0],  // buf
-        (unsigned long) 1500,     // len
+        (unsigned long) &buf[0],
+        (unsigned long) Len,
         0 
     );
 
-    //printf("[begin]%s[end]\n",buf);
-
-    //#test: OK
-    //decodifica o pacote.
-    //gnssrv_decode_buffer( (unsigned long) &buf[0] );
     gnssrv_decode_buffer(buf);
-
-// #test:
     //gnssrv_send_packet();
 }
-
 
 /*
 //talvez possamos usar isso sem o loop.

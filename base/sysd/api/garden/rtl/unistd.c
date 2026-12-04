@@ -1807,12 +1807,12 @@ int fstat(int fd, struct stat *buf)
 
     value = 
         (int) sc80 ( 
-                  4005, 
-                  (unsigned long) fd,
-                  (unsigned long) buf,
-                  (unsigned long) buf );
+                610, 
+                (unsigned long) fd,
+                (unsigned long) buf,
+                (unsigned long) buf );
 
-    if (value<0){
+    if (value < 0){
         errno = (-value);
         return (int) -1;
     }

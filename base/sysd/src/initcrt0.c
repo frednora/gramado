@@ -165,10 +165,6 @@ void crt0(unsigned long rdi)
 // Initialize the library.
 //
 
-    // Stage 1
-    // #debug: put char
-    // sc80(65,'1',0,0); 
-
 // ---------------------------------------------------------
 // #debug
 // Probably this is the first message in the serial debug 

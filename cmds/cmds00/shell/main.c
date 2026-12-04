@@ -335,7 +335,6 @@ Now the two children are connected directly through the pipe.
         // exit(0);
         // while(1){}
 
-        
         // rtl_sleep(2000);  //2sec
 
         // Tell the kernel the child is now foreground 

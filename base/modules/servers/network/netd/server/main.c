@@ -268,8 +268,7 @@ static int ServerShutdown(void)
 
 static void ServerYield(void)
 {
-    // #bugbug: is this the correct number?
-    sc80(265, 0, 0, 0); 
+    rtl_yield();
 }
 
 //
@@ -515,13 +514,12 @@ ServerProcessRequests (
                 case VK_F1:
                     //reboot();
                     break;
-                    
-                // #debug
-                // mostrar informações sobre o socket 
-                // do gws.    
+         
+                // 1008 - Show socket info for a process
+                // IN: pid
                 case VK_F2:
                     my_pid = (int) getpid();
-                    sc80(7008, my_pid, 0, 0);
+                    sc80(1008, my_pid, 0, 0);
                     break; 
              
                 // Enviar a mensagem para o processo associado
