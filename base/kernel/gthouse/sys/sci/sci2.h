@@ -42,30 +42,16 @@
 // O ts vai fazer isso quando for seguro.
 // IN: tid, ms
 
-// 777 - nice
-
-// 900 - copy process
-#define SCI2_COPY_PROCESS  900
-// Business Logic: 
-// Clona e executa o filho dado o nome do filho.
-// O filho inicia sua execução do início da imagem.
-// #bugbug: Isso às vezes falha na máquina real.
-// #todo: Use more arguments.
-// See: clone.c
-// IN: file name, parent pid, clone flags.
-// OUT: Child's PID.
-
 
 //
 // =========================================================
 //
 
+// 300 - sys_ioctl()
+#define SCI2_SYS_IOCTL  300
 
-// 300 - 8000 - sys_ioctl()
-#define SCI2_SYS_IOCTL  8000
-
-// 301 - 8001 - sys_fcntl()
-#define SCI2_SYS_FCNTL  8001
+// 301 - sys_fcntl()
+#define SCI2_SYS_FCNTL  301
 
 // 302 - Nothing
 
@@ -76,18 +62,16 @@
 // 304 - 8004
 // Change the foreground color of the current console.
 
-
 // ---------------------
 
-
-// 400 - 10000 - go_set_file_sync
+// 400 - go_set_file_sync
 // Configurando sincronização de leitura e escrita em arquivo.
 // principalmente socket.
 // A estrutura de arquivo contém uma estrutura de sincronização de leitura e escrita.
 // #ok: podemos usar ioctl
 // See: sys.c
 
-// 401 - 10001 - go_get_file_sync
+// 401 - go_get_file_sync
 // Pegando informação sobre sincronização de leitura e escrita de arquivos.
 // principalmente para socket.
 // A estrutura de arquivo contém uma estrutura de sincronização de leitura e escrita.
@@ -96,16 +80,16 @@
 // IN: fd, request
 
 // Global sync - Not used anymore
-// 402 - 10002 - go_set_global_sync
-// 403 - 10003 - go_get_global_sync
-// 404 - 10004 - go_create_new_sync
-// 405 - 10005 - go_get_saved_sync
+// 402 - go_set_global_sync
+// 403 - go_get_global_sync
+// 404 - go_create_new_sync
+// 405 - go_get_saved_sync
 
 // Sync in file.
-// 406 - 10006 - go_set_file_sync
-// 407 - 10007 - go_get_file_sync
+// 406 - go_set_file_sync
+// 407 - go_get_file_sync
 
-// 408 - 10008
+// 408 - 
 // Save FAT cache into the disk.
 // FAT cache.
 // This is the FAT cache for the system disk.
@@ -113,11 +97,11 @@
 
 // 409 - nothing
 
-// 410 - 10010 - GetCurrentTID
+// 410 - GetCurrentTID
 // Get the tid of the current thread.
 
 // -----------------------------
-// 411 - 10011
+// 411 - 
 // Set the foreground thread given it's tid.
 // #todo: We need a method for that.
 // IN: arg2=tid.
@@ -134,38 +118,37 @@
 // The terminal wants that the shell do not receive input,
 // because the input needs to stay with the terminal.
 
-// 420 - 10020 - get GRAMADO_PID_INIT
-// 421 - 10021 - get INIT_TID
+// 420 - get GRAMADO_PID_INIT
+// 421 - get INIT_TID
 
 // ==================================================
 
 // 500 - Nothing
 
-// 501 - 22001 - Set network status.
+// 501 - Set network status.
 // Lock or unlock the network.
 // networkUnlock() and networkLock().
 
-// 502 - 22002 - Get network status.
+// 502 - Get network status.
 // networkGetStatus()
 
+// 503 - Test some net components.
 
-// 503 - 22003 - Test some net components.
+// 504 - Send ARP
+// 505 - Send ETHERNET
+// 506 - Send IP
+// 507 - Send UDP
+// 508 - Send TCP
+// 509 - network_send_raw_packet()
 
-// 504 - 22004 - Send ARP
-// 505 - 22005 - Send ETHERNET
-// 506 - 22006 - Send IP
-// 507 - 22007 - Send UDP
-// 508 - 22008 - Send TCP
-// 509 - 22009 - network_send_raw_packet()
+// 510 - Nothing
 
-// 510 - 22010 - Nothing
-
-// 511 - 22011 - PS2 full initialization
+// 511 - PS2 full initialization
 // DDINIT_ps2()
 
 // ==================================================
 
-// 600 - 44000
+// 600 -
 // #important: We're avoiding the callback support.
 // Callback support.
 // see: ts.c
@@ -176,7 +159,6 @@
 // We built good routines for callback support.
 // But we're not gonna use them now ...
 // Remember the restorer interrupt.
-
 
 // 601
 // Put the thread into the alertable state
@@ -190,6 +172,44 @@
 // Read a cmdline from the thread structure.
 // Probably shared by the father
 
+// 777 - nice
+
+// 800 - Get process info given an index
+// 801 - Get thread info given an index
+
+// 820 (Not necessary)
+// Draw the mouse cursor reusing the old position
+
+// 850 - Create a window object
+
+// 900 - copy process
+#define SCI2_COPY_PROCESS  900
+// Business Logic: 
+// Clona e executa o filho dado o nome do filho.
+// O filho inicia sua execução do início da imagem.
+// #bugbug: Isso às vezes falha na máquina real.
+// #todo: Use more arguments.
+// See: clone.c
+// IN: file name, parent pid, clone flags.
+// OUT: Child's PID.
+
+// 901 - ??
+// This process is telling us that he wants
+// to be treated as a terminal,
+// giving him the permission to create Connectors[i].
+
+
+// ----------------------------------
+// 902
+// Get the file descriptor for a given connector
+// #todo: Create a worker for this.
+// Terminals and its childs can call this service.
+// Normally this is called by the child after 
+// the father call the clone service that stablishes the connection.
+// Only a terminal can create connectors. So it needs to 
+// set itself as a terminal before calling the clone().
+// return: 
+// NULL = fail.
 
 
 #endif   
