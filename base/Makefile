@@ -305,6 +305,8 @@ build-install-de:
 	@-cp $(L2_WINAPPS)/bin/RUN.BIN      $(BUILD)/DE/
 	@-cp $(L2_WINAPPS)/bin/SYSINFO.BIN  $(BUILD)/DE/
 
+# mini-paint
+#	@-cp $(L2_WINAPPS)/bin/MISTRAL.BIN     $(BUILD)/DE/
 
 # dependencies
 	@cp $(L2_SHELL_ASSETS)/themes/theme01/*.BMP  $(BUILD)/DE

@@ -13,6 +13,10 @@ all:
 	make -C studio/
 	make -C sysinfo/
 
+# mini-paint
+#	make -C mistral/
+
+
 clean:
 #todo
 

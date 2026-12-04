@@ -141,12 +141,25 @@ static const struct app_entry_d AppList[] = {
 };
 */
 
+
+/*
+static const struct app_entry_d AppList[] = {
+    { "#power.bin",    "P" },  // [0] Start only. Not an icon.
+    { "#editor.bin",   "E" },  // [1] First icon
+    { "#calc.bin",     "C" },  // [2]
+    { "#mistral.bin",   "M" }
+};
+*/
+
 static const struct app_entry_d AppList[] = {
     { "#power.bin",    "P" },  // [0] Start only. Not an icon.
     { "#editor.bin",   "E" },  // [1] First icon
     { "#calc.bin",     "C" },  // [2]
     { "#paint.bin",    "P" }
 };
+
+
+
 
 #define APP_COUNT  (int)(sizeof(AppList)/sizeof(AppList[0]))
 #define APP_START       1          // 1-based. Start button only.
