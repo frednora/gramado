@@ -1,3 +1,8 @@
+// sci2.c - Interrupt 0x82
+// (System Call Interface).
+// System Service Dispatcher.
+// Handlers for the system interrupts.
+// Created by Fred Nora
 
 
 #include <kernel.h>

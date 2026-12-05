@@ -1,29 +1,8 @@
-// sci.c - (Transfiguration)
+// sci0.c - Interrupt 0x80
 // (System Call Interface).
 // System Service Dispatcher.
 // Handlers for the system interrupts.
-// Goal: (security)
-// We have four levels of interface.
-// It means that a top level interface can operate as a wrapper
-// for the low level interface adding some extra checks fpr security reason.
-// It means teorically the top level interface and safer and slower at the same time.
-// Created by Fred Nora.
-
-
-// #ps
-// Gramado has four (4) syscall interrupts. 0x80, 0x81, 0x82, 0x83.
-// 0x80 - It's doing the hard work
-// 0x81 - Not in use
-// 0x82 - It's doing some jobs
-// 0x83 - Not in use
-// They do not have a dispatch table with indexes in order.
-// They a a lot o indexes without a specific order.
-// Actually 0x81 and 0x83 has not been used and the hard work
-// is done mainly by 0x80.
-// #todo
-// Based on the infrastructure we already have, we can
-// easly create a dispatch table and use one of these free interrupts.
-// Ex: 0x81 or 0x83 can use a dispatch table.
+// Created by Fred Nora
 
 #include <kernel.h>
 
