@@ -7,6 +7,14 @@
 
 #define SCI3_NULL  SCI_NULL
 
+
+void *sci3 ( 
+    unsigned long number, 
+    unsigned long arg2, 
+    unsigned long arg3, 
+    unsigned long arg4 );
+
+
 #endif   
 
 

@@ -513,16 +513,15 @@ extern int system_state;
 #include "../gthouse/sys/go.h"
 
 // -------------------------------
-// sci/
+// sci - System Call Interface
 
 // The definitions for the syscall numbers
 #include "../gthouse/sys/sci/sci0.h"
 #include "../gthouse/sys/sci/sci1.h"
 #include "../gthouse/sys/sci/sci2.h"
 #include "../gthouse/sys/sci/sci3.h"
-// Top level header for sci/
-#include "../gthouse/sys/sci/sci.h" 
 #include "../gthouse/sys/sci/x64sc.h" 
+
 
 // ==================================
 

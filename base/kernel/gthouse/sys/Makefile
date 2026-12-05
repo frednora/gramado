@@ -83,8 +83,8 @@ system.o \
 wrappers.o \
 sys.o \
 go.o \
+sci0.o sci1.o sci2.o sci3.o \
 x64sc.o \
-sci.o \
 mod.o \
 cg.o \
 ns.o \
@@ -124,8 +124,14 @@ all:
 	$(CC) -c virt/hv.c       $(KERNEL_INCLUDE) $(CFLAGS) -o hv.o
 
 # Systemcalls support
+
+	$(CC) -c sci/sci0.c  $(KERNEL_INCLUDE) $(CFLAGS) -o sci0.o    
+	$(CC) -c sci/sci1.c  $(KERNEL_INCLUDE) $(CFLAGS) -o sci1.o    
+	$(CC) -c sci/sci2.c  $(KERNEL_INCLUDE) $(CFLAGS) -o sci2.o    
+	$(CC) -c sci/sci3.c  $(KERNEL_INCLUDE) $(CFLAGS) -o sci3.o    
+
 	$(CC) -c sci/x64sc.c  $(KERNEL_INCLUDE) $(CFLAGS) -o x64sc.o    
-	$(CC) -c sci/sci.c    $(KERNEL_INCLUDE) $(CFLAGS) -o sci.o    
+
 
 # Wrapper functions
 
