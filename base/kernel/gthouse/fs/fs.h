@@ -362,7 +362,11 @@ sys_open(
     const char *pathname, 
     int flags, 
     mode_t mode );
+
 int sys_close(int fd);
+
+int sys_fsync(int fd);
+int sys_fdatasync(int fd);
 
 int sys_fcntl(int fd, int cmd, unsigned long arg);
 int sys_ioctl(int fd, unsigned long request, unsigned long arg);

@@ -146,6 +146,33 @@ int sys_close(int fd)
     return (int) __close_imp(fd);
 }
 
+/*
+ * sys_fsync()
+ *     Synchronize a regular file with the disk.
+ *     Given a file descriptor, save the contents of the
+ *     associated file buffer into the filesystem.
+ */
+
+int sys_fsync(int fd)
+{
+
+    printk("sys_fsync:\n");
+
+    if (fd < 0)
+        return (int) -EINVAL;
+
+    return (int) __fsync_imp(fd);
+}
+
+int sys_fdatasync(int fd)
+{
+    if (fd < 0)
+        return (int) -EINVAL;
+
+    // return (int) __fdatasync_imp(fd);
+    return -1;
+}
+
 // sys_fcntl:
 // General file descriptor control
 // POSIX standardized, portable
@@ -835,6 +862,7 @@ sys_write_file_to_disk (
 // ==============================
 // Service 43
 // See: see sci.c
+
 int sys_create_empty_file(const char *file_name)
 {
     int __ret = -1;
@@ -869,10 +897,10 @@ int sys_create_empty_file(const char *file_name)
 
 // Clear the buffer and Create a string for
 // debug purpose.
-    memset(buffer,0,BUFSIZ);
+    memset(buffer, 0, BUFSIZ);
 
     if (UseStringForDebug == TRUE)
-        ksprintf(buffer,"This is a new file.");
+        ksprintf(buffer, "This is a new file.");
 
 // 0x20 = file.
 // See: write.c
@@ -893,9 +921,8 @@ int sys_create_empty_file(const char *file_name)
         goto fail;
     }
 
-// #todo
-// the file structure.
-    return (int) __ret;
+    return (int) __ret;  // OK
+
 fail:
     return (int) -1;
 }
@@ -973,9 +1000,7 @@ int sys_create_empty_directory(const char *dir_name)
         goto fail;
     }
 
-// #todo
-// the file structure.
-    return (int) __ret;
+    return (int) __ret;  // OK
 
 fail:
     return (int) -1;

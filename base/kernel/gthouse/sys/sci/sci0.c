@@ -467,8 +467,23 @@ void *sci0 (
         return NULL;
     }
 
-// Network (RESERVED)
-// 12,13,14,15
+// 12 - fsync
+    if (number == 12)
+    {
+        int rv_fsync_int = (int) sys_fsync(arg2);
+        return (void*) (rv_fsync_int & 0xFFFFFFFF);
+    }
+
+// 13 - fdatasync
+    if (number == 13)
+    {
+        // int rv_fsync_int = (int) sys_fdatasync(arg2);
+        // return (void*) (rv_fsync_int & 0xFFFFFFFF);
+
+        return NULL;
+    }
+
+// 14, 15 - free
 
 // 16 - sys_open()
 // see: fs.c

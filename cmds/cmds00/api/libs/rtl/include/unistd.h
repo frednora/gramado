@@ -204,7 +204,7 @@ long pathconf (const char *pathname, int name);
 
 
 //SVr4, 4.3BSD, POSIX.1-2001.
-int close (int fd);
+int close(int fd);
 
 
 //

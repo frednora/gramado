@@ -586,8 +586,9 @@ file_write_buffer (
         // Atualizamos o quanto nos falta.
         f->_cnt = (f->_cnt - len);
         
-        // You can read now.
-        f->_flags = __SRD;
+        // You also can read now
+        f->_flags |= __SRD;
+
         f->sync.can_read = TRUE;
 
         //debug_print ("file_write_buffer: ok, done\n");
@@ -1886,9 +1887,14 @@ RegularFile:
 // Tem que retonar o tanto de bytes escritos.
 // Escreve em uma stream uma certa quantidade de chars.
 
+// #ps:
+// When we opened a regular file the implementation 
+// need to set the flags in order to allow the system to write into an open file.
+// We're gonna need it here.
+
     if (fp->____object == ObjectTypeFile)
     {
-        // Can't write.
+        // Can't write
         if ( (fp->_flags & __SWR) == 0){
             //debug_print("__write_imp: [FLAGS] Can't write!\n");
             return 0;
@@ -1897,7 +1903,7 @@ RegularFile:
         // Can write.
         if (fp->_flags & __SWR)
         {
-            // Regular file.
+            // Regular file
             nbytes = 
                 (ssize_t) file_write_buffer ( 
                               (file *) fp, 
@@ -2249,6 +2255,65 @@ fail:
     return (int) -1;
 }
 
+/*
+ * __sync_regular_file()
+ * Internal helper used by fsync() and close().
+ * Save the contents of a regular file object into the disk.
+ */
+
+static int __sync_regular_file(file *fp);
+static int __sync_regular_file(file *fp)
+{
+    unsigned long NumberOfSectors = 0;
+// #debug
+    const char *dummy_filename = "DUMMY000TXT";
+
+    printk("__sync_regular_file:\n");
+
+    if ((void *) fp == NULL)
+        return (int) (-1);
+
+    if (fp->used != TRUE || fp->magic != 1234)
+        return (int) (-1);
+
+    if (fp->____object != ObjectTypeFile)
+        return (int) (-1);
+
+    if ((void *) fp->_base == NULL)
+        return (int) (-1);
+
+    if ((void *) fp->_tmpfname == NULL)
+    {
+        fp->_tmpfname = (char *) dummy_filename;
+        // return (int) (-1);
+    }
+
+    /*
+     * Calculate file size in sectors.
+     * Round up when necessary.
+     */
+
+    NumberOfSectors =
+        (unsigned long) ((fp->_lbfsize + 511) / 512);
+
+    if (NumberOfSectors == 0)
+        NumberOfSectors = 1;
+
+    /*
+     * Save file.
+     */
+
+    return (int) fat16SaveFile(
+                     VOLUME1_FAT_ADDRESS,
+                     VOLUME1_ROOTDIR_ADDRESS,
+                     FAT16_ROOT_ENTRIES,
+                     (const char *) fp->_tmpfname,
+                     (unsigned long) NumberOfSectors,
+                     (unsigned long) fp->_lbfsize,
+                     (char *) fp->_base,
+                     (char) 0x20 );
+}
+
 // __close_imp:
 // It implements the service for close() syscall.
 // Fechar um dos objetos abertos do processo atual.
@@ -2433,6 +2498,102 @@ fail:
     debug_print("__close_imp: [FAIL]\n");
     return (int) (-1);
 }
+
+/*
+ * __fsync_imp()
+ * Service implementation for fsync().
+ * The file remains open.
+ * Only synchronize its contents with the disk.
+ */
+
+int __fsync_imp(int fd)
+{
+    file *fp;
+    struct te_d *p;
+    pid_t current_process = -1;
+
+    debug_print("__fsync_imp:\n");
+    printk("__fsync_imp:\n");
+
+    /*
+     * File descriptor validation.
+     */
+
+    if (fd < 0 || fd >= OPEN_MAX)
+    {
+        debug_print("__fsync_imp: fd\n");
+        return (int) (-EBADF);
+    }
+
+    /*
+     * Process validation.
+     */
+
+    current_process =
+        (pid_t) get_current_process(0);
+
+    if (current_process < 0 ||
+        current_process >= PROCESS_COUNT_MAX)
+    {
+        debug_print("__fsync_imp: current_process\n");
+        goto fail;
+    }
+
+    p = (void *) teList[current_process];
+
+    if ((void *) p == NULL)
+    {
+        debug_print("__fsync_imp: p\n");
+        goto fail;
+    }
+
+    if (p->used != TRUE || p->magic != 1234)
+    {
+        debug_print("__fsync_imp: p validation\n");
+        goto fail;
+    }
+
+    /*
+     * Get file object.
+     */
+
+    fp = (file *) p->Objects[fd];
+
+    if ((void *) fp == NULL)
+    {
+        debug_print("__fsync_imp: fp\n");
+        goto fail;
+    }
+
+    if (fp->used != TRUE || fp->magic != 1234)
+    {
+        debug_print("__fsync_imp: fp validation\n");
+        goto fail;
+    }
+
+    /*
+     * Only regular files are supported.
+     */
+
+    if (fp->____object != ObjectTypeFile)
+    {
+        debug_print("__fsync_imp: not a regular file\n");
+        return (int) (-EINVAL);
+    }
+
+    /*
+     * Synchronize contents.
+     */
+
+    return (int) __sync_regular_file(fp);
+
+fail:
+    debug_print("__fsync_imp: fail\n");
+    return (int) (-1);
+}
+
+
+
 
 // get_file_from_fd:
 // helper
@@ -4157,10 +4318,34 @@ __OK:
     // called by sys_open().
     fp->____object = ObjectTypeFile;
 
+
+//
+// #test: [begin]  ---- file name -----
+//
+
     // #todo:
     // Filename support
     // We need to get the name in the inode.
     //fp->_tmpfname = NULL;
+
+
+// Store the file name (8.3 format, already converted by fs_fntos2).
+// We must copy it: 'file_name' points into a stack buffer
+// owned by __open_imp().
+    fp->_tmpfname = (char *) kmalloc(12);
+    if ((void *) fp->_tmpfname == NULL){
+        printk("do_read_file_from_disk: _tmpfname\n");
+        goto fail;
+    }
+    memset(fp->_tmpfname, 0, 12);
+    memcpy(fp->_tmpfname, file_name, 11);   // "NAME    EXT"
+    fp->_tmpfname[11] = 0;
+
+
+//
+// ---- [end] file name -----
+//
+
 
     // Permission
     // #bugbug: Permissions depend on the file type
@@ -4381,8 +4566,13 @@ __OK:
 // #todo:
 // It depends on the mode?
 
-    fp->_flags = (fp->_flags | __SRD);    // ok to read
-    //fp->_flags = (fp->_flags | __SWR);  // ok to write
+// #ps:
+// Well when we read a file from the disk,
+// we want to write on it. Not only read.
+
+    fp->_flags = (fp->_flags | __SRD);  // ok to read
+    fp->_flags = (fp->_flags | __SWR);  // ok to write
+
 
 // Save the file pointer into the table of open files
     p->Objects[__slot] = (unsigned long) fp;

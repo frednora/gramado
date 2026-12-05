@@ -51,6 +51,8 @@ __open_imp(
 
 int __close_imp(int fd);
 
+int __fsync_imp(int fd);
+
 file *get_file_from_fd(int fd);
 
 int get_free_slots_in_the_file_table(void);

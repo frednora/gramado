@@ -1241,16 +1241,26 @@ int syncfs(int fd)
 
 int fsync(int fd)
 {
-    debug_print ("fsync: [TODO]\n");
-    
-    if (fd<0){
-        errno=EBADF;
-        return -1;
-    }    
+    int value = -1;
 
-    // ...
-    
-    return -1;    //#todo
+    if (fd<0){
+        errno = EBADF;
+        return (int) (-1);
+    }
+
+    value = 
+        (int) sc80 ( 
+                12, 
+                (unsigned long) fd, 
+                (unsigned long) fd, 
+                (unsigned long) fd );
+
+    if (value<0){
+        errno = (-value);
+        return (int) (-1);
+    }
+
+    return (int) value;
 }
 
 // fdatasync:
@@ -1259,17 +1269,28 @@ int fsync(int fd)
 
 int fdatasync(int fd)
 {
-    debug_print ("fdatasync: [TODO]\n");
+    int value = -1;
 
     if (fd<0){
         errno = EBADF;
-        return -1;
-    }    
+        return (int) (-1);
+    }
 
-    // ...
+    value = 
+        (int) sc80 ( 
+                13, 
+                (unsigned long) fd, 
+                (unsigned long) fd, 
+                (unsigned long) fd );
 
-    return -1; //#todo
+    if (value<0){
+        errno = (-value);
+        return (int) (-1);
+    }
+
+    return (int) value;
 }
+
 
 // close()
 // Isso deve fechar o arquivo na lista de arquivo abertos.
@@ -1819,7 +1840,6 @@ int fstat(int fd, struct stat *buf)
 
     return (int) value;
 }
-
 
 // stat:
 // sys/stat.h

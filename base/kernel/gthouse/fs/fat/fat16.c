@@ -836,6 +836,10 @@ fat16SaveFile (
     // + At some point in this routine we need to 
     //   inject two entries in our new directory. The '.' and '..'.
 
+// 
+// Çocal structure for fat16 direntry
+//
+
     struct fat16_directory_entry_d entry;
 
     int Status = 0;
@@ -850,22 +854,14 @@ fat16SaveFile (
 
     unsigned long MaxFileSizeInSectors = 16;
 
-// #todo: Use the structure.
-// Entry structure.
-// see: fat.h
-    //struct fat16_directory_entry_d entry_fat16;
-
-// Directory entry buffer
-    // char DirEntry[32];
-
-//Entry size in words.
+// Entry size in words
     int EntrySize = 0;
     int Offset = 0;
     int FreeIndex = -1;
 
     // #debug:
-    debug_print ("fat16SaveFile:\n");
-    //printk      ("fat16SaveFile:\n");
+    debug_print("fat16SaveFile:\n");
+    printk   ("fat16SaveFile:\n");
 
 // Updating fat address and dir address.
 
@@ -918,10 +914,9 @@ fat16SaveFile (
  */
 
 // How name direntries this directory have?
-    if ( dir_entries == 0 || 
-         dir_entries > FAT16_ROOT_ENTRIES )
+    if (dir_entries == 0 || dir_entries > FAT16_ROOT_ENTRIES)
     {
-        panic ("fat16SaveFile: [FAIL] max dir entries");
+        panic ("fat16SaveFile: [FAIL] dir_entries");
     }
 
 // size_in_sectors
@@ -942,12 +937,11 @@ fat16SaveFile (
     }
 
 
-// Clean the buffer
+// Clean the structure
+
     memset(&entry, 0, sizeof(struct fat16_directory_entry_d));
-    // memset(DirEntry, 0, 32);
 
-
-// Load root dir and FAT.
+// Load root dir and FAT
     fs_load_rootdir( VOLUME1_ROOTDIR_ADDRESS, VOLUME1_ROOTDIR_LBA, 32 );
     fs_load_fat( VOLUME1_FAT_ADDRESS, VOLUME1_FAT_LBA, 246 );
 
@@ -962,15 +956,14 @@ fat16SaveFile (
  
 // #bugbug
 // Obs: Esse limite é improvisado.
-// see fatlib.h
 
-    // nao podemos começar do 0.
+    // #ps: We can't start in 0 for FAT.
     c = 3; 
 
+    // #ps: It could become a worker
     while (i < CLUSTERS_TO_SAVE_MAX)
     {
-        //procurando cluster livre na fat.
-        //@todo:isso poderia ser uma função.
+        // Looking for a free cluster in FAT
 
         if (fat[c] == 0)
         {
@@ -981,6 +974,7 @@ fat16SaveFile (
             // Se der certo, saímos do loop.
             // #bugbug: Esse size deve ter um limite.
             // file_size = file size in sectors, (clusters??)
+
             if (size_in_sectors == 0){
                 fat16ClustersToSave[j] = (unsigned short) 0xfff8; 
                 goto save_file;
@@ -1033,8 +1027,7 @@ save_file:
 // Size limits.
 
 // #bugbug
-// Limite máximo improvisado.
-// 2KB.
+// Limite máximo improvisado. (2 KB)
 
     j = (512*4);
 
@@ -1044,67 +1037,26 @@ save_file:
 
     memcpy(entry.FileName, file_name, 11);
 
-    //entry.FileName[0]  = (char) file_name[0];
-    //entry.FileName[1]  = (char) file_name[1];
-    //entry.FileName[2]  = (char) file_name[2];
-    //entry.FileName[3]  = (char) file_name[3];
-    //entry.FileName[4]  = (char) file_name[4];
-    //entry.FileName[5]  = (char) file_name[5];
-    //entry.FileName[6]  = (char) file_name[6];
-    //entry.FileName[7]  = (char) file_name[7];
+ // No extension for directories. Fill it with spaces.
 
-    //DirEntry[0]  = (char) file_name[0];
-    //DirEntry[1]  = (char) file_name[1];
-    //DirEntry[2]  = (char) file_name[2];
-    //DirEntry[3]  = (char) file_name[3];
-    //DirEntry[4]  = (char) file_name[4];
-    //DirEntry[5]  = (char) file_name[5];
-    //DirEntry[6]  = (char) file_name[6];
-    //DirEntry[7]  = (char) file_name[7];
-
-// extension
-    // Use extension or files.
-
-    //entry.FileName[8]  = (char) file_name[8];
-    //entry.FileName[9]  = (char) file_name[9];
-    //entry.FileName[10] = (char) file_name[10];
-
-    //DirEntry[8]  = (char) file_name[8];
-    //DirEntry[9]  = (char) file_name[9];
-    //DirEntry[10] = (char) file_name[10];
-    // No extension for directories. Using spaces. I guess. 
     if (flag == 0x10)
     {
-
         entry.FileName[8]  = (char) 0x20;
         entry.FileName[9]  = (char) 0x20;
         entry.FileName[10] = (char) 0x20;
-
-        //DirEntry[8]  = (char) 0x20;
-        //DirEntry[9]  = (char) 0x20;
-        //DirEntry[10] = (char) 0x20;
     }
 
-    /*
-    printk ("flag=%x \n",flag);
-    printk ("%c\n",DirEntry[8]);
-    printk ("%c\n",DirEntry[9]);
-    printk ("%c\n",DirEntry[10]);
-    */
-
-// Attribute byte.
+// --- Attribute byte ----
 // 0x01: read only
 // 0x02: hidden
 // 0x04: system
 // 0x08: volume label
-// 0x10: >>>> Directory <<<<
-// 0x20: >>>> Archive <<<<
+// 0x10: Directory    <<<<
+// 0x20: Archive      <<<<
 // 0x40: Unused
 // 0x80: Unused
 
     entry.Attributes = (unsigned char) flag;
-
-    //DirEntry[11] = (char) flag;
 
     // #todo
     //if (IsReadOnly)
@@ -1118,89 +1070,48 @@ save_file:
 
 // Reserved
     entry.Reserved1 = (unsigned char) 0;
-    //DirEntry[12] = 0; 
 
-// Creation time. 14 15 16
-
+// Creation Time (ms)
     entry.CreationMS = (unsigned char) 0x97;
-    //DirEntry[13] = 0x97;  // Create Time (ms)
 
+// Create Time (Hrs/Mins/Secs)
     entry.CreationTime = (unsigned short) 0xBAD3;
-    //DirEntry[14] = 0xD3;  // Create Time (Hrs/Mins/Secs)
-    //DirEntry[15] = 0xBA;
 
 // Creation date
     entry.CreationDate = (unsigned short) 0x58E2;
-    //DirEntry[16] = 0xE2;
-    //DirEntry[17] = 0x58;
 
 // Access date
     entry.LastAccessDate = (unsigned short) 0x58E2;
-    //DirEntry[18] = 0xE2;
-    //DirEntry[19] = 0x58;
 
 // First cluster. (16 bits)
-// Only used in FAT32 Systems
-// 0 para fat12 ou 16
+// Only used in FAT32 Systems.
+// It is 0 for fat12 or fat16.
 
     entry.Reserved2 = (unsigned short) 0;
-    //DirEntry[20] = 0;  // File/Folder Start Cluster (High)
-    //DirEntry[21] = 0;
-
 
 // Modifield time
     entry.LastWriteTime = (unsigned short) 0xBAD3;
-    //DirEntry[22] = 0xD3;
-    //DirEntry[23] = 0xBA;
-
 
 // Modifield date
     entry.LastWriteDate = (unsigned short) 0x58E2;
-    //DirEntry[24] = 0xE2;
-    //DirEntry[25] = 0x58;
 
-// #test
+// #test:
 // First cluster. (Low word)
 // The low 16 bits of this entry's first cluster number. 
 // Use this number to find the first cluster for this entry.
 // first = Index in the fat16ClustersToSave[] list.
-   //int fIndex = first;  //=0.
-    unsigned short OurFirstCluster = (unsigned short) fat16ClustersToSave[0];
-    //char *p = (char *) &OurFirstCluster;
-    //DirEntry[26] = (char) (*p);  // File/Folder Start Cluster (Low)
-    //p++;
-    //DirEntry[27] = (char) (*p);
 
+    unsigned short OurFirstCluster = (unsigned short) fat16ClustersToSave[0];
     entry.StartingCluster = (unsigned short) OurFirstCluster;
 
 // File size in bytes. (32 bits)
-// 4 bytes: (28,29,30,31)
-// (for files)
-
-    //DirEntry[28] = (char) size_in_bytes;
-    //size_in_bytes = (size_in_bytes >> 8);
-    //DirEntry[29] = (char) size_in_bytes;
-    //size_in_bytes = (size_in_bytes >> 8);
-    //DirEntry[30] = (char) size_in_bytes;
-    //size_in_bytes = (size_in_bytes >> 8);
-    //DirEntry[31] = (char) size_in_bytes;
+// (only for files, not for folders)
+// Folders will have a File Size of 0x0000
 
     entry.FileSize = (unsigned int) size_in_bytes;
-
-// Folders will have a File Size of 0x0000
-// (for folders)
-
-    if (flag == 0x10)
-    {
+    if (flag == 0x10){
         entry.FileSize = (unsigned int) 0;
-
-        //DirEntry[28] = (char) 0;
-        //DirEntry[29] = (char) 0;
-        //DirEntry[30] = (char) 0;
-        //DirEntry[31] = (char) 0;
     }
-
-
 
 //
 // Initialize the contents of a new directory.
@@ -1256,47 +1167,34 @@ save_file:
 // tamanho da entrada.
 // Copy entry into the root in the memory.
 // Copia 32 bytes.
+// FAT16_DIRENTRY_SIZE = 32
  
     EntrySize = (FAT16_ENTRY_SIZE/2);
     Offset = (int) (FreeIndex * EntrySize);
 
-// FAT16_DIRENTRY_SIZE = 32
-    //memcpy ( &__dir[Offset], DirEntry, 32 );
-    memcpy ( &__dir[Offset], &entry, 32 );
+    memcpy ( 
+        &__dir[Offset], 
+        &entry, 
+        32 
+    );
 
-// reset
-// Reiniciamos o controlador antes de usarmos.
+//
+// Saving ...
+//
 
-//resetIDE:
-
-    //#debug
-    //printk("fat16SaveFile: reset and while\n"); 
-
-    //reset_ide0 ();
-
-// ## Save ##
-// Vamos ao salvamento propriamente dito.
-
-    i=0; 
-
-//#debug 
-//improvisando um endereço válido
-
-    unsigned long address = (unsigned long) file_address;
-
-// Save!  
 // Saving the file into the disk.
 // Cluster by cluster.
-
-//SavingFile:
-
 // Routine:
 // +Pega um conteúdo da lista.
 // +Encontrada a assinatura na lista!
 // ...
 
+    unsigned long address = (unsigned long) file_address;
+    i = 0; 
+
 // #bugbug
 // E se o primeiro for um marcador de fim de arquivo?
+
     //next = list[0];
     //if (next == 0xFFF8)
         //what??
