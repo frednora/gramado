@@ -3152,6 +3152,7 @@ wmRawKeyEvent(
         // Its saying that its and extended key with the prefix 0x00.
         // QEMU / KVM / Bochs (and real hardware): uses prefixes
         // VirtualBox: Often flattens extended keys, dropping the 0xE0 prefix.
+        // #quirk: VirtualBox drops the 0xE0 prefix on extended keys.
         // #ps: In Gramado right control is not extended
         // when the prefix is 0x00. (prefix 0x00 is an anomally.)
         unsigned char _vk = keymap_extended[__sc];
@@ -3330,6 +3331,7 @@ wmRawKeyEvent(
         // Se for do sistema usa o mapa de caracteres apropriado. 
         // Normal.
         
+        /*
         if (Event_Message == MSG_SYSKEYUP)
         {
             // se liberada teclas de sistema como capslock ligado
@@ -3340,6 +3342,12 @@ wmRawKeyEvent(
             { Event_LongVK = keymap_shift[Keyboard_ScanCode]; goto done; }
             // ...
         }
+        */
+        if (Event_Message == MSG_SYSKEYUP)
+        {
+            Event_LongVK = keymap_normal[Keyboard_ScanCode];
+            goto done;
+        }
 
         // Analiza: 
         // Se for tecla normal, pega o mapa de caracteres apropriado.
@@ -3349,6 +3357,7 @@ wmRawKeyEvent(
         // #bugbug: some chars are not working
         // for keymap_shift[]
         // See: kbdabnt2.h
+        /*
         if (Event_Message == MSG_KEYUP)
         {
             // Minúsculas.
@@ -3358,6 +3367,27 @@ wmRawKeyEvent(
             if (capslock_status == TRUE)
             { Event_LongVK = keymap_shift[Keyboard_ScanCode]; goto done; }
             // ...
+        }
+        */
+        if (Event_Message == MSG_KEYUP)
+        {
+            unsigned char base = keymap_normal[Keyboard_ScanCode];
+            int is_letter = ((base >= 'a' && base <= 'z') ||
+                             (base >= 'A' && base <= 'Z'));
+            int use_shift = FALSE;
+
+            // That expression is a logical XOR: it is TRUE when exactly one of the two flags is TRUE.
+            if (is_letter)
+                use_shift = ((capslock_status == TRUE) != (shift_status == TRUE));
+            else
+                use_shift = (shift_status == TRUE);
+
+            if (use_shift == TRUE)
+                Event_LongVK = keymap_shift[Keyboard_ScanCode];
+            else
+                Event_LongVK = base;
+
+            goto done;
         }
 
         // Nothing
@@ -3488,6 +3518,7 @@ wmRawKeyEvent(
         // ----------------------
         // Teclas de sistema
         // Uma tecla do sistema foi pressionada ou liberada.
+        /*
         if (Event_Message == MSG_SYSKEYDOWN)
         {   
             // se pressionamos teclas de sistema como capslock ligado
@@ -3498,11 +3529,19 @@ wmRawKeyEvent(
             { Event_LongVK = keymap_shift[Keyboard_ScanCode];    goto done; }
             // ...
         }
+        */
+        if (Event_Message == MSG_SYSKEYDOWN)
+        {
+            // System keys (shift, ctrl, alt, capslock, F-keys...) have the same
+            // VK regardless of modifiers, so always use the normal map.
+            Event_LongVK = keymap_normal[Keyboard_ScanCode];
+            goto done;
+        }
 
         // ----------------------
         // Teclas de digitaçao
-        // Uma tecla normal foi pressionada ou liberada
-        // mensagem de digitação.
+        // Uma tecla normal foi pressionada ou liberada mensagem de digitação.
+        /*
         if (Event_Message == MSG_KEYDOWN)
         {
             // Minúsculas
@@ -3531,8 +3570,39 @@ wmRawKeyEvent(
 
                 goto done;
             }
-            
             // ...
+        }
+        */
+        if (Event_Message == MSG_KEYDOWN)
+        {
+            unsigned char base = keymap_normal[Keyboard_ScanCode];
+            int is_letter = ((base >= 'a' && base <= 'z') ||
+                             (base >= 'A' && base <= 'Z'));
+            int use_shift = FALSE;
+
+            if (is_letter)
+            {
+                // Letters: capslock XOR shift
+                use_shift = ((capslock_status == TRUE) != (shift_status == TRUE));
+            }
+            else
+            {
+                // Digits, punctuation, etc.: shift only
+                use_shift = (shift_status == TRUE);
+            }
+
+            if (use_shift == TRUE)
+                Event_LongVK = keymap_shift[Keyboard_ScanCode];
+            else
+                Event_LongVK = base;
+
+            // Ctrl combinations override everything.
+            // We send a combination event, and the ascii char.
+            // But for stdin we send just the ascii char.
+            if (ctrl_status == TRUE)
+                Event_LongVK = keymap_ctrl[Keyboard_ScanCode];
+
+            goto done;
         }
 
         // Nothing
@@ -3750,17 +3820,35 @@ done:
 // Not in the embedded shell.
 // Dispatch!
 
+/*
 // Is it a combination of not?
     int isCombination = FALSE;
     if (alt_status == TRUE || ctrl_status == TRUE || shift_status == TRUE)
     {
         isCombination = TRUE;
     }
-    // It is not a combination. (not necessary)
-    //if ( alt_status != TRUE && ctrl_status != TRUE && shift_status != TRUE )
-    //{
-        //isCombination = TRUE;
-    //}
+*/
+
+
+// Is it a combination or not?
+// Ctrl and Alt always make a combination.
+// Shift only makes a combination for system keys (Shift+Fn hotkeys).
+// Shift + typing key is just a modified character: deliver it normally.
+    int isCombination = FALSE;
+
+    // #ps: Control and Alt are always combination
+    if (ctrl_status == TRUE || alt_status == TRUE)
+        isCombination = TRUE;
+
+    // #ps: Shift is combination only with system messages.
+    if (shift_status == TRUE)
+    {
+        if (Event_Message == MSG_SYSKEYDOWN || Event_Message == MSG_SYSKEYUP)
+        {
+            isCombination = TRUE;
+        }
+    }
+
 
 // ------------------------------
 // Process the event using the system's window procedures.

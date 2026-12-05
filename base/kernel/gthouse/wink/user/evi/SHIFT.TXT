@@ -1,0 +1,11 @@
+
+Combo	What happens
+
+Shift+F1..F4      Internal: jobcontrol_switch_console(0..3)
+Shift+F5, F6, F7  Nothing (the code is commented out), so the key is swallowed
+Shift+F8          Sent to the display server as MSG_HOTKEY, id 1
+Shift+F9          Internal: do_reboot(0)
+Shift+F10         Internal: bg_initialize() and show_slots()
+Shift+F11         Internal: do_reboot(0)
+Shift+F12         Sent to the display server as message 75
+

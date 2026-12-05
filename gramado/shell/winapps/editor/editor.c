@@ -1978,7 +1978,6 @@ static int __editor_initialize(void)
         // pump(client_fd, main_window);
 
         // 2. Pump events from Input Broker (system events)
-        //for (nSysMsg=0; nSysMsg<32; nSysMsg++){
         if (rtl_get_event() == TRUE)
         {
             editorProcedure(
@@ -1989,8 +1988,9 @@ static int __editor_initialize(void)
                 (unsigned long) RTLEventBuffer[3]  // scancode
             );
             RTLEventBuffer[1] = 0;
+        } else {
+            rtl_yield();
         }
-        //};
     };
 
 

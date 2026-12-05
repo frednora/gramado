@@ -1061,8 +1061,10 @@ int main(int argc, char *argv[])
                 (unsigned long) RTLEventBuffer[3] );
 
             RTLEventBuffer[1] = 0;
+        } else {
+            rtl_yield();
         }
-    }
+    };
 
     if (isTimeToQuit == TRUE){
         printf("Paint: Close window\n");

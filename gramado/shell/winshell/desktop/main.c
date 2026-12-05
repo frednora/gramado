@@ -1345,7 +1345,9 @@ int main(int argc, char *argv[])
                 (unsigned long) RTLEventBuffer[3]  // scancode
                 );
             RTLEventBuffer[1] = 0; // clear after dispatch
-        };
+        } else {
+            rtl_yield();
+        }
 
         // Clock tick: a single compare per round.
         // The work is done by the procedure.
