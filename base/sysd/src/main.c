@@ -796,6 +796,7 @@ static int input_compare_string(void)
 // This application will interpret the commands and 
 // send data to the kernel console in ring0.
     int shell2_tid = -1;
+
     if ( gramado_strncmp(prompt, "shell2", 6) == 0 )
     {
         printf("Launching shell.bin #todo\n");

@@ -14,7 +14,6 @@
 //#include "shell.h"
 
 
-
 static int __no_pipes = TRUE;
 
 static int __fd_input = -1;
