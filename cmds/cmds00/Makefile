@@ -60,9 +60,11 @@ all:
 	make -C shutdown/
 	make -C uname/
 
-#test
+#test:
 	make -C http/
 	make -C httpsrv/
+	make -C tfile/
+
 
 clean:
 	-rm -f *.o 

@@ -1374,18 +1374,27 @@ SEEK_END
 // dados de dentro do buffer.
 // O ponteiro de trabalho para refletir a próxima
 // leitura. mas não precisa isso, pois o offset é relativo à base.
+
     case SEEK_SET:
         if (offset<0){
             offset=0;
         }
-        if ( offset > f->_cnt ){
+        if (offset > f->_cnt){
             offset = f->_cnt;
+        }
+        if (offset == 0)
+        {
+            printk("k_fseek: SEEK_SET 0\n");
+            f->_r = offset;
+            f->_w = offset;
+            f->_p = f->_base;
+            goto done;
         }
         // Read and write devem começar de (base + offset).
         f->_r = offset;
         f->_w = offset;
         f->_p = (f->_base + offset); 
-        //printk("offset: %d\n",offset);
+        //printk("offset: %d\n", offset);
         //while(1){}
         goto done;
         break;

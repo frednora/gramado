@@ -861,7 +861,11 @@ fat16SaveFile (
 
     // #debug:
     debug_print("fat16SaveFile:\n");
-    printk   ("fat16SaveFile:\n");
+    printk     ("fat16SaveFile:\n");
+
+
+    printk("file_address={%x}\n", file_address);
+    printk("string={%s}\n", file_address);
 
 // Updating fat address and dir address.
 
@@ -1241,6 +1245,11 @@ save_file:
             
             // ata_get_current_ide_port_index()
             disk_ata_wait_irq( ATACurrentPort.g_current_ide_port_index );
+
+            // #debug
+            printk("next=%d\n", next);
+            printk("buffer=%s\n", (char *) address);
+            printk("lba=%d\n", (VOLUME1_DATAAREA_LBA + next -2) );
 
             // Low level worker
             //grava - Aqui next esta certo!

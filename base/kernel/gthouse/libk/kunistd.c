@@ -218,8 +218,9 @@ off_t sys_lseek(int fd, off_t offset, int whence)
         panic("sys_lseek: #fixme f->_p < f->_base\n");
     }
 
-// Final result.
+// Final result
     off_t FinalResult = (off_t) (f->_p - f->_base);
+
     return (off_t) FinalResult;
 
 fail:

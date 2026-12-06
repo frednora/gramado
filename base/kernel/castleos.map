@@ -345,7 +345,7 @@ Linker script and memory map
                 0x0000000030000000                _kernel_begin = .
                 0x0000000030001000                . = 0x30001000
 
-.text           0x0000000030001000    0x5a7ef
+.text           0x0000000030001000    0x5a923
                 0x0000000030001000                _code_begin = .
  *(.head_x86_64)
  .head_x86_64   0x0000000030001000     0x37b8 head_64.o
@@ -875,7 +875,7 @@ Linker script and memory map
                 0x00000000300272e4                _networkGetOnlineStatus
                 0x00000000300272f4                _networkUpdateCounter
                 0x0000000030027358                _netInitialize
- .text          0x00000000300276ec     0x40e9 ex_libk.o
+ .text          0x00000000300276ec     0x4132 ex_libk.o
                 0x00000000300276ec                _isdigit
                 0x0000000030027711                ___tolower
                 0x000000003002773f                ___toupper
@@ -908,743 +908,743 @@ Linker script and memory map
                 0x0000000030028ef5                _k_feof
                 0x0000000030028f3d                _k_ferror
                 0x0000000030028f77                _k_fseek
-                0x000000003002921e                _k_fputc
-                0x0000000030029333                _k_fscanf
-                0x00000000300293b8                _k_rewind
-                0x00000000300293e0                _k_fclose
-                0x000000003002943d                _k_fputs
-                0x00000000300294e6                _k_setbuf
-                0x000000003002953d                _k_setbuffer
-                0x0000000030029584                _k_setlinebuf
-                0x00000000300295aa                _k_setvbuf
-                0x00000000300295fd                _regularfile_ioctl
-                0x00000000300297e0                _new_file
-                0x000000003002a38e                _kstdio_initialize
-                0x000000003002a407                _printk_old
-                0x000000003002a482                _kinguio_printf
-                0x000000003002a653                _kmalloc_aligned
-                0x000000003002a6c6                _sys_sigaction
-                0x000000003002a6fc                _sys_signal
-                0x000000003002a8e3                _srand
-                0x000000003002a8fa                _rand
-                0x000000003002a941                _abs
-                0x000000003002a95e                _k_atoi
-                0x000000003002aa3a                ___ptsname
-                0x000000003002aae5                _kmalloc
-                0x000000003002ab00                _kcalloc
-                0x000000003002ab23                _kfree
-                0x000000003002ab4b                _string_compute_checksum
-                0x000000003002abb2                _strcmp
-                0x000000003002ac2d                _gramado_strncmp
-                0x000000003002ac98                _memcpy
-                0x000000003002acee                _memcpy32
-                0x000000003002ad43                _memcpy64
-                0x000000003002ad9a                _safe_strcpy
-                0x000000003002ae0e                _kernel_strcpy_safe
-                0x000000003002ae9d                _strcpy
-                0x000000003002aee2                _strncpy
-                0x000000003002af52                _kernel_strcat_safe
-                0x000000003002b029                _strcat
-                0x000000003002b070                _bcopy
-                0x000000003002b0b3                _bzero
-                0x000000003002b0e5                _strlen
-                0x000000003002b115                _k_strnlen
-                0x000000003002b152                _memset
-                0x000000003002b1a4                _strcspn
-                0x000000003002b24d                _strspn
-                0x000000003002b2fe                _k_strtok_r
-                0x000000003002b408                _k_strtok
-                0x000000003002b436                _strdup
-                0x000000003002b49a                _sys_getdtablesize
-                0x000000003002b4a9                _sys_execve
-                0x000000003002b4c4                _fpathconf
-                0x000000003002b4e9                _pathconf
-                0x000000003002b50f                _sys_gethostname
-                0x000000003002b58b                _sys_sethostname
-                0x000000003002b64d                _sys_lseek
-                0x000000003002b79c                _libk_initialize
- .text          0x000000003002b7d5     0x6491 ex_sys.o
-                0x000000003002b8fa                _is_using_serial_debug
-                0x000000003002b90a                _enable_serial_debug
-                0x000000003002b91f                _disable_serial_debug
-                0x000000003002b934                _debug_print
-                0x000000003002b9c0                _PROGRESS
-                0x000000003002ba04                _serial_printk
-                0x000000003002baf1                _debug_breakpoint
-                0x000000003002bb10                _debug_compute_checksum
-                0x000000003002bb49                _info_get_boot_info
-                0x000000003002bb9a                _irql_load_cr8
-                0x000000003002bcd2                _x_panic
-                0x000000003002bd1c                _panic
-                0x000000003002be07                _panic_string
-                0x000000003002be5b                _createDeferredKernelRequest
-                0x000000003002bf42                _clearDeferredKernelRequest
-                0x000000003002bfd7                _processDeferredKernelRequest
-                0x000000003002c1dd                _soft_die
-                0x000000003002c1f2                _die
-                0x000000003002c23b                _doGetSystemMetrics
-                0x000000003002c5fe                _do_reboot
-                0x000000003002c67f                _system_reboot
-                0x000000003002c6a2                _doSetupVersion
-                0x000000003002c79b                _core_post_message
-                0x000000003002c82e                _core_spawn_thread_by_tid
-                0x000000003002c85b                _core_alloc_shared_ring3_pages
-                0x000000003002c8b9                _wrappers_get_current_runlevel
-                0x000000003002c8c9                _wrappers_set_current_runlevel
-                0x000000003002c8f1                _core_get_memory_size_mb
-                0x000000003002c90e                _core_get_system_metrics
-                0x000000003002c936                _core_start_thread
-                0x000000003002c988                _core_reboot
-                0x000000003002c998                _core_shutdown
-                0x000000003002c9b9                _core_die
-                0x000000003002c9c9                _sys_alarm
-                0x000000003002cb1a                _sys_get_system_metrics
-                0x000000003002cb42                _sys_create_process
-                0x000000003002cdb5                _sys_create_thread
-                0x000000003002ce9e                _sys_exit_thread
-                0x000000003002cee8                _sys_copy_process
-                0x000000003002cf7d                _sys_fork
-                0x000000003002d004                _sys_getpid
-                0x000000003002d013                _sys_getppid
-                0x000000003002d07f                _sys_initialize_component
-                0x000000003002d0ab                _sys_reboot
-                0x000000003002d14d                _sys_serial_debug_printk
-                0x000000003002d1b3                _sys_shutdown
-                0x000000003002d1e9                _sys_show_system_info
-                0x000000003002d22d                _sys_uname
-                0x000000003002d30e                _sys_vsync
-                0x000000003002d31e                _go_get_system_metrics
-                0x000000003002d346                _go_fcntl
-                0x000000003002d371                _go_read
-                0x000000003002d39d                _go_write
-                0x000000003002d3c9                _go_yield
-                0x000000003002d3ed                _go_sleep
-                0x000000003002d41c                _go_nice
-                0x000000003002d443                _go_ioctl
-                0x000000003002d471                _go_set_file_sync
-                0x000000003002d49b                _go_get_file_sync
-                0x000000003002d4be                _go_set_global_sync
-                0x000000003002d4e8                _go_get_global_sync
-                0x000000003002d50b                _go_create_new_sync
-                0x000000003002d51a                _go_get_saved_sync
-                0x000000003002d529                _go_initialize
-                0x000000003002d857                _sci0
-                0x000000003002f406                _sci1
-                0x000000003002f596                _sci2
-                0x00000000300306e6                _sci3
-                0x000000003003087b                _sc80h
-                0x00000000300309d4                _sc81h
-                0x0000000030030b03                _sc82h
-                0x0000000030030c32                _sc83h
-                0x0000000030030d61                _test_mod0
-                0x00000000300310b8                _ring0_module_sci
-                0x00000000300312e0                _mod_initialize
-                0x0000000030031366                _cg_initialize
-                0x0000000030031378                _ns_initialize
-                0x00000000300314a2                _runtimeObject
-                0x00000000300314b1                _runtime_set_primary_runtime
-                0x00000000300314e5                _runtime_get_primary_runtime
-                0x000000003003174f                _isQEMU
-                0x000000003003177d                _hv_is_qemu
-                0x000000003003178c                _hv_ps2_full_initialization
-                0x0000000030031801                _hv_probe_info
-                0x0000000030031810                _hv_is_vmx_supported
-                0x00000000300318a7                _hv_is_svm_supported
-                0x0000000030031944                _hv_detect_vmx
-                0x00000000300319b6                _hv_detect_svm
-                0x0000000030031a1e                _enable_Intel_VMX
-                0x0000000030031aa6                _disable_Intel_VMX
-                0x0000000030031ace                _enable_AMD_SVM
-                0x0000000030031b66                _disable_AMD_SVM
-                0x0000000030031be5                _xp_die
-                0x0000000030031c04                _xp_putchar_test
-                0x0000000030031c27                _xp_reboot
-                0x0000000030031c37                _xp_refresh_screen
-                0x0000000030031c47                _xp_putchar_in_fgconsole
- .text          0x0000000030031c66     0x7961 ex_wink.o
-                0x0000000030031c66                _dispsrv_setup_ds_info
-                0x0000000030031d94                _ds_ioctl
-                0x0000000030031dbc                _ds_init
-                0x0000000030031dcb                _backbuffer_putpixel
-                0x0000000030031e34                _frontbuffer_putpixel
-                0x0000000030031e9d                _backbuffer_draw_horizontal_line
-                0x0000000030031f24                _frontbuffer_draw_horizontal_line
-                0x0000000030032290                _backbuffer_draw_rectangle
-                0x00000000300322e5                _frontbuffer_draw_rectangle
-                0x0000000030032600                _refresh_rectangle
-                0x00000000300326a7                _scroll_screen_rect
-                0x0000000030032855                _bitblt
-                0x000000003003290a                _bg_initialize
-                0x000000003003294b                _gwsGetCurrentFontCharWidth
-                0x000000003003295a                _gwsSetCurrentFontCharWidth
-                0x0000000030032976                _gwsGetCurrentFontCharHeight
-                0x0000000030032985                _gwsSetCurrentFontCharHeight
-                0x00000000300329a1                _fontGetCurrentAddress
-                0x00000000300329b2                _fontSetCurrentAddress
-                0x00000000300329cc                _gwsInstallFont
-                0x0000000030032aad                _font_initialize
-                0x0000000030032b0f                _set_char_width
-                0x0000000030032b29                _set_char_height
-                0x0000000030032b43                _get_char_width
-                0x0000000030032b54                _get_char_height
-                0x0000000030032b65                _char_draw
-                0x0000000030032d06                _char_draw_transparent
-                0x0000000030032ea9                _draw_string
-                0x0000000030032f2d                _kgws_enable
-                0x0000000030032f5b                _kgws_disable
-                0x0000000030032f8e                _fib
-                0x0000000030032fe0                _grPlot0
-                0x0000000030033229                _plotLine3d
-                0x0000000030033367                _rectangleZ
-                0x0000000030033426                _plotCircleZ
-                0x0000000030033520                _noraDrawingStuff3
-                0x00000000300335ab                _demoFred0
-                0x00000000300336a7                _demoFred1
-                0x0000000030033773                _demo0
-                0x00000000300337e6                _gre_initialize
-                0x00000000300338ca                _wproxy_hit_test00
-                0x0000000030033c6e                _windowCreateObject
-                0x0000000030033cd1                _wproxy_set_shell
-                0x0000000030033d78                _window_create0
-                0x0000000030033e50                _wproxy_ap_test
-                0x0000000030033ef1                _wproxy_create_data_buffer
-                0x0000000030033f65                _wproxy_get_data_buffer
-                0x0000000030034089                _wproxy_drawframe
-                0x00000000300340da                _wproxy_redrawframe
-                0x000000003003410f                _wproxy_is_inside_frame
-                0x00000000300341a6                _wproxy_is_inside_client_area
-                0x0000000030034241                _window_set_parameters_given_tid
-                0x000000003003435c                _gdi_refresh_screen
-                0x000000003003436c                _obroker_initialize
-                0x0000000030034385                _ksys_console_write_string
-                0x00000000300344c4                _ibroker_use_kernelside_mouse_drawing
-                0x00000000300344ee                _ibroker_get_kernelside_mouse_drawing_status
-                0x00000000300344fe                _sys_change_boot_menu_option
-                0x0000000030034791                _ibroker_set_keymap
-                0x00000000300348bf                _ibroker_send_ascii_to_stdin
-                0x0000000030034955                _input_enter_kernel_console
-                0x000000003003496a                _input_exit_kernel_console
-                0x000000003003497a                _input_process_cad_combination
-                0x00000000300349aa                _input_enable_this_input_target
-                0x00000000300349ef                _input_disable_this_input_target
-                0x0000000030035dea                _ibroker_parse_command
-                0x0000000030035e2b                _ksys_shell_parse_cmdline
-                0x0000000030036c82                _ksys_console_process_keyboard_input
-                0x0000000030036cdc                _is_extended_key
-                0x00000000300374ca                _wmRawKeyEvent
-                0x0000000030037f4f                _wmMouseEvent
-                0x000000003003840c                _wmKeyboardEvent
-                0x000000003003845b                _wmTimerEvent
-                0x00000000300384dd                _ibroker_initialize
-                0x0000000030038548                _ksys_mouse_event
-                0x000000003003859a                _ksys_keyboard_event
-                0x00000000300385e1                _ksys_timer_event
-                0x0000000030038637                _sys_get_message
-                0x000000003003866b                _sys_get_message2
-                0x0000000030038985                _sys_post_message_to_tid
-                0x0000000030038a2d                _sys_broadcast_system_message
-                0x0000000030038abb                _init_first_cgroup
-                0x0000000030038b79                _set_current_cgroup
-                0x0000000030038b9c                _get_current_cgroup
-                0x0000000030038bad                _get_current_cg_id
-                0x0000000030038bd4                _RegisterCG
-                0x0000000030038c48                _CreateCG
-                0x0000000030038cdb                _GetCurrentGroupId
-                0x0000000030038ceb                _GetCurrentUserId
-                0x0000000030038cfb                _SetCurrentUserId
-                0x0000000030038d32                _is_superuser
-                0x0000000030038d61                _setreuid
-                0x0000000030038d76                _setregid
-                0x0000000030038d8b                _sys_setuid
-                0x0000000030038db0                _sys_getusername
-                0x0000000030038e13                _sys_setusername
-                0x0000000030038ed2                _CreateUser
-                0x0000000030039051                _userCreateRootUser
-                0x000000003003922c                _user_initialize
-                0x000000003003929a                _wink_draw_string
-                0x00000000300392e6                _wink_update_progress_bar
-                0x00000000300393a8                _wink_refresh_screen
-                0x00000000300393b8                _wink_putchar_in_fgconsole
-                0x00000000300393e9                _wink_x_panic
-                0x000000003003940a                _wink_show_banner
-                0x0000000030039520                _wink_initialize_default_kernel_font
-                0x0000000030039530                _wink_initialize_background
-                0x000000003003954a                _wink_initialize_video
-                0x000000003003955a                _wink_initialize_virtual_consoles
-                0x0000000030039588                _wink_set_cursor
-                0x00000000300395b2                _wink_use_windowing_system
- .text          0x00000000300395c7     0x6bde ex_bdev.o
-                0x000000003003966a                _ata_wait
-                0x00000000300396b5                _ata_delay
-                0x00000000300396e8                _ata_status_read
-                0x0000000030039722                _ata_cmd_write
-                0x000000003003977c                _ata_soft_reset
-                0x000000003003981c                _ata_wait_drq
-                0x0000000030039863                _ata_wait_no_drq
-                0x00000000300398aa                _ata_wait_busy
-                0x00000000300398eb                _ata_wait_not_busy
-                0x0000000030039bc6                _atapi_pio_read
-                0x0000000030039c11                _ata_set_boottime_ide_port_index
-                0x0000000030039c28                _ata_get_boottime_ide_port_index
-                0x0000000030039c38                _ata_set_current_ide_port_index
-                0x0000000030039c4f                _ata_get_current_ide_port_index
-                0x0000000030039d2c                _ata_ioctl
-                0x000000003003b2f3                _DDINIT_ata
-                0x000000003003b8c0                _ide_dma_start
-                0x000000003003b92d                _ide_dma_stop
-                0x000000003003b9fd                _ide_dma_read_status
-                0x000000003003ba3a                _ide_dma_data
-                0x000000003003c1ab                _atahdd_pio_rw_sector
-                0x000000003003c1e8                _ataReadSector
-                0x000000003003c279                _ataWriteSector
-                0x000000003003c30a                _ata_show_ata_controller_info
-                0x000000003003c393                _ata_show_ide_info
-                0x000000003003c52a                _ata_show_device_list_info
-                0x000000003003c661                _ata_show_ata_info_for_boot_disk
-                0x000000003003c799                _irq14_PRIMARY_IDE
-                0x000000003003c7a9                _irq15_SECONDARY_IDE
-                0x000000003003c7b9                _ata_wait_irq
-                0x000000003003c83e                _disk_ata_wait_irq
-                0x000000003003c870                _diskPCIScanDevice
-                0x000000003003c968                ___load_sequential_sectors
-                0x000000003003ca2d                _fatClustToSect
-                0x000000003003ca65                _fatLoadCluster
-                0x000000003003cad5                _atadsk_load_boot_metafile
-                0x000000003003cb40                _fs_load_mbr
-                0x000000003003cba4                _fs_load_fat
-                0x000000003003cc31                _fs_load_rootdir
-                0x000000003003cd8e                _atadsk_store_boot_metafile
-                0x000000003003cdf0                _atadsk_save_fat
-                0x000000003003ce83                _atadsk_save_rootdir
-                0x000000003003d024                _ahci_read_sector
-                0x000000003003d3fb                _ahci_write_sector
-                0x000000003003d7dd                _ahci_test_read
-                0x000000003003d87a                _ahci_test_rw
-                0x000000003003e00e                _DDINIT_ahci
-                0x000000003003e848                _disk_get_partition_table
-                0x000000003003e9d2                _disk_show_mbr_info
-                0x000000003003ea66                _storage_read_sector
-                0x000000003003eac0                _storage_write_sector
-                0x000000003003ec5c                _disk_show_info
-                0x000000003003eca0                _diskShowCurrentDiskInfo
-                0x000000003003ecdb                _disk_get_disk_handle
-                0x000000003003ef38                _volumeShowVolumeInfo
-                0x000000003003ef60                _volumeShowCurrentVolumeInfo
-                0x000000003003ef9b                _volume_show_info
-                0x000000003003efdf                _volume_get_volume_handle
-                0x000000003003f00f                _volume_get_current_volume_info
-                0x000000003003f03e                _read_lba
-                0x000000003003f11c                _write_lba
-                0x000000003003f20c                _storageWriteCluster
-                0x000000003003f414                _storagePCIScanDevice
-                0x000000003003f50c                _storagePCISetupMassStorageController
-                0x000000003003fe74                _storageInitialize
- .text          0x00000000300401a5     0x1964 ex_ndev.o
-                0x00000000300401a5                _e1000hw_get_mac_address
-                0x00000000300401de                _e1000hw_show_info
-                0x0000000030040cf5                _e1000hw_send
-                0x0000000030041391                _irq_E1000
-                0x00000000300413af                _DDINIT_e1000
-                0x0000000030041a70                _e1000_send
-                0x0000000030041ace                _e1000_ioctl
- .text          0x0000000030041b09     0x3c67 ex_mm.o
-                0x0000000030041b09                _mmsize_get_total_memory
-                0x0000000030041b1a                _mmsize_get_used_memory
-                0x0000000030041b2b                _mmsize_get_free_memory
-                0x0000000030041b3c                _mmsize_initialize
-                0x0000000030041ca8                _x64mm_has_1gb_pages
-                0x0000000030041d0b                ___enable_pae
-                0x0000000030041d1f                _x64mm_enable_paging
-                0x0000000030041d35                _load_pml4_table
-                0x0000000030041d4b                _x64mm_load_pml4_table
-                0x0000000030041d61                _x64mm_refresh_cr3
-                0x0000000030041fa6                _virtual_to_physical
-                0x0000000030041fcf                _mm_fill_page_table
-                0x00000000300420ac                _mm_gc
-                0x00000000300422b2                _memory_create_new_heap
-                0x00000000300422dc                _memory_destroy_heap
-                0x00000000300422fe                _heapAllocateMemory
-                0x0000000030042500                _heapFreeMemory
-                0x0000000030042640                _heapReuseMemory
-                0x00000000300426d0                _test_heap_reuse
-                0x00000000300427d2                _mmblock_debug_print
-                0x000000003004293a                _get_process_heap_pointer
-                0x0000000030042a8b                _mm_kmalloc
-                0x0000000030042b6b                _mm_kcalloc
-                0x0000000030042ba4                _mm_kfree
-                0x0000000030042bd5                _mmInitialize
-                0x0000000030042cbb                _mmShowPML4Entry
-                0x0000000030042ce3                _mmShowMemoryInfo
-                0x0000000030043203                _mmShowPML4EntryForAllProcesses
-                0x0000000030043260                _mmShowPagedMemoryList
-                0x00000000300432dd                _mmShowMemoryBlocksForTheKernelAllocator
-                0x0000000030043375                _mmTestingPageAlloc
-                0x000000003004359d                _mmNewPage
-                0x000000003004375a                _allocPages
-                0x0000000030043a88                _mm_alloc_single_page
-                0x0000000030043a97                _mm_alloc_contig_pages
-                0x0000000030043abf                _mmAllocPage
-                0x0000000030043ace                _mmAllocPages
-                0x0000000030043af6                _initializeFramesAlloc
-                0x0000000030043c84                _shmm_user_heap_initialize
-                0x0000000030043cb2                _get_2mb_user_heap_page
-                0x0000000030043d0e                _pages_print_info
-                0x0000000030043e83                _CreateAndIntallPageTable
-                0x0000000030043ebd                _get_new_frame
-                0x0000000030043ee6                _alloc_frame
-                0x0000000030043f04                _early_get_table_pointer_va
-                0x0000000030043f5a                _get_table_pointer_va
-                0x0000000030043fbb                _CloneKernelPD0
-                0x0000000030044048                _CloneKernelPDPT0
-                0x00000000300440d5                _CloneKernelPML4
-                0x0000000030044162                _clone_pml4
-                0x000000003004429b                _isValidPageStruct
-                0x00000000300442dd                _freePage
-                0x000000003004431a                _notfreePage
-                0x0000000030044357                _mm_is_page_aligned_va
-                0x000000003004437f                _pages_calc_mem
-                0x000000003004456a                ___initialize_ram_usage_varables
-                0x0000000030044ce3                _mm_map_2mb_region_in_pd0_imp
-                0x0000000030044d74                _mm_map_2mb_region_in_pd0
-                0x0000000030044da9                _map_kernel_va_2mb
-                0x0000000030044e24                _map_user_va_2mb
-                0x0000000030044e9f                _map_kernel_va_1gb
-                0x0000000030044f15                _map_user_va_1gb
-                0x0000000030045077                _pagesInitializePaging
-                0x0000000030045268                _slab_1MB_allocator
-                0x00000000300453da                _slab_initialize
-                0x000000003004548c                _I_initialize_frame_table
-                0x000000003004574e                _mmGetFTStartPA
-                0x000000003004575f                _mmGetFTEndPA
- .text          0x0000000030045770     0x8fca ex_fs.o
-                0x00000000300457d9                _fs_load_boot_metafile
-                0x000000003004580b                _fs_store_boot_metafile
-                0x000000003004583d                _file_read_buffer
-                0x0000000030045b97                _file_write_buffer
-                0x0000000030045fa1                ___read_imp
-                0x00000000300466ea                ___write_imp
-                0x0000000030046ecd                ___open_imp
-                0x000000003004733b                ___close_imp
-                0x000000003004761d                ___fsync_imp
-                0x000000003004776e                _get_file_from_fd
-                0x0000000030047845                _get_free_slots_in_the_file_table
-                0x00000000300478c0                _get_free_slots_in_the_inode_table
-                0x000000003004791d                _get_filesystem_type
-                0x000000003004792d                _set_filesystem_type
-                0x000000003004794c                _fs_count_path_levels
-                0x00000000300479cb                _get_file
-                0x00000000300479f2                _set_file
-                0x0000000030047a27                _fs_init_structures
-                0x0000000030047be3                _file_close
-                0x0000000030047c24                _file_get_len
-                0x0000000030047c53                _file_inode
-                0x0000000030047c77                _file_truncate
-                0x0000000030047cb6                _fsCheckELFFile
-                0x0000000030047ce2                _fsInitTargetDir
-                0x0000000030047daf                _fsList
-                0x0000000030047eff                _fsListFiles
-                0x0000000030047f8a                _fsUpdateWorkingDiretoryString
-                0x000000003004812d                _fs_fntos
-                0x0000000030048461                _fs_fntos2
-                0x0000000030048795                _fs_duplicate_fd
-                0x000000003004889b                _fs_get_free_fd_from_pid
-                0x0000000030048943                _fs_initialize_process_cwd
-                0x0000000030048a58                _fs_pathname_backup
-                0x0000000030048bb2                _fs_print_process_cwd
-                0x0000000030048ca7                _fs_show_file_info
-                0x0000000030048d01                _fs_show_file_table
-                0x0000000030048d56                _fs_show_inode_info
-                0x0000000030048db0                _fs_show_inode_table
-                0x0000000030048e1e                _fs_show_root_fs_info
-                0x0000000030048f3f                _do_read_file_from_disk
-                0x0000000030049747                _do_write_file_to_disk
-                0x0000000030049804                _set_global_open_file
-                0x0000000030049839                _get_global_open_file
-                0x0000000030049860                ___sys_fcntl_imp
-                0x0000000030049a05                _fs_initialize_dev_dir
-                0x0000000030049abe                _fsInitializeWorkingDiretoryString
-                0x0000000030049c55                ___fs_initialize_imp
-                0x000000003004a444                _fsbp_initialize_fat
-                0x000000003004a46d                _fsbp_initialize_bp_directories
-                0x000000003004a48b                _fsLoadProgramFromGRAMADO
-                0x000000003004a567                _fsLoadProgramFromDE
-                0x000000003004a643                _fs_load_path
-                0x000000003004aae3                _fsLoadFileFromCurrentTargetDir
-                0x000000003004ac97                _fs_load_image
-                0x000000003004ae7a                _sys_read
-                0x000000003004af07                _sys_write
-                0x000000003004af67                _sys_open
-                0x000000003004afb5                _sys_close
-                0x000000003004afdd                _sys_fsync
-                0x000000003004b014                _sys_fdatasync
-                0x000000003004b033                _sys_fcntl
-                0x000000003004b08e                _sys_ioctl
-                0x000000003004b0e6                _sys_get_global_sync
-                0x000000003004b138                _sys_set_global_sync
-                0x000000003004b185                _sys_get_saved_sync
-                0x000000003004b195                _sys_create_new_sync
-                0x000000003004b249                _sys_set_file_sync
-                0x000000003004b413                _sys_get_file_sync
-                0x000000003004b520                _sys_get_device_number_by_path
-                0x000000003004b541                _sys_open_device_by_number
-                0x000000003004b6ea                _sys_get_file_size
-                0x000000003004b73d                _sys_sleep_if_socket_is_empty
-                0x000000003004b8bd                _sys_pwd
-                0x000000003004b909                _sys_read_file_from_disk
-                0x000000003004ba0f                _sys_write_file_to_disk
-                0x000000003004bad0                _sys_create_empty_file
-                0x000000003004bbec                _sys_create_empty_directory
-                0x000000003004bd0a                _sys_cd_command
-                0x000000003004bd8f                _fsInitialize
-                0x000000003004be04                _elfCheckSignature
-                0x000000003004beea                _sys_dup
-                0x000000003004bfcc                _sys_dup2
-                0x000000003004c0fe                _sys_dup3
-                0x000000003004c235                _sys_pipe
-                0x000000003004c6f3                _file_read_pipe_buffer
-                0x000000003004c88d                _file_write_pipe_buffer
-                0x000000003004ca25                _sys_read_pipe
-                0x000000003004caa7                _sys_write_pipe
-                0x000000003004cb29                _pipe_ioctl
-                0x000000003004cd90                _search_in_dir
-                0x000000003004cdf4                _search_in_root
-                0x000000003004ce52                _fs_find_n_empty_entries
-                0x000000003004ceef                _findEmptyDirectoryEntry
-                0x000000003004cf60                _fsSearchFileInRoot
-                0x000000003004cf8d                _fs_find_empty_entry_in_fat
-                0x000000003004cfbd                _search_path_in_the_inode_table
-                0x000000003004d0fa                _fat16LoadFile
-                0x000000003004d7f0                _fat16SaveFile
-                0x000000003004dcdc                _test_fat16_find_volume_info
-                0x000000003004dda4                _fat16_get_entry_info
-                0x000000003004de8e                _from_FAT_name
-                0x000000003004e036                _to_FAT_name
-                0x000000003004e175                _fsGetFileSize
-                0x000000003004e39c                _fsFAT16ListFiles
-                0x000000003004e54c                _fat16_init_fat_structure
-                0x000000003004e69c                _fs_fat16_cache_not_saved
-                0x000000003004e6b1                _fs_save_fat16_cache
-                0x000000003004e6f9                _fat16Init
- .text          0x000000003004e73a     0x9e54 ex_cdev.o
-                0x000000003004e73a                _bldisp_get_current_mouse_x
-                0x000000003004e74b                _bldisp_get_current_mouse_y
-                0x000000003004e75c                _bldisp_get_current_rel_mouse_x
-                0x000000003004e76d                _bldisp_get_current_rel_mouse_y
-                0x000000003004e77e                _bldisp_do_we_need_to_erase_mouse_pointer
-                0x000000003004e7a3                _bldisp_update_mouse_position
-                0x000000003004e7ea                _bldisp_display_mouse_cursor
-                0x000000003004e9d0                _bldisp_flush
-                0x000000003004ea1c                _bldisp_vsync
-                0x000000003004eab3                _bldisp_putpixel0
-                0x000000003004f394                _screen_scanline_va
-                0x000000003004f429                _screenGetWidth
-                0x000000003004f43a                _screenGetHeight
-                0x000000003004f44b                _screenGetBPP
-                0x000000003004f45c                _screenGetPitch
-                0x000000003004f46d                _screenSetSize
-                0x000000003004f496                _invalidate_screen
-                0x000000003004f4ab                _bldispScreenInit
-                0x000000003004f524                _bldisp_show_info
-                0x000000003004f5b3                _videoGetMode
-                0x000000003004f5c4                _videoSetMode
-                0x000000003004f6dd                _videoSetupCGAStartAddress
-                0x000000003004f6f7                _bldisp_ioctl
-                0x000000003004f7fe                _Video_initialize
-                0x000000003004f826                _DDINIT_bldisp
-                0x000000003004f8f8                _bldisp_early_initialization
-                0x000000003004fcb1                _qemudisp_write_reg
-                0x000000003004fcec                _qemudisp_read_reg
-                0x000000003004fd1a                _qemudisp_is_present
-                0x000000003004fd52                _qemudisp_initialize
-                0x000000003004ffa3                _qemudisp_set_resolution
-                0x00000000300502af                _qemudisp_get_resolution
-                0x0000000030050330                _qemudisp_get_pitch
-                0x0000000030050369                _qemudisp_get_lfb_pa
-                0x00000000300503a2                _qemudisp_get_lfb_va
-                0x00000000300503db                _qemudisp_show_info
-                0x000000003005050d                _qemudisp_vsync
-                0x0000000030050543                _qemudisp_ioctl
-                0x0000000030050591                _qemudisp_find_pci_device
-                0x00000000300505ff                _DDINIT_qemudisp
-                0x0000000030050637                _display_print_video_info
-                0x0000000030050691                _refresh_screen
-                0x00000000300506a6                _display_set_primary_display_device
-                0x00000000300506e7                _display_putpixel0
-                0x00000000300507ff                _display_set_backbuffer_pa
-                0x0000000030050819                _display_get_backbuffer_pa
-                0x000000003005082a                _display_set_backbuffer_va
-                0x0000000030050844                _display_get_backbuffer_va
-                0x0000000030050855                _display_set_frontbuffer_pa
-                0x000000003005086f                _display_get_frontbuffer_pa
-                0x0000000030050880                _display_set_frontbuffer_va
-                0x000000003005089a                _display_get_frontbuffer_va
-                0x00000000300508ab                _displayInitialize
-                0x00000000300508e7                _tty_flush_raw_queue
-                0x00000000300509d5                _tty_flush_canonical_queue
-                0x0000000030050ac3                _tty_flush_output_queue
-                0x0000000030050bce                _tty_flush_output_queue_to_serial
-                0x0000000030050cff                _tty_flush_output_queue_to_stdin
-                0x0000000030050df7                _tty_flush_output_queue_ex
-                0x0000000030050ecd                _tty_copy_raw_buffer
-                0x0000000030050f50                _tty_copy_output_buffer
-                0x0000000030050fd3                _tty_queue_getchar
-                0x0000000030051084                _tty_queue_putchar
-                0x000000003005112e                ___tty_read
-                0x00000000300511b2                ___tty_read2
-                0x0000000030051248                ___tty_read3
-                0x000000003005133f                ___tty_write
-                0x00000000300513c1                ___tty_write2
-                0x000000003005144f                ___tty_write3
-                0x00000000300515d4                ___tty_read_mode
-                0x0000000030051696                ___tty_write_mode
-                0x0000000030051804                _tty_read
-                0x0000000030051949                _sys_tty_read
-                0x00000000300519a3                _tty_write
-                0x0000000030051ae8                _sys_tty_write
-                0x0000000030051b42                _tty_set_output_worker
-                0x0000000030051b90                _tty_reset_termios
-                0x0000000030051c46                _file_tty
-                0x0000000030051c6a                _tty_flush0
-                0x0000000030051cb4                _tty_flush
-                0x0000000030051cf5                _tty_start
-                0x0000000030051d33                _tty_stop
-                0x0000000030051d72                _tty_delete
-                0x0000000030051db8                _tty_gets
-                0x0000000030051e1f                _tty_sets
-                0x0000000030051eb5                _tty_ioctl
-                0x000000003005231e                _tty_create
-                0x00000000300533d3                _console_set_current_virtual_console
-                0x0000000030053409                _console_get_current_virtual_console
-                0x0000000030053419                _jobcontrol_switch_console
-                0x0000000030053584                _console_set_session_type
-                0x00000000300535be                _console_get_session_type
-                0x00000000300535f9                _set_up_cursor
-                0x0000000030053660                _get_cursor_x
-                0x000000003005369e                _get_cursor_y
-                0x00000000300536dc                _get_bg_color
-                0x0000000030053728                _get_fg_color
-                0x0000000030053774                _console_scroll_rect
-                0x00000000300539f6                _console_outbyte
-                0x0000000030054090                _console_echo
-                0x00000000300540c5                _console_putchar
-                0x00000000300541c3                _console_print_indent
-                0x0000000030054220                _consoleInputChar
-                0x000000003005446e                _consolePrompt
-                0x00000000300544e4                _console_read
-                0x000000003005455f                _console_write
-                0x0000000030054b3b                _console_write_string
-                0x0000000030054be3                _console_banner
-                0x0000000030054d28                _console_clear_imp
-                0x0000000030054dda                _console_clear00
-                0x0000000030054e5b                _console_clear
-                0x0000000030054ea3                _console_ioctl
-                0x00000000300553d8                _DDINIT_console
-                0x0000000030055b76                _VirtualConsole_initialization
-                0x000000003005632e                _VirtualConsole_early_initialization
-                0x0000000030056437                _get_legacy_pty_master
-                0x0000000030056448                _get_legacy_pty_slave
-                0x0000000030056459                _tty_initialize_legacy_pty
-                0x0000000030056540                _I8042Controller_do_drain
-                0x0000000030056617                _prepare_for_input
-                0x000000003005662c                _prepare_for_output
-                0x0000000030056641                _wait_then_read
-                0x0000000030056664                _wait_then_write
-                0x0000000030056693                _i8042_reboot_via_keyboard
-                0x00000000300566a3                _DDINIT_ps2
-                0x0000000030056752                _DDINIT_ps2_early_initialization
-                0x0000000030056855                _i8042_keyboard_disable
-                0x0000000030056884                _i8042_keyboard_enable
-                0x00000000300568b3                _keyboard_set_leds
-                0x0000000030056924                _keyboardGetKeyState
-                0x00000000300569ff                _get_alt_status
-                0x0000000030056a10                _get_ctrl_status
-                0x0000000030056a21                _get_shift_status
-                0x0000000030056a32                _i8042_keyboard_read
-                0x0000000030056a64                _i8042_keyboard_write
-                0x0000000030056a97                _i8042_keyboard_read2
-                0x0000000030056ab0                _i8042_keyboard_expect_ack
-                0x0000000030056bc1                _DeviceInterface_PS2Keyboard
-                0x0000000030056f91                _ps2khw_pluggable_handler
-                0x0000000030056ffa                _ps2kbd_ioctl
-                0x000000003005703a                _ps2kbd_initialize_device
-                0x00000000300570a8                _i8042_mouse_read
-                0x00000000300570d0                _i8042_mouse_write
-                0x000000003005710d                _i8042_mouse_expect_ack
-                0x00000000300571ce                ___update_mouse
-                0x0000000030057770                _DeviceInterface_PS2Mouse
-                0x00000000300578c7                _ps2mhw_pluggable_handler
-                0x0000000030057922                _ps2mouse_ioctl
-                0x0000000030057962                _ps2mouse_initialize_device
-                0x0000000030057c69                _ps2kbd_poll
-                0x0000000030057c91                _ps2kbd_initialize_driver
-                0x0000000030057d70                _i8042_IsPS2KeyboardPooling
-                0x0000000030057d80                _irq1_KEYBOARD
-                0x0000000030057dcd                _ps2mouse_poll
-                0x0000000030057df5                _ps2mouse_initialize_driver
-                0x0000000030057ed4                _i8042_IsPS2MousePooling
-                0x0000000030057ee4                _irq12_MOUSE
-                0x0000000030057f31                _serial1_handler
-                0x0000000030057f46                _serial2_handler
-                0x0000000030057f5b                _serial3_handler
-                0x0000000030057f70                _serial4_handler
-                0x0000000030057f85                _DUMMY_SERIAL_HANDLER
-                0x0000000030057f90                _serial_in
-                0x0000000030057fbb                _serial_out
-                0x0000000030057fef                _serial_read_char
-                0x0000000030058028                _serial_write_char
-                0x0000000030058070                _serial_print
-                0x00000000300580cf                _debug_print_string
-                0x000000003005812b                _debug_print_nbytes
-                0x00000000300581a4                _serial_ioctl
-                0x00000000300584e5                _DDINIT_serial
- .text          0x000000003005858e      0xe86 ex_dev.o
-                0x000000003005858e                _devmgr_show_device_list
-                0x0000000030058680                _devmgr_search_in_dev_list
-                0x000000003005874f                _devmgr_device_object
-                0x000000003005882d                _devmgr_register_tty_device
-                0x0000000030058b7f                _devmgr_register_pci_device
-                0x0000000030058ec9                _devmgr_register_legacy_device
-                0x0000000030059237                _devInitialize
-                0x0000000030059283                ___sys_ioctl_imp
-                0x00000000300593f2                _ioInit
- .text          0x0000000030059414      0xa99 ex_acpi.o
-                0x0000000030059414                _acpi_check_header
-                0x000000003005944c                _acpi_check_header02
-                0x0000000030059b0c                _acpi_probe
- .text          0x0000000030059ead     0x1212 ex_bus.o
-                0x0000000030059ead                _pci_ReadPCIConfigAddr
-                0x0000000030059f13                _pci_WritePCIConfigAddr
-                0x0000000030059f83                _pciConfigReadByte
-                0x000000003005a020                _pciConfigReadWord
-                0x000000003005a0c0                _pciConfigReadDWord
-                0x000000003005a151                _pciGetBAR
-                0x000000003005a264                _pciGetClassCode
-                0x000000003005a295                _pciGetHeaderType
-                0x000000003005a2c6                _pciGetInterruptLine
-                0x000000003005a2f7                _pciGetInterruptPin
-                0x000000003005a328                _pciGetSubClass
-                0x000000003005a359                _pciCheckDevice
-                0x000000003005a38a                _pciCheckVendor
-                0x000000003005a423                _pciHandleDevice
-                0x000000003005ab4b                _irq_SHARED0
-                0x000000003005ab56                _irq_SHARED1
-                0x000000003005ab61                _irq_SHARED2
-                0x000000003005ab6c                _irq_SHARED3
-                0x000000003005ab77                _init_pci
-                0x000000003005ac5e                _pciInfo
-                0x000000003005ae34                _pciShowDeviceInfo
-                0x000000003005aed9                _pciscan_probe_devices
-                0x000000003005afc1                _scan_pci_device_list
-                0x000000003005b042                _scan_pci_device_list2
- .text          0x000000003005b0bf      0x730 ex_mps.o
-                0x000000003005b0bf                _mptable_probe
-                0x000000003005b7ef                _code_end = .
+                0x0000000030029267                _k_fputc
+                0x000000003002937c                _k_fscanf
+                0x0000000030029401                _k_rewind
+                0x0000000030029429                _k_fclose
+                0x0000000030029486                _k_fputs
+                0x000000003002952f                _k_setbuf
+                0x0000000030029586                _k_setbuffer
+                0x00000000300295cd                _k_setlinebuf
+                0x00000000300295f3                _k_setvbuf
+                0x0000000030029646                _regularfile_ioctl
+                0x0000000030029829                _new_file
+                0x000000003002a3d7                _kstdio_initialize
+                0x000000003002a450                _printk_old
+                0x000000003002a4cb                _kinguio_printf
+                0x000000003002a69c                _kmalloc_aligned
+                0x000000003002a70f                _sys_sigaction
+                0x000000003002a745                _sys_signal
+                0x000000003002a92c                _srand
+                0x000000003002a943                _rand
+                0x000000003002a98a                _abs
+                0x000000003002a9a7                _k_atoi
+                0x000000003002aa83                ___ptsname
+                0x000000003002ab2e                _kmalloc
+                0x000000003002ab49                _kcalloc
+                0x000000003002ab6c                _kfree
+                0x000000003002ab94                _string_compute_checksum
+                0x000000003002abfb                _strcmp
+                0x000000003002ac76                _gramado_strncmp
+                0x000000003002ace1                _memcpy
+                0x000000003002ad37                _memcpy32
+                0x000000003002ad8c                _memcpy64
+                0x000000003002ade3                _safe_strcpy
+                0x000000003002ae57                _kernel_strcpy_safe
+                0x000000003002aee6                _strcpy
+                0x000000003002af2b                _strncpy
+                0x000000003002af9b                _kernel_strcat_safe
+                0x000000003002b072                _strcat
+                0x000000003002b0b9                _bcopy
+                0x000000003002b0fc                _bzero
+                0x000000003002b12e                _strlen
+                0x000000003002b15e                _k_strnlen
+                0x000000003002b19b                _memset
+                0x000000003002b1ed                _strcspn
+                0x000000003002b296                _strspn
+                0x000000003002b347                _k_strtok_r
+                0x000000003002b451                _k_strtok
+                0x000000003002b47f                _strdup
+                0x000000003002b4e3                _sys_getdtablesize
+                0x000000003002b4f2                _sys_execve
+                0x000000003002b50d                _fpathconf
+                0x000000003002b532                _pathconf
+                0x000000003002b558                _sys_gethostname
+                0x000000003002b5d4                _sys_sethostname
+                0x000000003002b696                _sys_lseek
+                0x000000003002b7e5                _libk_initialize
+ .text          0x000000003002b81e     0x6491 ex_sys.o
+                0x000000003002b943                _is_using_serial_debug
+                0x000000003002b953                _enable_serial_debug
+                0x000000003002b968                _disable_serial_debug
+                0x000000003002b97d                _debug_print
+                0x000000003002ba09                _PROGRESS
+                0x000000003002ba4d                _serial_printk
+                0x000000003002bb3a                _debug_breakpoint
+                0x000000003002bb59                _debug_compute_checksum
+                0x000000003002bb92                _info_get_boot_info
+                0x000000003002bbe3                _irql_load_cr8
+                0x000000003002bd1b                _x_panic
+                0x000000003002bd65                _panic
+                0x000000003002be50                _panic_string
+                0x000000003002bea4                _createDeferredKernelRequest
+                0x000000003002bf8b                _clearDeferredKernelRequest
+                0x000000003002c020                _processDeferredKernelRequest
+                0x000000003002c226                _soft_die
+                0x000000003002c23b                _die
+                0x000000003002c284                _doGetSystemMetrics
+                0x000000003002c647                _do_reboot
+                0x000000003002c6c8                _system_reboot
+                0x000000003002c6eb                _doSetupVersion
+                0x000000003002c7e4                _core_post_message
+                0x000000003002c877                _core_spawn_thread_by_tid
+                0x000000003002c8a4                _core_alloc_shared_ring3_pages
+                0x000000003002c902                _wrappers_get_current_runlevel
+                0x000000003002c912                _wrappers_set_current_runlevel
+                0x000000003002c93a                _core_get_memory_size_mb
+                0x000000003002c957                _core_get_system_metrics
+                0x000000003002c97f                _core_start_thread
+                0x000000003002c9d1                _core_reboot
+                0x000000003002c9e1                _core_shutdown
+                0x000000003002ca02                _core_die
+                0x000000003002ca12                _sys_alarm
+                0x000000003002cb63                _sys_get_system_metrics
+                0x000000003002cb8b                _sys_create_process
+                0x000000003002cdfe                _sys_create_thread
+                0x000000003002cee7                _sys_exit_thread
+                0x000000003002cf31                _sys_copy_process
+                0x000000003002cfc6                _sys_fork
+                0x000000003002d04d                _sys_getpid
+                0x000000003002d05c                _sys_getppid
+                0x000000003002d0c8                _sys_initialize_component
+                0x000000003002d0f4                _sys_reboot
+                0x000000003002d196                _sys_serial_debug_printk
+                0x000000003002d1fc                _sys_shutdown
+                0x000000003002d232                _sys_show_system_info
+                0x000000003002d276                _sys_uname
+                0x000000003002d357                _sys_vsync
+                0x000000003002d367                _go_get_system_metrics
+                0x000000003002d38f                _go_fcntl
+                0x000000003002d3ba                _go_read
+                0x000000003002d3e6                _go_write
+                0x000000003002d412                _go_yield
+                0x000000003002d436                _go_sleep
+                0x000000003002d465                _go_nice
+                0x000000003002d48c                _go_ioctl
+                0x000000003002d4ba                _go_set_file_sync
+                0x000000003002d4e4                _go_get_file_sync
+                0x000000003002d507                _go_set_global_sync
+                0x000000003002d531                _go_get_global_sync
+                0x000000003002d554                _go_create_new_sync
+                0x000000003002d563                _go_get_saved_sync
+                0x000000003002d572                _go_initialize
+                0x000000003002d8a0                _sci0
+                0x000000003002f44f                _sci1
+                0x000000003002f5df                _sci2
+                0x000000003003072f                _sci3
+                0x00000000300308c4                _sc80h
+                0x0000000030030a1d                _sc81h
+                0x0000000030030b4c                _sc82h
+                0x0000000030030c7b                _sc83h
+                0x0000000030030daa                _test_mod0
+                0x0000000030031101                _ring0_module_sci
+                0x0000000030031329                _mod_initialize
+                0x00000000300313af                _cg_initialize
+                0x00000000300313c1                _ns_initialize
+                0x00000000300314eb                _runtimeObject
+                0x00000000300314fa                _runtime_set_primary_runtime
+                0x000000003003152e                _runtime_get_primary_runtime
+                0x0000000030031798                _isQEMU
+                0x00000000300317c6                _hv_is_qemu
+                0x00000000300317d5                _hv_ps2_full_initialization
+                0x000000003003184a                _hv_probe_info
+                0x0000000030031859                _hv_is_vmx_supported
+                0x00000000300318f0                _hv_is_svm_supported
+                0x000000003003198d                _hv_detect_vmx
+                0x00000000300319ff                _hv_detect_svm
+                0x0000000030031a67                _enable_Intel_VMX
+                0x0000000030031aef                _disable_Intel_VMX
+                0x0000000030031b17                _enable_AMD_SVM
+                0x0000000030031baf                _disable_AMD_SVM
+                0x0000000030031c2e                _xp_die
+                0x0000000030031c4d                _xp_putchar_test
+                0x0000000030031c70                _xp_reboot
+                0x0000000030031c80                _xp_refresh_screen
+                0x0000000030031c90                _xp_putchar_in_fgconsole
+ .text          0x0000000030031caf     0x7961 ex_wink.o
+                0x0000000030031caf                _dispsrv_setup_ds_info
+                0x0000000030031ddd                _ds_ioctl
+                0x0000000030031e05                _ds_init
+                0x0000000030031e14                _backbuffer_putpixel
+                0x0000000030031e7d                _frontbuffer_putpixel
+                0x0000000030031ee6                _backbuffer_draw_horizontal_line
+                0x0000000030031f6d                _frontbuffer_draw_horizontal_line
+                0x00000000300322d9                _backbuffer_draw_rectangle
+                0x000000003003232e                _frontbuffer_draw_rectangle
+                0x0000000030032649                _refresh_rectangle
+                0x00000000300326f0                _scroll_screen_rect
+                0x000000003003289e                _bitblt
+                0x0000000030032953                _bg_initialize
+                0x0000000030032994                _gwsGetCurrentFontCharWidth
+                0x00000000300329a3                _gwsSetCurrentFontCharWidth
+                0x00000000300329bf                _gwsGetCurrentFontCharHeight
+                0x00000000300329ce                _gwsSetCurrentFontCharHeight
+                0x00000000300329ea                _fontGetCurrentAddress
+                0x00000000300329fb                _fontSetCurrentAddress
+                0x0000000030032a15                _gwsInstallFont
+                0x0000000030032af6                _font_initialize
+                0x0000000030032b58                _set_char_width
+                0x0000000030032b72                _set_char_height
+                0x0000000030032b8c                _get_char_width
+                0x0000000030032b9d                _get_char_height
+                0x0000000030032bae                _char_draw
+                0x0000000030032d4f                _char_draw_transparent
+                0x0000000030032ef2                _draw_string
+                0x0000000030032f76                _kgws_enable
+                0x0000000030032fa4                _kgws_disable
+                0x0000000030032fd7                _fib
+                0x0000000030033029                _grPlot0
+                0x0000000030033272                _plotLine3d
+                0x00000000300333b0                _rectangleZ
+                0x000000003003346f                _plotCircleZ
+                0x0000000030033569                _noraDrawingStuff3
+                0x00000000300335f4                _demoFred0
+                0x00000000300336f0                _demoFred1
+                0x00000000300337bc                _demo0
+                0x000000003003382f                _gre_initialize
+                0x0000000030033913                _wproxy_hit_test00
+                0x0000000030033cb7                _windowCreateObject
+                0x0000000030033d1a                _wproxy_set_shell
+                0x0000000030033dc1                _window_create0
+                0x0000000030033e99                _wproxy_ap_test
+                0x0000000030033f3a                _wproxy_create_data_buffer
+                0x0000000030033fae                _wproxy_get_data_buffer
+                0x00000000300340d2                _wproxy_drawframe
+                0x0000000030034123                _wproxy_redrawframe
+                0x0000000030034158                _wproxy_is_inside_frame
+                0x00000000300341ef                _wproxy_is_inside_client_area
+                0x000000003003428a                _window_set_parameters_given_tid
+                0x00000000300343a5                _gdi_refresh_screen
+                0x00000000300343b5                _obroker_initialize
+                0x00000000300343ce                _ksys_console_write_string
+                0x000000003003450d                _ibroker_use_kernelside_mouse_drawing
+                0x0000000030034537                _ibroker_get_kernelside_mouse_drawing_status
+                0x0000000030034547                _sys_change_boot_menu_option
+                0x00000000300347da                _ibroker_set_keymap
+                0x0000000030034908                _ibroker_send_ascii_to_stdin
+                0x000000003003499e                _input_enter_kernel_console
+                0x00000000300349b3                _input_exit_kernel_console
+                0x00000000300349c3                _input_process_cad_combination
+                0x00000000300349f3                _input_enable_this_input_target
+                0x0000000030034a38                _input_disable_this_input_target
+                0x0000000030035e33                _ibroker_parse_command
+                0x0000000030035e74                _ksys_shell_parse_cmdline
+                0x0000000030036ccb                _ksys_console_process_keyboard_input
+                0x0000000030036d25                _is_extended_key
+                0x0000000030037513                _wmRawKeyEvent
+                0x0000000030037f98                _wmMouseEvent
+                0x0000000030038455                _wmKeyboardEvent
+                0x00000000300384a4                _wmTimerEvent
+                0x0000000030038526                _ibroker_initialize
+                0x0000000030038591                _ksys_mouse_event
+                0x00000000300385e3                _ksys_keyboard_event
+                0x000000003003862a                _ksys_timer_event
+                0x0000000030038680                _sys_get_message
+                0x00000000300386b4                _sys_get_message2
+                0x00000000300389ce                _sys_post_message_to_tid
+                0x0000000030038a76                _sys_broadcast_system_message
+                0x0000000030038b04                _init_first_cgroup
+                0x0000000030038bc2                _set_current_cgroup
+                0x0000000030038be5                _get_current_cgroup
+                0x0000000030038bf6                _get_current_cg_id
+                0x0000000030038c1d                _RegisterCG
+                0x0000000030038c91                _CreateCG
+                0x0000000030038d24                _GetCurrentGroupId
+                0x0000000030038d34                _GetCurrentUserId
+                0x0000000030038d44                _SetCurrentUserId
+                0x0000000030038d7b                _is_superuser
+                0x0000000030038daa                _setreuid
+                0x0000000030038dbf                _setregid
+                0x0000000030038dd4                _sys_setuid
+                0x0000000030038df9                _sys_getusername
+                0x0000000030038e5c                _sys_setusername
+                0x0000000030038f1b                _CreateUser
+                0x000000003003909a                _userCreateRootUser
+                0x0000000030039275                _user_initialize
+                0x00000000300392e3                _wink_draw_string
+                0x000000003003932f                _wink_update_progress_bar
+                0x00000000300393f1                _wink_refresh_screen
+                0x0000000030039401                _wink_putchar_in_fgconsole
+                0x0000000030039432                _wink_x_panic
+                0x0000000030039453                _wink_show_banner
+                0x0000000030039569                _wink_initialize_default_kernel_font
+                0x0000000030039579                _wink_initialize_background
+                0x0000000030039593                _wink_initialize_video
+                0x00000000300395a3                _wink_initialize_virtual_consoles
+                0x00000000300395d1                _wink_set_cursor
+                0x00000000300395fb                _wink_use_windowing_system
+ .text          0x0000000030039610     0x6bde ex_bdev.o
+                0x00000000300396b3                _ata_wait
+                0x00000000300396fe                _ata_delay
+                0x0000000030039731                _ata_status_read
+                0x000000003003976b                _ata_cmd_write
+                0x00000000300397c5                _ata_soft_reset
+                0x0000000030039865                _ata_wait_drq
+                0x00000000300398ac                _ata_wait_no_drq
+                0x00000000300398f3                _ata_wait_busy
+                0x0000000030039934                _ata_wait_not_busy
+                0x0000000030039c0f                _atapi_pio_read
+                0x0000000030039c5a                _ata_set_boottime_ide_port_index
+                0x0000000030039c71                _ata_get_boottime_ide_port_index
+                0x0000000030039c81                _ata_set_current_ide_port_index
+                0x0000000030039c98                _ata_get_current_ide_port_index
+                0x0000000030039d75                _ata_ioctl
+                0x000000003003b33c                _DDINIT_ata
+                0x000000003003b909                _ide_dma_start
+                0x000000003003b976                _ide_dma_stop
+                0x000000003003ba46                _ide_dma_read_status
+                0x000000003003ba83                _ide_dma_data
+                0x000000003003c1f4                _atahdd_pio_rw_sector
+                0x000000003003c231                _ataReadSector
+                0x000000003003c2c2                _ataWriteSector
+                0x000000003003c353                _ata_show_ata_controller_info
+                0x000000003003c3dc                _ata_show_ide_info
+                0x000000003003c573                _ata_show_device_list_info
+                0x000000003003c6aa                _ata_show_ata_info_for_boot_disk
+                0x000000003003c7e2                _irq14_PRIMARY_IDE
+                0x000000003003c7f2                _irq15_SECONDARY_IDE
+                0x000000003003c802                _ata_wait_irq
+                0x000000003003c887                _disk_ata_wait_irq
+                0x000000003003c8b9                _diskPCIScanDevice
+                0x000000003003c9b1                ___load_sequential_sectors
+                0x000000003003ca76                _fatClustToSect
+                0x000000003003caae                _fatLoadCluster
+                0x000000003003cb1e                _atadsk_load_boot_metafile
+                0x000000003003cb89                _fs_load_mbr
+                0x000000003003cbed                _fs_load_fat
+                0x000000003003cc7a                _fs_load_rootdir
+                0x000000003003cdd7                _atadsk_store_boot_metafile
+                0x000000003003ce39                _atadsk_save_fat
+                0x000000003003cecc                _atadsk_save_rootdir
+                0x000000003003d06d                _ahci_read_sector
+                0x000000003003d444                _ahci_write_sector
+                0x000000003003d826                _ahci_test_read
+                0x000000003003d8c3                _ahci_test_rw
+                0x000000003003e057                _DDINIT_ahci
+                0x000000003003e891                _disk_get_partition_table
+                0x000000003003ea1b                _disk_show_mbr_info
+                0x000000003003eaaf                _storage_read_sector
+                0x000000003003eb09                _storage_write_sector
+                0x000000003003eca5                _disk_show_info
+                0x000000003003ece9                _diskShowCurrentDiskInfo
+                0x000000003003ed24                _disk_get_disk_handle
+                0x000000003003ef81                _volumeShowVolumeInfo
+                0x000000003003efa9                _volumeShowCurrentVolumeInfo
+                0x000000003003efe4                _volume_show_info
+                0x000000003003f028                _volume_get_volume_handle
+                0x000000003003f058                _volume_get_current_volume_info
+                0x000000003003f087                _read_lba
+                0x000000003003f165                _write_lba
+                0x000000003003f255                _storageWriteCluster
+                0x000000003003f45d                _storagePCIScanDevice
+                0x000000003003f555                _storagePCISetupMassStorageController
+                0x000000003003febd                _storageInitialize
+ .text          0x00000000300401ee     0x1964 ex_ndev.o
+                0x00000000300401ee                _e1000hw_get_mac_address
+                0x0000000030040227                _e1000hw_show_info
+                0x0000000030040d3e                _e1000hw_send
+                0x00000000300413da                _irq_E1000
+                0x00000000300413f8                _DDINIT_e1000
+                0x0000000030041ab9                _e1000_send
+                0x0000000030041b17                _e1000_ioctl
+ .text          0x0000000030041b52     0x3c67 ex_mm.o
+                0x0000000030041b52                _mmsize_get_total_memory
+                0x0000000030041b63                _mmsize_get_used_memory
+                0x0000000030041b74                _mmsize_get_free_memory
+                0x0000000030041b85                _mmsize_initialize
+                0x0000000030041cf1                _x64mm_has_1gb_pages
+                0x0000000030041d54                ___enable_pae
+                0x0000000030041d68                _x64mm_enable_paging
+                0x0000000030041d7e                _load_pml4_table
+                0x0000000030041d94                _x64mm_load_pml4_table
+                0x0000000030041daa                _x64mm_refresh_cr3
+                0x0000000030041fef                _virtual_to_physical
+                0x0000000030042018                _mm_fill_page_table
+                0x00000000300420f5                _mm_gc
+                0x00000000300422fb                _memory_create_new_heap
+                0x0000000030042325                _memory_destroy_heap
+                0x0000000030042347                _heapAllocateMemory
+                0x0000000030042549                _heapFreeMemory
+                0x0000000030042689                _heapReuseMemory
+                0x0000000030042719                _test_heap_reuse
+                0x000000003004281b                _mmblock_debug_print
+                0x0000000030042983                _get_process_heap_pointer
+                0x0000000030042ad4                _mm_kmalloc
+                0x0000000030042bb4                _mm_kcalloc
+                0x0000000030042bed                _mm_kfree
+                0x0000000030042c1e                _mmInitialize
+                0x0000000030042d04                _mmShowPML4Entry
+                0x0000000030042d2c                _mmShowMemoryInfo
+                0x000000003004324c                _mmShowPML4EntryForAllProcesses
+                0x00000000300432a9                _mmShowPagedMemoryList
+                0x0000000030043326                _mmShowMemoryBlocksForTheKernelAllocator
+                0x00000000300433be                _mmTestingPageAlloc
+                0x00000000300435e6                _mmNewPage
+                0x00000000300437a3                _allocPages
+                0x0000000030043ad1                _mm_alloc_single_page
+                0x0000000030043ae0                _mm_alloc_contig_pages
+                0x0000000030043b08                _mmAllocPage
+                0x0000000030043b17                _mmAllocPages
+                0x0000000030043b3f                _initializeFramesAlloc
+                0x0000000030043ccd                _shmm_user_heap_initialize
+                0x0000000030043cfb                _get_2mb_user_heap_page
+                0x0000000030043d57                _pages_print_info
+                0x0000000030043ecc                _CreateAndIntallPageTable
+                0x0000000030043f06                _get_new_frame
+                0x0000000030043f2f                _alloc_frame
+                0x0000000030043f4d                _early_get_table_pointer_va
+                0x0000000030043fa3                _get_table_pointer_va
+                0x0000000030044004                _CloneKernelPD0
+                0x0000000030044091                _CloneKernelPDPT0
+                0x000000003004411e                _CloneKernelPML4
+                0x00000000300441ab                _clone_pml4
+                0x00000000300442e4                _isValidPageStruct
+                0x0000000030044326                _freePage
+                0x0000000030044363                _notfreePage
+                0x00000000300443a0                _mm_is_page_aligned_va
+                0x00000000300443c8                _pages_calc_mem
+                0x00000000300445b3                ___initialize_ram_usage_varables
+                0x0000000030044d2c                _mm_map_2mb_region_in_pd0_imp
+                0x0000000030044dbd                _mm_map_2mb_region_in_pd0
+                0x0000000030044df2                _map_kernel_va_2mb
+                0x0000000030044e6d                _map_user_va_2mb
+                0x0000000030044ee8                _map_kernel_va_1gb
+                0x0000000030044f5e                _map_user_va_1gb
+                0x00000000300450c0                _pagesInitializePaging
+                0x00000000300452b1                _slab_1MB_allocator
+                0x0000000030045423                _slab_initialize
+                0x00000000300454d5                _I_initialize_frame_table
+                0x0000000030045797                _mmGetFTStartPA
+                0x00000000300457a8                _mmGetFTEndPA
+ .text          0x00000000300457b9     0x90b5 ex_fs.o
+                0x0000000030045822                _fs_load_boot_metafile
+                0x0000000030045854                _fs_store_boot_metafile
+                0x0000000030045886                _file_read_buffer
+                0x0000000030045be0                _file_write_buffer
+                0x0000000030046021                ___read_imp
+                0x000000003004676a                ___write_imp
+                0x0000000030046f57                ___open_imp
+                0x00000000300473e9                ___close_imp
+                0x00000000300476cb                ___fsync_imp
+                0x000000003004781c                _get_file_from_fd
+                0x00000000300478f3                _get_free_slots_in_the_file_table
+                0x000000003004796e                _get_free_slots_in_the_inode_table
+                0x00000000300479cb                _get_filesystem_type
+                0x00000000300479db                _set_filesystem_type
+                0x00000000300479fa                _fs_count_path_levels
+                0x0000000030047a79                _get_file
+                0x0000000030047aa0                _set_file
+                0x0000000030047ad5                _fs_init_structures
+                0x0000000030047c91                _file_close
+                0x0000000030047cd2                _file_get_len
+                0x0000000030047d01                _file_inode
+                0x0000000030047d25                _file_truncate
+                0x0000000030047d64                _fsCheckELFFile
+                0x0000000030047d90                _fsInitTargetDir
+                0x0000000030047e5d                _fsList
+                0x0000000030047fad                _fsListFiles
+                0x0000000030048038                _fsUpdateWorkingDiretoryString
+                0x00000000300481db                _fs_fntos
+                0x000000003004850f                _fs_fntos2
+                0x0000000030048843                _fs_duplicate_fd
+                0x0000000030048949                _fs_get_free_fd_from_pid
+                0x00000000300489f1                _fs_initialize_process_cwd
+                0x0000000030048b06                _fs_pathname_backup
+                0x0000000030048c60                _fs_print_process_cwd
+                0x0000000030048d55                _fs_show_file_info
+                0x0000000030048daf                _fs_show_file_table
+                0x0000000030048e04                _fs_show_inode_info
+                0x0000000030048e5e                _fs_show_inode_table
+                0x0000000030048ecc                _fs_show_root_fs_info
+                0x0000000030048fed                _do_read_file_from_disk
+                0x00000000300497f5                _do_write_file_to_disk
+                0x00000000300498b2                _set_global_open_file
+                0x00000000300498e7                _get_global_open_file
+                0x000000003004990e                ___sys_fcntl_imp
+                0x0000000030049ab3                _fs_initialize_dev_dir
+                0x0000000030049b6c                _fsInitializeWorkingDiretoryString
+                0x0000000030049d03                ___fs_initialize_imp
+                0x000000003004a4f2                _fsbp_initialize_fat
+                0x000000003004a51b                _fsbp_initialize_bp_directories
+                0x000000003004a539                _fsLoadProgramFromGRAMADO
+                0x000000003004a615                _fsLoadProgramFromDE
+                0x000000003004a6f1                _fs_load_path
+                0x000000003004ab91                _fsLoadFileFromCurrentTargetDir
+                0x000000003004ad45                _fs_load_image
+                0x000000003004af28                _sys_read
+                0x000000003004afb5                _sys_write
+                0x000000003004b015                _sys_open
+                0x000000003004b063                _sys_close
+                0x000000003004b08b                _sys_fsync
+                0x000000003004b0d7                _sys_fdatasync
+                0x000000003004b0f6                _sys_fcntl
+                0x000000003004b151                _sys_ioctl
+                0x000000003004b1a9                _sys_get_global_sync
+                0x000000003004b1fb                _sys_set_global_sync
+                0x000000003004b248                _sys_get_saved_sync
+                0x000000003004b258                _sys_create_new_sync
+                0x000000003004b30c                _sys_set_file_sync
+                0x000000003004b4d6                _sys_get_file_sync
+                0x000000003004b5e3                _sys_get_device_number_by_path
+                0x000000003004b604                _sys_open_device_by_number
+                0x000000003004b7ad                _sys_get_file_size
+                0x000000003004b800                _sys_sleep_if_socket_is_empty
+                0x000000003004b980                _sys_pwd
+                0x000000003004b9cc                _sys_read_file_from_disk
+                0x000000003004bad2                _sys_write_file_to_disk
+                0x000000003004bb93                _sys_create_empty_file
+                0x000000003004bcaf                _sys_create_empty_directory
+                0x000000003004bdcd                _sys_cd_command
+                0x000000003004be52                _fsInitialize
+                0x000000003004bec7                _elfCheckSignature
+                0x000000003004bfad                _sys_dup
+                0x000000003004c08f                _sys_dup2
+                0x000000003004c1c1                _sys_dup3
+                0x000000003004c2f8                _sys_pipe
+                0x000000003004c7b6                _file_read_pipe_buffer
+                0x000000003004c950                _file_write_pipe_buffer
+                0x000000003004cae8                _sys_read_pipe
+                0x000000003004cb6a                _sys_write_pipe
+                0x000000003004cbec                _pipe_ioctl
+                0x000000003004ce53                _search_in_dir
+                0x000000003004ceb7                _search_in_root
+                0x000000003004cf15                _fs_find_n_empty_entries
+                0x000000003004cfb2                _findEmptyDirectoryEntry
+                0x000000003004d023                _fsSearchFileInRoot
+                0x000000003004d050                _fs_find_empty_entry_in_fat
+                0x000000003004d080                _search_path_in_the_inode_table
+                0x000000003004d1bd                _fat16LoadFile
+                0x000000003004d8b3                _fat16SaveFile
+                0x000000003004de10                _test_fat16_find_volume_info
+                0x000000003004ded8                _fat16_get_entry_info
+                0x000000003004dfc2                _from_FAT_name
+                0x000000003004e16a                _to_FAT_name
+                0x000000003004e2a9                _fsGetFileSize
+                0x000000003004e4d0                _fsFAT16ListFiles
+                0x000000003004e680                _fat16_init_fat_structure
+                0x000000003004e7d0                _fs_fat16_cache_not_saved
+                0x000000003004e7e5                _fs_save_fat16_cache
+                0x000000003004e82d                _fat16Init
+ .text          0x000000003004e86e     0x9e54 ex_cdev.o
+                0x000000003004e86e                _bldisp_get_current_mouse_x
+                0x000000003004e87f                _bldisp_get_current_mouse_y
+                0x000000003004e890                _bldisp_get_current_rel_mouse_x
+                0x000000003004e8a1                _bldisp_get_current_rel_mouse_y
+                0x000000003004e8b2                _bldisp_do_we_need_to_erase_mouse_pointer
+                0x000000003004e8d7                _bldisp_update_mouse_position
+                0x000000003004e91e                _bldisp_display_mouse_cursor
+                0x000000003004eb04                _bldisp_flush
+                0x000000003004eb50                _bldisp_vsync
+                0x000000003004ebe7                _bldisp_putpixel0
+                0x000000003004f4c8                _screen_scanline_va
+                0x000000003004f55d                _screenGetWidth
+                0x000000003004f56e                _screenGetHeight
+                0x000000003004f57f                _screenGetBPP
+                0x000000003004f590                _screenGetPitch
+                0x000000003004f5a1                _screenSetSize
+                0x000000003004f5ca                _invalidate_screen
+                0x000000003004f5df                _bldispScreenInit
+                0x000000003004f658                _bldisp_show_info
+                0x000000003004f6e7                _videoGetMode
+                0x000000003004f6f8                _videoSetMode
+                0x000000003004f811                _videoSetupCGAStartAddress
+                0x000000003004f82b                _bldisp_ioctl
+                0x000000003004f932                _Video_initialize
+                0x000000003004f95a                _DDINIT_bldisp
+                0x000000003004fa2c                _bldisp_early_initialization
+                0x000000003004fde5                _qemudisp_write_reg
+                0x000000003004fe20                _qemudisp_read_reg
+                0x000000003004fe4e                _qemudisp_is_present
+                0x000000003004fe86                _qemudisp_initialize
+                0x00000000300500d7                _qemudisp_set_resolution
+                0x00000000300503e3                _qemudisp_get_resolution
+                0x0000000030050464                _qemudisp_get_pitch
+                0x000000003005049d                _qemudisp_get_lfb_pa
+                0x00000000300504d6                _qemudisp_get_lfb_va
+                0x000000003005050f                _qemudisp_show_info
+                0x0000000030050641                _qemudisp_vsync
+                0x0000000030050677                _qemudisp_ioctl
+                0x00000000300506c5                _qemudisp_find_pci_device
+                0x0000000030050733                _DDINIT_qemudisp
+                0x000000003005076b                _display_print_video_info
+                0x00000000300507c5                _refresh_screen
+                0x00000000300507da                _display_set_primary_display_device
+                0x000000003005081b                _display_putpixel0
+                0x0000000030050933                _display_set_backbuffer_pa
+                0x000000003005094d                _display_get_backbuffer_pa
+                0x000000003005095e                _display_set_backbuffer_va
+                0x0000000030050978                _display_get_backbuffer_va
+                0x0000000030050989                _display_set_frontbuffer_pa
+                0x00000000300509a3                _display_get_frontbuffer_pa
+                0x00000000300509b4                _display_set_frontbuffer_va
+                0x00000000300509ce                _display_get_frontbuffer_va
+                0x00000000300509df                _displayInitialize
+                0x0000000030050a1b                _tty_flush_raw_queue
+                0x0000000030050b09                _tty_flush_canonical_queue
+                0x0000000030050bf7                _tty_flush_output_queue
+                0x0000000030050d02                _tty_flush_output_queue_to_serial
+                0x0000000030050e33                _tty_flush_output_queue_to_stdin
+                0x0000000030050f2b                _tty_flush_output_queue_ex
+                0x0000000030051001                _tty_copy_raw_buffer
+                0x0000000030051084                _tty_copy_output_buffer
+                0x0000000030051107                _tty_queue_getchar
+                0x00000000300511b8                _tty_queue_putchar
+                0x0000000030051262                ___tty_read
+                0x00000000300512e6                ___tty_read2
+                0x000000003005137c                ___tty_read3
+                0x0000000030051473                ___tty_write
+                0x00000000300514f5                ___tty_write2
+                0x0000000030051583                ___tty_write3
+                0x0000000030051708                ___tty_read_mode
+                0x00000000300517ca                ___tty_write_mode
+                0x0000000030051938                _tty_read
+                0x0000000030051a7d                _sys_tty_read
+                0x0000000030051ad7                _tty_write
+                0x0000000030051c1c                _sys_tty_write
+                0x0000000030051c76                _tty_set_output_worker
+                0x0000000030051cc4                _tty_reset_termios
+                0x0000000030051d7a                _file_tty
+                0x0000000030051d9e                _tty_flush0
+                0x0000000030051de8                _tty_flush
+                0x0000000030051e29                _tty_start
+                0x0000000030051e67                _tty_stop
+                0x0000000030051ea6                _tty_delete
+                0x0000000030051eec                _tty_gets
+                0x0000000030051f53                _tty_sets
+                0x0000000030051fe9                _tty_ioctl
+                0x0000000030052452                _tty_create
+                0x0000000030053507                _console_set_current_virtual_console
+                0x000000003005353d                _console_get_current_virtual_console
+                0x000000003005354d                _jobcontrol_switch_console
+                0x00000000300536b8                _console_set_session_type
+                0x00000000300536f2                _console_get_session_type
+                0x000000003005372d                _set_up_cursor
+                0x0000000030053794                _get_cursor_x
+                0x00000000300537d2                _get_cursor_y
+                0x0000000030053810                _get_bg_color
+                0x000000003005385c                _get_fg_color
+                0x00000000300538a8                _console_scroll_rect
+                0x0000000030053b2a                _console_outbyte
+                0x00000000300541c4                _console_echo
+                0x00000000300541f9                _console_putchar
+                0x00000000300542f7                _console_print_indent
+                0x0000000030054354                _consoleInputChar
+                0x00000000300545a2                _consolePrompt
+                0x0000000030054618                _console_read
+                0x0000000030054693                _console_write
+                0x0000000030054c6f                _console_write_string
+                0x0000000030054d17                _console_banner
+                0x0000000030054e5c                _console_clear_imp
+                0x0000000030054f0e                _console_clear00
+                0x0000000030054f8f                _console_clear
+                0x0000000030054fd7                _console_ioctl
+                0x000000003005550c                _DDINIT_console
+                0x0000000030055caa                _VirtualConsole_initialization
+                0x0000000030056462                _VirtualConsole_early_initialization
+                0x000000003005656b                _get_legacy_pty_master
+                0x000000003005657c                _get_legacy_pty_slave
+                0x000000003005658d                _tty_initialize_legacy_pty
+                0x0000000030056674                _I8042Controller_do_drain
+                0x000000003005674b                _prepare_for_input
+                0x0000000030056760                _prepare_for_output
+                0x0000000030056775                _wait_then_read
+                0x0000000030056798                _wait_then_write
+                0x00000000300567c7                _i8042_reboot_via_keyboard
+                0x00000000300567d7                _DDINIT_ps2
+                0x0000000030056886                _DDINIT_ps2_early_initialization
+                0x0000000030056989                _i8042_keyboard_disable
+                0x00000000300569b8                _i8042_keyboard_enable
+                0x00000000300569e7                _keyboard_set_leds
+                0x0000000030056a58                _keyboardGetKeyState
+                0x0000000030056b33                _get_alt_status
+                0x0000000030056b44                _get_ctrl_status
+                0x0000000030056b55                _get_shift_status
+                0x0000000030056b66                _i8042_keyboard_read
+                0x0000000030056b98                _i8042_keyboard_write
+                0x0000000030056bcb                _i8042_keyboard_read2
+                0x0000000030056be4                _i8042_keyboard_expect_ack
+                0x0000000030056cf5                _DeviceInterface_PS2Keyboard
+                0x00000000300570c5                _ps2khw_pluggable_handler
+                0x000000003005712e                _ps2kbd_ioctl
+                0x000000003005716e                _ps2kbd_initialize_device
+                0x00000000300571dc                _i8042_mouse_read
+                0x0000000030057204                _i8042_mouse_write
+                0x0000000030057241                _i8042_mouse_expect_ack
+                0x0000000030057302                ___update_mouse
+                0x00000000300578a4                _DeviceInterface_PS2Mouse
+                0x00000000300579fb                _ps2mhw_pluggable_handler
+                0x0000000030057a56                _ps2mouse_ioctl
+                0x0000000030057a96                _ps2mouse_initialize_device
+                0x0000000030057d9d                _ps2kbd_poll
+                0x0000000030057dc5                _ps2kbd_initialize_driver
+                0x0000000030057ea4                _i8042_IsPS2KeyboardPooling
+                0x0000000030057eb4                _irq1_KEYBOARD
+                0x0000000030057f01                _ps2mouse_poll
+                0x0000000030057f29                _ps2mouse_initialize_driver
+                0x0000000030058008                _i8042_IsPS2MousePooling
+                0x0000000030058018                _irq12_MOUSE
+                0x0000000030058065                _serial1_handler
+                0x000000003005807a                _serial2_handler
+                0x000000003005808f                _serial3_handler
+                0x00000000300580a4                _serial4_handler
+                0x00000000300580b9                _DUMMY_SERIAL_HANDLER
+                0x00000000300580c4                _serial_in
+                0x00000000300580ef                _serial_out
+                0x0000000030058123                _serial_read_char
+                0x000000003005815c                _serial_write_char
+                0x00000000300581a4                _serial_print
+                0x0000000030058203                _debug_print_string
+                0x000000003005825f                _debug_print_nbytes
+                0x00000000300582d8                _serial_ioctl
+                0x0000000030058619                _DDINIT_serial
+ .text          0x00000000300586c2      0xe86 ex_dev.o
+                0x00000000300586c2                _devmgr_show_device_list
+                0x00000000300587b4                _devmgr_search_in_dev_list
+                0x0000000030058883                _devmgr_device_object
+                0x0000000030058961                _devmgr_register_tty_device
+                0x0000000030058cb3                _devmgr_register_pci_device
+                0x0000000030058ffd                _devmgr_register_legacy_device
+                0x000000003005936b                _devInitialize
+                0x00000000300593b7                ___sys_ioctl_imp
+                0x0000000030059526                _ioInit
+ .text          0x0000000030059548      0xa99 ex_acpi.o
+                0x0000000030059548                _acpi_check_header
+                0x0000000030059580                _acpi_check_header02
+                0x0000000030059c40                _acpi_probe
+ .text          0x0000000030059fe1     0x1212 ex_bus.o
+                0x0000000030059fe1                _pci_ReadPCIConfigAddr
+                0x000000003005a047                _pci_WritePCIConfigAddr
+                0x000000003005a0b7                _pciConfigReadByte
+                0x000000003005a154                _pciConfigReadWord
+                0x000000003005a1f4                _pciConfigReadDWord
+                0x000000003005a285                _pciGetBAR
+                0x000000003005a398                _pciGetClassCode
+                0x000000003005a3c9                _pciGetHeaderType
+                0x000000003005a3fa                _pciGetInterruptLine
+                0x000000003005a42b                _pciGetInterruptPin
+                0x000000003005a45c                _pciGetSubClass
+                0x000000003005a48d                _pciCheckDevice
+                0x000000003005a4be                _pciCheckVendor
+                0x000000003005a557                _pciHandleDevice
+                0x000000003005ac7f                _irq_SHARED0
+                0x000000003005ac8a                _irq_SHARED1
+                0x000000003005ac95                _irq_SHARED2
+                0x000000003005aca0                _irq_SHARED3
+                0x000000003005acab                _init_pci
+                0x000000003005ad92                _pciInfo
+                0x000000003005af68                _pciShowDeviceInfo
+                0x000000003005b00d                _pciscan_probe_devices
+                0x000000003005b0f5                _scan_pci_device_list
+                0x000000003005b176                _scan_pci_device_list2
+ .text          0x000000003005b1f3      0x730 ex_mps.o
+                0x000000003005b1f3                _mptable_probe
+                0x000000003005b923                _code_end = .
 
-.iplt           0x000000003005b7ef        0x0
- .iplt          0x000000003005b7ef        0x0 head_64.o
+.iplt           0x000000003005b923        0x0
+ .iplt          0x000000003005b923        0x0 head_64.o
                 0x000000003005c000                . = ALIGN (0x1000)
 
-.rodata         0x000000003005c000    0x190c8
+.rodata         0x000000003005c000    0x191f8
                 0x000000003005c000                _rodata_begin = .
  *(.rdata)
  *(.rodata)
@@ -1661,77 +1661,77 @@ Linker script and memory map
                 0x00000000300657b8                ___first_ephemeral_port
                 0x00000000300657ba                ___last_ephemeral_port
  *fill*         0x0000000030067686       0x1a 
- .rodata        0x00000000300676a0      0x749 ex_libk.o
+ .rodata        0x00000000300676a0      0x759 ex_libk.o
                 0x00000000300676a0                __ctype
- *fill*         0x0000000030067de9        0x7 
- .rodata        0x0000000030067df0     0x21bf ex_sys.o
- *fill*         0x0000000030069faf        0x1 
- .rodata        0x0000000030069fb0     0x14c9 ex_wink.o
- *fill*         0x000000003006b479        0x7 
- .rodata        0x000000003006b480     0x1baf ex_bdev.o
- *fill*         0x000000003006d02f        0x1 
- .rodata        0x000000003006d030      0x6c1 ex_ndev.o
- *fill*         0x000000003006d6f1        0x7 
- .rodata        0x000000003006d6f8     0x160d ex_mm.o
- *fill*         0x000000003006ed05        0x3 
- .rodata        0x000000003006ed08     0x341b ex_fs.o
- *fill*         0x0000000030072123        0x5 
- .rodata        0x0000000030072128     0x1ace ex_cdev.o
- *fill*         0x0000000030073bf6        0x2 
- .rodata        0x0000000030073bf8      0x3bc ex_dev.o
- *fill*         0x0000000030073fb4        0x4 
- .rodata        0x0000000030073fb8      0x2d1 ex_acpi.o
- *fill*         0x0000000030074289        0x7 
- .rodata        0x0000000030074290      0xad0 ex_bus.o
- .rodata        0x0000000030074d60      0x368 ex_mps.o
-                0x00000000300750c8                _rodata_end = .
+ *fill*         0x0000000030067df9        0x7 
+ .rodata        0x0000000030067e00     0x21bf ex_sys.o
+ *fill*         0x0000000030069fbf        0x1 
+ .rodata        0x0000000030069fc0     0x14c9 ex_wink.o
+ *fill*         0x000000003006b489        0x7 
+ .rodata        0x000000003006b490     0x1baf ex_bdev.o
+ *fill*         0x000000003006d03f        0x1 
+ .rodata        0x000000003006d040      0x6c1 ex_ndev.o
+ *fill*         0x000000003006d701        0x7 
+ .rodata        0x000000003006d708     0x160d ex_mm.o
+ *fill*         0x000000003006ed15        0x3 
+ .rodata        0x000000003006ed18     0x353b ex_fs.o
+ *fill*         0x0000000030072253        0x5 
+ .rodata        0x0000000030072258     0x1ace ex_cdev.o
+ *fill*         0x0000000030073d26        0x2 
+ .rodata        0x0000000030073d28      0x3bc ex_dev.o
+ *fill*         0x00000000300740e4        0x4 
+ .rodata        0x00000000300740e8      0x2d1 ex_acpi.o
+ *fill*         0x00000000300743b9        0x7 
+ .rodata        0x00000000300743c0      0xad0 ex_bus.o
+ .rodata        0x0000000030074e90      0x368 ex_mps.o
+                0x00000000300751f8                _rodata_end = .
 
-.eh_frame       0x00000000300750c8     0xbb14
- .eh_frame      0x00000000300750c8     0x2d18 kee.o
+.eh_frame       0x00000000300751f8     0xbb14
+ .eh_frame      0x00000000300751f8     0x2d18 kee.o
                                        0x3078 (size before relaxing)
- .eh_frame      0x0000000030077de0      0x2c0 kmain.o
+ .eh_frame      0x0000000030077f10      0x2c0 kmain.o
                                         0x2d8 (size before relaxing)
- .eh_frame      0x00000000300780a0       0x58 apmain.o
+ .eh_frame      0x00000000300781d0       0x58 apmain.o
                                          0x70 (size before relaxing)
- .eh_frame      0x00000000300780f8      0x1e0 ex_gnet.o
+ .eh_frame      0x0000000030078228      0x1e0 ex_gnet.o
                                         0x228 (size before relaxing)
- .eh_frame      0x00000000300782d8     0x12f0 ex_net.o
+ .eh_frame      0x0000000030078408     0x12f0 ex_net.o
                                        0x1438 (size before relaxing)
- .eh_frame      0x00000000300795c8      0xc50 ex_libk.o
+ .eh_frame      0x00000000300796f8      0xc50 ex_libk.o
                                         0xd18 (size before relaxing)
- .eh_frame      0x000000003007a218      0xd90 ex_sys.o
+ .eh_frame      0x000000003007a348      0xd90 ex_sys.o
                                         0xf88 (size before relaxing)
- .eh_frame      0x000000003007afa8     0x1148 ex_wink.o
+ .eh_frame      0x000000003007b0d8     0x1148 ex_wink.o
                                        0x1304 (size before relaxing)
- *fill*         0x000000003007c0f0        0x0 
- .eh_frame      0x000000003007c0f0      0xda0 ex_bdev.o
+ *fill*         0x000000003007c220        0x0 
+ .eh_frame      0x000000003007c220      0xda0 ex_bdev.o
                                         0xe90 (size before relaxing)
- .eh_frame      0x000000003007ce90      0x350 ex_ndev.o
+ .eh_frame      0x000000003007cfc0      0x350 ex_ndev.o
                                         0x380 (size before relaxing)
- .eh_frame      0x000000003007d1e0      0xb90 ex_mm.o
+ .eh_frame      0x000000003007d310      0xb90 ex_mm.o
                                         0xc50 (size before relaxing)
- .eh_frame      0x000000003007dd70      0xf30 ex_fs.o
+ .eh_frame      0x000000003007dea0      0xf30 ex_fs.o
                                         0xffc (size before relaxing)
- *fill*         0x000000003007eca0        0x0 
- .eh_frame      0x000000003007eca0     0x19c0 ex_cdev.o
+ *fill*         0x000000003007edd0        0x0 
+ .eh_frame      0x000000003007edd0     0x19c0 ex_cdev.o
                                        0x1ae4 (size before relaxing)
- *fill*         0x0000000030080660        0x0 
- .eh_frame      0x0000000030080660      0x158 ex_dev.o
+ *fill*         0x0000000030080790        0x0 
+ .eh_frame      0x0000000030080790      0x158 ex_dev.o
                                         0x188 (size before relaxing)
- .eh_frame      0x00000000300807b8       0xc8 ex_acpi.o
+ .eh_frame      0x00000000300808e8       0xc8 ex_acpi.o
                                          0xe0 (size before relaxing)
- .eh_frame      0x0000000030080880      0x338 ex_bus.o
+ .eh_frame      0x00000000300809b0      0x338 ex_bus.o
                                         0x384 (size before relaxing)
- *fill*         0x0000000030080bb8        0x0 
- .eh_frame      0x0000000030080bb8       0x24 ex_mps.o
+ *fill*         0x0000000030080ce8        0x0 
+ .eh_frame      0x0000000030080ce8       0x24 ex_mps.o
                                          0x40 (size before relaxing)
 
-.rela.dyn       0x0000000030080be0        0x0
- .rela.got      0x0000000030080be0        0x0 head_64.o
- .rela.iplt     0x0000000030080be0        0x0 head_64.o
+.rela.dyn       0x0000000030080d10        0x0
+ .rela.got      0x0000000030080d10        0x0 head_64.o
+ .rela.iplt     0x0000000030080d10        0x0 head_64.o
  .rela.head_x86_64
-                0x0000000030080be0        0x0 head_64.o
- .rela.text     0x0000000030080be0        0x0 head_64.o
+                0x0000000030080d10        0x0 head_64.o
+ .rela.text     0x0000000030080d10        0x0 head_64.o
                 0x0000000030081000                . = ALIGN (0x1000)
 
 .data           0x0000000030081000     0x17e8

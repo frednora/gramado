@@ -246,6 +246,10 @@ build-install-cmds:
 #	@-cp $(L1_CMDS)/bin/TASCII.BIN   $(BUILD)/
 #	@-cp $(L1_CMDS)/bin/TPRINTF.BIN  $(BUILD)/
 
+
+	@-cp $(L1_CMDS)/bin/TFILE.BIN    $(BUILD)/
+
+
 	@-cp $(L1_CMDS)/bin/PUBSH.BIN     $(BUILD)/DE/
 	@-cp $(L1_CMDS)/bin/SHELL.BIN     $(BUILD)/DE/
 	@-cp $(L1_CMDS)/bin/SHELL2.BIN    $(BUILD)/DE/

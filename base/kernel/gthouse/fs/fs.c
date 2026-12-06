@@ -156,10 +156,17 @@ int sys_close(int fd)
 int sys_fsync(int fd)
 {
 
-    printk("sys_fsync:\n");
+    printk("sys_fsync: fd=%d <<<\n", fd);
 
-    if (fd < 0)
-        return (int) -EINVAL;
+    if (fd < 0 || fd >= OPEN_MAX)
+    {
+        debug_print("sys_fsync: fd\n");
+        return (int) (-EBADF);
+    }
+
+    // #todo:
+    // Our problem is not the content.
+    // Our problem is the clusters been used.
 
     return (int) __fsync_imp(fd);
 }

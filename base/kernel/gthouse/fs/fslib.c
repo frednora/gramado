@@ -33,6 +33,7 @@ struct cwd_d  CWD;
 //
 
 static int __initialize_fs_buffers(void);
+static int __sync_regular_file(file *fp);
 // ...
 
 //=============================
@@ -493,6 +494,10 @@ file_write_buffer (
     
         if (f->_w < 0)
         {
+            //#bugbug
+            debug_print("file_write_buffer: f->_w < 0\n");
+            printk     ("file_write_buffer: f->_w < 0\n");
+
             f->_p = f->_base;
             f->_w = 0;
             f->_r = 0;
@@ -506,6 +511,7 @@ file_write_buffer (
             //#bugbug
             debug_print("file_write_buffer: f->_w >= BUFSIZ\n");
             printk     ("file_write_buffer: f->_w >= BUFSIZ\n");
+
             f->_w = BUFSIZ;
             f->_cnt = 0;
             return EOF;
@@ -539,6 +545,7 @@ file_write_buffer (
         }
 
         if (len < 0){
+            printk ("file_write_buffer: len < 0\n");
             return (int) -1;
         }
 
@@ -548,6 +555,7 @@ file_write_buffer (
             // Estamos no fim do arquivo
             if ( f->_cnt <= 0 )
             {
+                printk ("file_write_buffer: _cnt <= 0\n");
                 f->_w = f->_lbfsize;
                 f->_r = f->_lbfsize;
                 f->_p = f->_base + f->_lbfsize;
@@ -575,8 +583,14 @@ file_write_buffer (
         f->_p = (f->_base + f->_w);
 
         // Write it, using the pointer
+        //printk ("file_write_buffer: before WRITING ... {%s}\n", f->_p);
+
+        //printk ("file_write_buffer: WRITING ... {%s} len=(%d)\n", string, len);
+        //printk("f->_base = %x | f->_p = %x\n", f->_base, f->_p);
         memcpy( (void *) f->_p, (const void *) string, len ); 
-    
+
+        //printk ("file_write_buffer: after WRITING ... {%s}\n", f->_p);
+
         // Update the pointer
         f->_p = (f->_p + len);
 
@@ -1895,12 +1909,13 @@ RegularFile:
     if (fp->____object == ObjectTypeFile)
     {
         // Can't write
-        if ( (fp->_flags & __SWR) == 0){
-            //debug_print("__write_imp: [FLAGS] Can't write!\n");
+        if ( (fp->_flags & __SWR) == 0)
+        {
+            debug_print("__write_imp: [FLAGS] Can't write\n");
             return 0;
         }
 
-        // Can write.
+        // Can write
         if (fp->_flags & __SWR)
         {
             // Regular file
@@ -2261,7 +2276,6 @@ fail:
  * Save the contents of a regular file object into the disk.
  */
 
-static int __sync_regular_file(file *fp);
 static int __sync_regular_file(file *fp)
 {
     unsigned long NumberOfSectors = 0;
@@ -2282,16 +2296,16 @@ static int __sync_regular_file(file *fp)
     if ((void *) fp->_base == NULL)
         return (int) (-1);
 
+    printk("__sync_regular_file: SAVING THIS: {%s}\n", fp->_base);
+
     if ((void *) fp->_tmpfname == NULL)
     {
+        debug_print("__sync_regular_file: Invalid _tmpfname\n");
         fp->_tmpfname = (char *) dummy_filename;
-        // return (int) (-1);
     }
 
-    /*
-     * Calculate file size in sectors.
-     * Round up when necessary.
-     */
+// Calculate file size in sectors.
+// Round up when necessary.
 
     NumberOfSectors =
         (unsigned long) ((fp->_lbfsize + 511) / 512);
@@ -2299,9 +2313,7 @@ static int __sync_regular_file(file *fp)
     if (NumberOfSectors == 0)
         NumberOfSectors = 1;
 
-    /*
-     * Save file.
-     */
+// Save file
 
     return (int) fat16SaveFile(
                      VOLUME1_FAT_ADDRESS,
@@ -2529,8 +2541,7 @@ int __fsync_imp(int fd)
      * Process validation.
      */
 
-    current_process =
-        (pid_t) get_current_process(0);
+    current_process = (pid_t) get_current_process(0);
 
     if (current_process < 0 ||
         current_process >= PROCESS_COUNT_MAX)
@@ -2571,19 +2582,13 @@ int __fsync_imp(int fd)
         goto fail;
     }
 
-    /*
-     * Only regular files are supported.
-     */
-
-    if (fp->____object != ObjectTypeFile)
-    {
+//  Only regular files are supported
+    if (fp->____object != ObjectTypeFile){
         debug_print("__fsync_imp: not a regular file\n");
         return (int) (-EINVAL);
     }
 
-    /*
-     * Synchronize contents.
-     */
+// Synchronize contents
 
     return (int) __sync_regular_file(fp);
 
