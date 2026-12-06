@@ -101,6 +101,8 @@ static int process_file(char *file_name)
     }
 
 // Open
+// Early pre-ANSI C / 1970s Unix conventions
+
     fdRead = (int) open((char *) file_name, 0, "a+");
     if (fdRead < 0){
         printf ("process_file: on open()\n");

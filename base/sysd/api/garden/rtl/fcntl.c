@@ -212,15 +212,17 @@ int __open2(const char* path, int options, ...)
 }
 */
 
-
 // creat:
 // Linux klibc style.
+
 int creat(const char *pathname, mode_t mode)
 {
-    if ( (void*) pathname == NULL ){
+    if ((void*) pathname == NULL){
         errno = EINVAL;
         return (int) (-1);
     }
+
+// Early pre-ANSI C / 1970s Unix conventions
 
     return (int) open(pathname, O_CREAT|O_WRONLY|O_TRUNC, mode);
 }

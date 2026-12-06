@@ -879,6 +879,7 @@ int sys_create_empty_file(const char *file_name)
 // We need a buffer in another place.
 // #todo: Allocate space for a new file.
     char buffer[BUFSIZ];
+
     //char *buf;
 // How many sectors.
 // (FileSizeInBytes/512)
@@ -920,8 +921,9 @@ int sys_create_empty_file(const char *file_name)
                 (const char *)         file_name,
                 (unsigned long)  NumberOfSectors, 
                 (unsigned long)  FileSizeInBytes,  
-                (char *)         &buffer[0], 
-                (char)           0x20 ); 
+                (char *)         buffer, 
+                (char) 0x20 
+            ); 
 
     if (__ret < 0){
         debug_print("sys_create_empty_file: fail\n");

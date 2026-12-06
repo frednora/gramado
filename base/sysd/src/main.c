@@ -442,21 +442,39 @@ static void do_create_stuff(void)
     // static const char *file00 = "newfile.txt";
     // static const char *dir00  = "newdir";
 
+//
+// Directory
+//
+
     // #important: This way the syscall works
-    char file00[64];
     char dir00[64];
 
-    memset(file00, 0, 64);
     memset(dir00, 0, 64);
-
-    strcat(file00, "12345678TXT");   // 8.3 format
     strcat(dir00,  "newdir");
-
-    printf("r3: %x\n", file00);
-    rtl_create_empty_file(file00);
-
     printf("r3: %x\n", dir00);
+
+    // Create directory
     rtl_create_empty_directory(dir00);
+
+//
+// File
+//
+
+    // #important: This way the syscall works
+    char file00[64];
+
+    memset(file00, 0, 64);
+    strcat(file00, "12345678TXT");   // 8.3 format
+    printf("r3: %x\n", file00);
+
+    // Create file
+    // #ps: All with the same name. 
+    // (We can do it for now. Gramado cant stop us)
+    //int i=0;
+    //for (i=0; i<16; i++)
+        rtl_create_empty_file(file00);
+
+    creat("creat.txt", 0);
 }
 
 
