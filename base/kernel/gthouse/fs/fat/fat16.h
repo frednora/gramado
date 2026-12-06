@@ -216,7 +216,7 @@ fat16LoadFile (
     unsigned long buffer_size_in_bytes );
 
 int
-fat16SaveFile ( 
+fat16SaveNewFile ( 
     unsigned long fat_address,
     unsigned long dir_address,
     int dir_entries,

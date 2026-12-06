@@ -413,6 +413,7 @@ clean:
 	-rm *.BIN
 	-rm $(KERNEL_DIR)/*.o
 	-rm $(KERNEL_DIR)/*.BIN
+	-rm $(KERNEL_DIR)/*.map
 	@echo "~clean"
 
 # #todo: Delete some files in the ALL_BUILDS/ folder.
@@ -442,7 +443,7 @@ clean-all: clean
 	-rm $(KERNEL_DIR)/*.o
 	-rm $(KERNEL_DIR)/*.BIN
 	-rm -rf $(KERNEL_DIR)/KERNEL.BIN
-	-rm -rf $(KERNEL_DIR)/kernel.map 
+	-rm -rf $(KERNEL_DIR)/*.map 
 
 # ==================
 # Clear INIT.BIN

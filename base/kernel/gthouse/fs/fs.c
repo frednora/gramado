@@ -913,7 +913,7 @@ int sys_create_empty_file(const char *file_name)
 // See: write.c
     //printk ("0x20 \n");
     __ret = 
-        (int) fat16SaveFile ( 
+        (int) fat16SaveNewFile ( 
                 VOLUME1_FAT_ADDRESS, 
                 VOLUME1_ROOTDIR_ADDRESS, 
                 FAT16_ROOT_ENTRIES,
@@ -991,7 +991,7 @@ int sys_create_empty_directory(const char *dir_name)
 // 0x10 = directory. 
     //printk ("0x10 \n");
     __ret = 
-        (int) fat16SaveFile ( 
+        (int) fat16SaveNewFile ( 
                 VOLUME1_FAT_ADDRESS, 
                 VOLUME1_ROOTDIR_ADDRESS, 
                 FAT16_ROOT_ENTRIES,

@@ -33,7 +33,7 @@ struct cwd_d  CWD;
 //
 
 static int __initialize_fs_buffers(void);
-static int __sync_regular_file(file *fp);
+static int __fsync_save_regular_file(file *fp);
 // ...
 
 //=============================
@@ -2271,18 +2271,18 @@ fail:
 }
 
 /*
- * __sync_regular_file()
+ * __fsync_save_regular_file()
  * Internal helper used by fsync() and close().
  * Save the contents of a regular file object into the disk.
  */
 
-static int __sync_regular_file(file *fp)
+static int __fsync_save_regular_file(file *fp)
 {
     unsigned long NumberOfSectors = 0;
 // #debug
     const char *dummy_filename = "DUMMY000TXT";
 
-    printk("__sync_regular_file:\n");
+    printk("__fsync_save_regular_file:\n");
 
     if ((void *) fp == NULL)
         return (int) (-1);
@@ -2296,11 +2296,11 @@ static int __sync_regular_file(file *fp)
     if ((void *) fp->_base == NULL)
         return (int) (-1);
 
-    printk("__sync_regular_file: SAVING THIS: {%s}\n", fp->_base);
+    printk("__fsync_save_regular_file: SAVING THIS: {%s}\n", fp->_base);
 
     if ((void *) fp->_tmpfname == NULL)
     {
-        debug_print("__sync_regular_file: Invalid _tmpfname\n");
+        debug_print("__fsync_save_regular_file: Invalid _tmpfname\n");
         fp->_tmpfname = (char *) dummy_filename;
     }
 
@@ -2313,17 +2313,23 @@ static int __sync_regular_file(file *fp)
     if (NumberOfSectors == 0)
         NumberOfSectors = 1;
 
+//
 // Save file
+//
 
-    return (int) fat16SaveFile(
-                     VOLUME1_FAT_ADDRESS,
-                     VOLUME1_ROOTDIR_ADDRESS,
-                     FAT16_ROOT_ENTRIES,
-                     (const char *) fp->_tmpfname,
-                     (unsigned long) NumberOfSectors,
-                     (unsigned long) fp->_lbfsize,
-                     (char *) fp->_base,
-                     (char) 0x20 );
+// #todo:
+// We need to call a worker that updates
+// a direntry of a file that already exists inside the target dir.
+// Not a worker that creates a new direntry.
+
+    // #todo
+    //Example of a possible name for the worker.
+    // update_file();
+
+    // #todo
+    // This is a work in progress!
+
+    return -1;  // FAIL for now
 }
 
 // __close_imp:
@@ -2459,7 +2465,7 @@ int __close_imp(int fd)
     if (fp->____object == ObjectTypeFile)
     {
         debug_print("__close_imp: [FIXME] trying to close a regular file\n");
-        //debug_print("__close_imp: [FIXME] fat16SaveFile\n");
+        //debug_print("__close_imp: [FIXME] fat16SaveNewFile\n");
 
         // #fixme: buffer limit
         if (fp->_lbfsize < 512){  
@@ -2469,17 +2475,24 @@ int __close_imp(int fd)
 
         // Save file in the root dir.
         // #bugbug: Where to save?
-        debug_print("__close_imp: [FIXME] fat16SaveFile\n");
+        debug_print("__close_imp: [FIXME] fat16SaveNewFile\n");
 
-        fat16SaveFile ( 
-            VOLUME1_FAT_ADDRESS, 
-            VOLUME1_ROOTDIR_ADDRESS, 
-            FAT16_ROOT_ENTRIES,
-            (char *)         fp->_tmpfname, 
-            (unsigned long) (fp->_lbfsize/512),  // File size in sectors       
-            (unsigned long)  fp->_lbfsize,       // File size in bytes  
-            (char *)         fp->_base,          // buffer address          
-            (char)           0x20 );             // flags
+
+        //
+        // Save file
+        //
+
+        // #todo:
+        // We need to call a worker that updates
+        // a direntry of a file that already exists inside the target dir.
+        // Not a worker that creates a new direntry.
+
+        // #todo
+        // Example of a possible name for the worker.
+        // update_file();
+
+        // #todo
+        // This is a work in progress!
 
         Done = TRUE;
     }
@@ -2590,7 +2603,7 @@ int __fsync_imp(int fd)
 
 // Synchronize contents
 
-    return (int) __sync_regular_file(fp);
+    return (int) __fsync_save_regular_file(fp);
 
 fail:
     debug_print("__fsync_imp: fail\n");
@@ -4244,7 +4257,7 @@ EndOfShortcuts:
             //++
             // See: 
             __ret = 
-                (int) fat16SaveFile ( 
+                (int) fat16SaveNewFile ( 
                           VOLUME1_FAT_ADDRESS, 
                            TargetDirAddress, 
                            NumberOfEntries, 
@@ -4257,7 +4270,7 @@ EndOfShortcuts:
 
             // Fail
             if (__ret < 0){
-                debug_print("do_read_file_from_disk: on fat16SaveFile()\n");
+                debug_print("do_read_file_from_disk: on fat16SaveNewFile()\n");
                 goto fail;
             }
 
@@ -4651,7 +4664,7 @@ do_write_file_to_disk (
 //++
 // See: write.c
     __ret = 
-        (int) fat16SaveFile ( 
+        (int) fat16SaveNewFile ( 
                 VOLUME1_FAT_ADDRESS, 
                 TargetDirAddress, 
                 NumberOfEntries,

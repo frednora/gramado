@@ -439,6 +439,7 @@ fat16LoadFile (
 // Saiu do while. 
 // O arquivo não foi encontrado.
 //__notFound:
+
     //debug_print("fat16LoadFile: File not found\n");
     printk     ("fat16LoadFile 1: %s not found\n", file_name );  
     goto fail;
@@ -466,6 +467,10 @@ __found:
 
 // First cluster
     cluster = (unsigned short) __dir[ z+13 ];
+
+    // #debug
+    printk("fat16LoadFile: First cluster = %d\n", cluster);
+
     if ( cluster <= 0 || cluster > 0xFFF0 )
     {
         debug_print("fat16LoadFile: Cluster limits\n");
@@ -784,7 +789,7 @@ DotDot.FileSize        = 0;
     return 0;
 }
 
-// fat16SaveFile:
+// fat16SaveNewFile:
 // Salva um arquivo no disco.
 // Somente no diretório raiz.
 // It was called by sys_write_file() in fs.c.
@@ -814,7 +819,7 @@ DotDot.FileSize        = 0;
 // file_buffer → Pointer to the memory buffer containing the file’s contents.
 
 int
-fat16SaveFile ( 
+fat16SaveNewFile ( 
     unsigned long fat_address,
     unsigned long dir_address,
     int dir_entries,
@@ -824,6 +829,10 @@ fat16SaveFile (
     char *file_address,
     char flag )  
 {
+// #important:
+// This routine is good only when there is no other
+// file with the same name inside the target directory.
+
 // #todo
 // For now we are using a local buffer to handle
 // the target directory entry.
@@ -860,8 +869,8 @@ fat16SaveFile (
     int FreeIndex = -1;
 
     // #debug:
-    debug_print("fat16SaveFile:\n");
-    printk     ("fat16SaveFile:\n");
+    debug_print("fat16SaveNewFile:\n");
+    printk     ("fat16SaveNewFile:\n");
 
 
     printk("file_address={%x}\n", file_address);
@@ -870,10 +879,10 @@ fat16SaveFile (
 // Updating fat address and dir address.
 
     if (fat_address == 0){
-        panic("fat16SaveFile: fat_address\n");
+        panic("fat16SaveNewFile: fat_address\n");
     }
     if (dir_address == 0){
-        panic("fat16SaveFile: dir_address\n");
+        panic("fat16SaveNewFile: dir_address\n");
     }
 
 // Ex: VOLUME1_FAT_ADDRESS
@@ -887,22 +896,22 @@ fat16SaveFile (
 
     if (fat_address != VOLUME1_FAT_ADDRESS)
     {
-        panic("fat16SaveFile: fat_address\n");
+        panic("fat16SaveNewFile: fat_address\n");
     }
 
 // Filename
 
     if ((void *) file_name == NULL){
-        debug_print("fat16SaveFile: [ERROR] file_name\n");
-        printk     ("fat16SaveFile: [ERROR] file_name\n"); 
+        debug_print("fat16SaveNewFile: [ERROR] file_name\n");
+        printk     ("fat16SaveNewFile: [ERROR] file_name\n"); 
         goto fail;
     }
     if (*file_name == 0){
-        debug_print("fat16SaveFile: [ERROR] *file_name\n");
-        printk     ("fat16SaveFile: [ERROR] *file_name\n"); 
+        debug_print("fat16SaveNewFile: [ERROR] *file_name\n");
+        printk     ("fat16SaveNewFile: [ERROR] *file_name\n"); 
         goto fail;
     }
-    // serial_printk ("fat16SaveFile: %s\n", file_name);
+    // serial_printk ("fat16SaveNewFile: %s\n", file_name);
 
 // #bugbug
 // Esse endereço eh valido?
@@ -920,7 +929,7 @@ fat16SaveFile (
 // How name direntries this directory have?
     if (dir_entries == 0 || dir_entries > FAT16_ROOT_ENTRIES)
     {
-        panic ("fat16SaveFile: [FAIL] dir_entries");
+        panic ("fat16SaveNewFile: [FAIL] dir_entries");
     }
 
 // size_in_sectors
@@ -934,8 +943,8 @@ fat16SaveFile (
 
     if (size_in_sectors > MaxFileSizeInSectors)
     {
-        debug_print("fat16SaveFile: [FIXME] Size in sectors\n");
-        printk     ("fat16SaveFile: [FIXME] Size in sectors = %d\n", 
+        debug_print("fat16SaveNewFile: [FIXME] Size in sectors\n");
+        printk     ("fat16SaveNewFile: [FIXME] Size in sectors = %d\n", 
             size_in_sectors ); 
         goto fail;
     }
@@ -962,6 +971,7 @@ fat16SaveFile (
 // Obs: Esse limite é improvisado.
 
     // #ps: We can't start in 0 for FAT.
+    // Because clusters 0 and 1 are reserved.
     c = 3; 
 
     // #ps: It could become a worker
@@ -1004,7 +1014,7 @@ fat16SaveFile (
 // Provavelmente não encontramos uma quantidade suficiente.
 
 out_of_range:  
-    printk ("fat16SaveFile: No free cluster \n");
+    printk ("fat16SaveNewFile: No free cluster\n");
     goto fail;
 
     // #debug
@@ -1022,7 +1032,7 @@ save_file:
 // But remember, we goota save the fat and the root into the disk.
 
     //#debug
-    //printk("fat16SaveFile: save_file: \n"); 
+    //printk("fat16SaveNewFile: save_file: \n"); 
 
 // Início da lista.
     i = 0; 
@@ -1104,9 +1114,14 @@ save_file:
 // The low 16 bits of this entry's first cluster number. 
 // Use this number to find the first cluster for this entry.
 // first = Index in the fat16ClustersToSave[] list.
+// #ps: What value is entering this field?
 
     unsigned short OurFirstCluster = (unsigned short) fat16ClustersToSave[0];
     entry.StartingCluster = (unsigned short) OurFirstCluster;
+
+    printk(
+        "SAVE: OurFirstCluster=%d\n",
+        OurFirstCluster );
 
 // File size in bytes. (32 bits)
 // (only for files, not for folders)
@@ -1146,16 +1161,22 @@ save_file:
 // #bugbug: A quantidade de entrada depende to diretório.
 // See: search.c
 
+
+// #todo:
+// It is the path that is saving it into a new direntry.
+// But we need a path that saves it into the same direntry
+// in the case of the filename has been found into the directory.
+
 // IN: 
 // directory address, max number of entries.
     
+// #ps: It simply looks for an empty slot. Nothing more.
     FreeIndex = 
         (int) findEmptyDirectoryEntry ( 
-                dir_address, 
-                dir_entries );
+                dir_address, dir_entries );
 
     if (FreeIndex == -1){
-        printk ("fat16SaveFile: [FAIL] No empty entry\n");
+        printk("fat16SaveNewFile: FreeIndex\n");
         goto fail;
     }
 
@@ -1183,7 +1204,22 @@ save_file:
     );
 
 //
-// Saving ...
+// debug
+//
+
+// Our direntry has valid values?
+
+    struct fat16_directory_entry_d *de;
+    de = (void *) &__dir[Offset];
+
+    printk(
+        "DIRENTRY: StartingCluster=%d\n",
+        de->StartingCluster );
+
+
+
+//
+// ======== Saving ========
 //
 
 // Saving the file into the disk.
@@ -1217,7 +1253,7 @@ save_file:
         next = fat16ClustersToSave[i];
 
         // #debug
-        printk ("fat16SaveFile: [DEBUG] next={%x}\n", next);
+        printk ("fat16SaveNewFile: [DEBUG] next={%x}\n", next);
 
         // O next é o marcador de fim de lista.
         if (next == 0xFFF8){
@@ -1273,8 +1309,8 @@ save_file:
         // #bugbug
         // Limite provisorio.
         if (i > 16){
-            debug_print ("fat16SaveFile: [FIXME] write sectors limit\n");
-            printk      ("fat16SaveFile: [FIXME] write sectors limit\n");
+            debug_print ("fat16SaveNewFile: [FIXME] write sectors limit\n");
+            printk      ("fat16SaveNewFile: [FIXME] write sectors limit\n");
             goto fail;
         }
 
@@ -1282,7 +1318,7 @@ save_file:
     };
 
 // FAIL
-    debug_print ("fat16SaveFile: Loop fail\n");
+    debug_print ("fat16SaveNewFile: Loop fail\n");
     goto fail;
    
 //
@@ -1303,8 +1339,8 @@ save_file:
 
 do_save_dir_and_fat:
 
-    //debug_print ("fat16SaveFile: [DEBUG] do_save_dir_and_fat\n");
-    //printk("fat16SaveFile: do_save_dir_and_fat:\n"); 
+    //debug_print ("fat16SaveNewFile: [DEBUG] do_save_dir_and_fat\n");
+    //printk("fat16SaveNewFile: do_save_dir_and_fat:\n"); 
 
 // Save rootdir into the disk
 // #ps: ATA disk only
@@ -1324,8 +1360,8 @@ do_save_dir_and_fat:
     return 0;  // OK
 
 fail:
-    debug_print("fat16SaveFile: fail\n");
-    printk     ("fat16SaveFile: fail\n");
+    debug_print("fat16SaveNewFile: fail\n");
+    printk     ("fat16SaveNewFile: fail\n");
     return (int) -1;
 }
 

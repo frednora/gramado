@@ -362,12 +362,11 @@ fail:
     return (unsigned short) 0;
 }
 
-/*
- * findEmptyDirectoryEntry:
- * Procura uma entrada vazia no diretório 
- * IN:
- *     Endereço do diretório e número máximo de entradas.
- */
+// Find first empty entry.
+// IN:
+// + Directory address
+// + Max number of entries
+
 int 
 findEmptyDirectoryEntry ( 
     unsigned long dir_address, 
