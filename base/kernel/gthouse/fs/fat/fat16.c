@@ -257,10 +257,12 @@ fat16LoadFile (
     if (BufferSizeInBytes == 0){
         panic("fat16LoadFile: BufferSizeInBytes = 0\n");
     }
-    // #test
-    // 2048 KB.
-    if ( BufferSizeInBytes > (512*4096) ){
-        panic("fat16LoadFile: BufferSizeInBytes limits\n");
+    
+// #test: 2048 KB (or 2 MB)
+
+    if ( BufferSizeInBytes > (512*4096) )
+    {
+        panic("fat16LoadFile: BufferSizeInBytes > 2MB\n");
     }
 
 // Root file system structure.

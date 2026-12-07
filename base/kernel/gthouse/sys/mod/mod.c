@@ -213,7 +213,7 @@ static int __mod_initialize_first_module(void)
 {
     struct kernel_module_d *m;
     int module_id = KMODULE_MOD0;
-    unsigned long module_entry_point_va = (unsigned long) MOD0_ENTRYPOINT;
+    unsigned long module_entry_point_va = (unsigned long) MOD0_ENTRYPOINT_VA;
     const char *name = "km::mod0";
     size_t s=0;
 
@@ -289,12 +289,15 @@ static int __load_mod0_image(const char *image_name, unsigned long image_va)
 // This is a static address. Why not?
 // Hack!
     unsigned long ImageAddress = 
-        (unsigned long) image_va;  //MOD0_BASE_ADDRESS;
+        (unsigned long) image_va;  // MOD0_BASE_ADDRESS_VA
 
-// #bugbug
-// We have a limit for the image size.
-    const unsigned long BUGBUG_IMAGE_SIZE_LIMIT = 
-        (unsigned long) (512 * 4096);
+
+// The buffer size for the first ring 0 module
+// size = (2MB * 5)
+// see: mod.h paging.c
+
+    const unsigned long BUFFER_SIZE_IN_BYTES = 
+        (unsigned long) MOD0_BUFFER_SIZE_IN_BYTES;
 
 // Check the validation of the name.
     if ((void*) image_name == NULL){
@@ -307,7 +310,6 @@ static int __load_mod0_image(const char *image_name, unsigned long image_va)
 // ok
     // Wait for some problem with the AP that was initialized.
     printk("Waiting before load ...\n");
-    refresh_screen();
     while(1){}
 */
 
@@ -332,7 +334,7 @@ static int __load_mod0_image(const char *image_name, unsigned long image_va)
                 FAT16_ROOT_ENTRIES,    //#bugbug: number of entries.
                 image_name, 
                 (unsigned long) ImageAddress,
-                BUGBUG_IMAGE_SIZE_LIMIT ); 
+                BUFFER_SIZE_IN_BYTES ); 
     
     /*
     fileret = 
@@ -342,13 +344,12 @@ static int __load_mod0_image(const char *image_name, unsigned long image_va)
                 512,    //#bugbug: number of entries.
                 image_name, 
                 (unsigned long) ImageAddress,
-                BUGBUG_IMAGE_SIZE_LIMIT ); 
+                BUFFER_SIZE_IN_BYTES ); 
     */
 
     /*
     // Wait for some problem with the AP that was initialized.
     printk("Waiting after load ...\n");
-    refresh_screen();
     while(1){}
     */
 
@@ -371,10 +372,11 @@ fail:
 // Initialize support for loadable kernel modules.
 // Called by x64init.c
 // Called by I_kmain(). Needs to return TRUE.
+
 int mod_initialize(void)
 {
-    register int i=0;
     int Status = -1;
+    register int i=0;
 
 // Initialize the kernel module list
     for (i=0; i<KMODULE_MAX; i++){
@@ -390,9 +392,10 @@ int mod_initialize(void)
 // Check the information in the elf header.
 // Save some of this information in the process structure. 
 // see: exec_elf.h and process.h
-    Status = (int) __load_mod0_image(mod0_image_name, MOD0_BASE_ADDRESS);
-    if (Status<0){
-        panic ("__load_mod0_image: Couldn't load\n");
+    Status = (int) __load_mod0_image(mod0_image_name, MOD0_BASE_ADDRESS_VA);
+    if (Status < 0){
+        printk("__load_mod0_image: on __load_mod0_image()\n");
+        goto fail;
     }
 
 // ====================
@@ -402,9 +405,14 @@ int mod_initialize(void)
 
 // see: mod.c
     Status = (int) __mod_initialize_first_module();
-    if (Status < 0)
-        panic ("__load_mod_image: Couldn't initialize first module\n");
+    // Couldn't initialize first module
+    if (Status < 0){
+        printk("__load_mod_image: on __mod_initialize_first_module()\n");
+    }
 
     return TRUE;
+
+fail:
+    return FALSE;
 }
 

@@ -2326,6 +2326,7 @@ static void __initialize_canonical_kernel_pagetables(void)
 // 10 MB for now
 // 0x10000000 → 0x1FFFFFFF
 // kernel-size 
+
     if (CONFIG_TEST_MMBLOCK00 == 1)
     {
         // 256mb mark - free
@@ -2340,6 +2341,10 @@ static void __initialize_canonical_kernel_pagetables(void)
 
         // #test
         // Doing the same thing as above, but using a different method
+        // MOD0_BASE_ADDRESS_VA = 0x10000000
+        // size = (2MB * 5)
+        // MOD0_BUFFER_SIZE_IN_BYTES
+        // see: mod.h and mod.c
         map_kernel_va_2mb(0x10000000, 0x10000000);
         map_kernel_va_2mb(0x10200000, 0x10200000);
         map_kernel_va_2mb(0x10400000, 0x10400000);

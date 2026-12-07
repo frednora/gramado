@@ -581,15 +581,12 @@ network_on_receiving (
 // #ps: We do NOT send, we're called by the sending routines.
 int network_on_sending (void);
 
-// Push and Pop data.
-int network_push_packet( void *src_buffer, int len );
-int network_pop_packet( void *u_buffer, int len );
+// Push and pop data
+int network_push_packet(void *src_buffer, int len);
+int network_pop_packet(void *u_buffer, int len);
 
-// Service 118
 unsigned long sys_network_push_packet(void *u_buffer, int len);
-// Service 119
 unsigned long sys_network_pop_packet(void *u_buffer, int len);
-
 
 void networkSetStatus(int status);
 int networkGetStatus(void);

@@ -478,7 +478,14 @@ See: https://wiki.osdev.org/Memory_Map_(x86)
 
 // 0x10000000 - 256mb mark
 
-// Free area
+// paging.c is mapping our first ring 0 module here.
+#define MOD0_BASE_ADDRESS_PA  0x10000000
+#define MOD0_ENTRYPOINT_PA    0x10001000
+
+// #todo:
+// Maybe we can use all this free space for out module
+// creating a big ring 0 module.
+
 
 //
 // == 512 MB =========================================================

@@ -1181,11 +1181,12 @@ static int deviceinit(void)
 // [1:6]: Late init
 static int lateinit(void)
 {
-    int ok = 0;
+    int Status = FALSE;
+
     //int UseDebugMode=TRUE;  //#bugbug
     int UseDebugMode=FALSE;
 
-// -------------------------------------
+
 // #test
 // Creating the legacy pty maste and pty slave.
 // see: pty.c
@@ -1195,12 +1196,10 @@ static int lateinit(void)
     //PROGRESS(":: PTY\n");
     tty_initialize_legacy_pty();
 
-// -------------------------------------
+// see: user.c
 
-    // see: user.c
-    int uStatus =  FALSE;
-    uStatus = (int) user_initialize();
-    if (uStatus != TRUE)
+    Status = (int) user_initialize();
+    if (Status != TRUE)
         panic("lateinit: on user_initialize()\n");
 
 /*
@@ -1221,7 +1220,10 @@ static int lateinit(void)
     // Network support.
     // ?? At this moment we already initialized the e1000 driver.
     // See: net.c
-    netInitialize();
+
+    Status = netInitialize();
+    if (Status != TRUE)
+        panic("lateinit: on netInitialize()\n");
 
 /*
     // ok
@@ -1255,16 +1257,12 @@ static int lateinit(void)
     while(1){}
 */
 
-// -------------------------------------
 // Initialize support for loadable kernel modules.
 // See: mod.c 
-    int mod_status = -1;
-    mod_status = (int) mod_initialize();
-    if (mod_status != TRUE)
+
+    Status = (int) mod_initialize();
+    if (Status != TRUE)
         panic("lateinit: on mod_initialize()\n");
-
-
-
 
 // -------------------------------------
 // #test

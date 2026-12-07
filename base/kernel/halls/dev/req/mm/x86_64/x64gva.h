@@ -149,9 +149,14 @@
 //
 
 
-// #todo
-// These two main addresses are free.
 // 0x10000000 - 256mb mark
+
+//
+// mod0 addresses
+//
+
+#define MOD0_BASE_ADDRESS_VA  0x10000000
+#define MOD0_ENTRYPOINT_VA    0x10001000
 
 
 // 0x20000000 - 512mb mark

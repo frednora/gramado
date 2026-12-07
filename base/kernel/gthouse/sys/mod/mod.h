@@ -8,13 +8,12 @@
 #define KMODULE_MOD0  0   // first of the list.
 #define KMODULE_MAX   8
 
-//
-// mod0 addresses
-//
 
-// New address
-#define MOD0_BASE_ADDRESS  0x10000000
-#define MOD0_ENTRYPOINT    0x10001000
+// The buffer size for the first ring 0 module
+// size = (2MB * 5)
+// see: paging.c
+// (4096 *512) = 2048 KB (2 MB)
+#define MOD0_BUFFER_SIZE_IN_BYTES  (4096 *512)
 
 
 // Handling information between kernel and a given module.

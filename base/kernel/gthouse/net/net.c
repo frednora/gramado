@@ -1399,6 +1399,7 @@ int netInitialize(void)
 // + Create domain structure
 // + Initialize the ARP cache.
 
+    struct network_info_d *tmp_ni;
     register int i=0;
     void *tmp_buffer_address;
 
@@ -1407,69 +1408,60 @@ int netInitialize(void)
 //======================================
 // Network initialization structure.
 
-
 // Not initialized yet.
-// The network is disabled
+// Let's set the status and say we are offline yet.
+
     networkSetStatus(NETWORK_NOT_INITIALIZED);
-// We're offline
     networkSetOnlineStatus(NETWORK_OFFLINE);
 
-//======================================
-// Network info structure
-
-    struct network_info_d *ni;
-    ni = (void*) kmalloc( sizeof(struct network_info_d) );
-    if ((void*) ni == NULL){
-        printk("on ni\n");
+    tmp_ni = (void*) kmalloc( sizeof(struct network_info_d) );
+    if ((void*) tmp_ni == NULL){
+        printk("on tmp_ni\n");
         goto fail;
     }
     // Clear the structure
-    memset( ni, 0, sizeof(struct network_info_d) );
-    ni->initialized = FALSE;
+    memset( tmp_ni, 0, sizeof(struct network_info_d) );
+    tmp_ni->initialized = FALSE;
     // This is the first network interface,
     // it is created when the kernel is booting.
-    ni->id = 0;
-
-    // #deprecated
-    //ni->version_major = 0x0000;
-    //ni->version_minor = 0x0000;
-    //ni->version_revision = 0x0000;
-    
+    tmp_ni->id = 0;
+   
     // ...
 
-    ni->name_string = (void*) default_network_name_string;
-    ni->name_string_size = (size_t) strlen(default_network_name_string);
+    tmp_ni->name_string = (void*) default_network_name_string;
+    tmp_ni->name_string_size = (size_t) strlen(default_network_name_string);
 
-    ni->version_string = (void*) default_network_version_string;
-    ni->version_string_size = (size_t) strlen(default_network_version_string);
+    tmp_ni->version_string = (void*) default_network_version_string;
+    tmp_ni->version_string_size = (size_t) strlen(default_network_version_string);
 
 // Gateway info.
 // Clear the info. (again)
     for (i=0; i<6; i++){
-        ni->gateway_mac[i] = 0;
+        tmp_ni->gateway_mac[i] = 0;
         //ni->gateway_ipv6[i] = 0;
     };
     for (i=0; i<4; i++){
-        ni->gateway_ipv4[i] = 0;
+        tmp_ni->gateway_ipv4[i] = 0;
     };
-    ni->gateway_initialized = FALSE;
+    tmp_ni->gateway_initialized = FALSE;
 
-// Counters.
-    ni->tx_counter=0;
-    ni->rx_counter=0;
+// Counters
+    tmp_ni->tx_counter=0;
+    tmp_ni->rx_counter=0;
 
     //ni->cgroup = NULL;
 
-    ni->next = NULL;
-    ni->used = TRUE;
-    ni->magic = 1234;
-    
-    // This structure is initialized.
-    ni->initialized = TRUE;
-    NetworkInfo = (struct network_info_d *) ni;
+    tmp_ni->next = NULL;
 
-//======================================
+// This structure is initialized
 
+    tmp_ni->used = TRUE;
+    tmp_ni->magic = 1234;    
+    tmp_ni->initialized = TRUE;
+
+// Set global pointer
+
+    NetworkInfo = (struct network_info_d *) tmp_ni;
 
 // ======================================
 // Network buffer 11888 (system port)
@@ -1630,12 +1622,9 @@ int netInitialize(void)
 
     // ...
 
-    return 0;
+    return TRUE;
 
 fail:
-    // #debug
-    // For now we can't fail on the network initialization.
-    panic("netInitialize: Fail\n");
-    return (int) -1;
+    return FALSE;
 }
 
