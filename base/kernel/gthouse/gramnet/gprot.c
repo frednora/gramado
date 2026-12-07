@@ -400,7 +400,7 @@ static int __gprot_handle_g(char *data, uint16_t s_port, uint16_t d_port)
 
             size_t len = strlen(cmd_buffer);
             // Call our wrapper API
-            ibroker_parse_command(cmd_buffer, len);
+            wink_parse_command(cmd_buffer, len);
 
             // Prepare reply
             memset(buf, 0, MessageSize);

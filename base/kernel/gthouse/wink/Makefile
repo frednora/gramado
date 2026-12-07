@@ -73,7 +73,7 @@ LDFLAGS := -m elf_x86_64 -s -x -static
 OBJS = dispsrv.o \
 surface.o pixel.o line.o rect.o bitblt.o bg.o font.o char.o text.o \
 gre.o window.o gdi.o \
-obroker.o output.o ibroker.o input.o \
+obroker.o output.o ibroker.o input.o shell.o \
 osshell.o user.o \
 wink.o    
 
@@ -101,11 +101,16 @@ all:
 	$(CC) -c user/window.c  $(KERNEL_INCLUDE) $(CFLAGS) -o window.o
 # osshell support
 	$(CC) -c user/osshell.c  $(KERNEL_INCLUDE) $(CFLAGS) -o osshell.o
+
 # evi - Event interface
 	$(CC) -c user/evi/obroker.c  $(KERNEL_INCLUDE) $(CFLAGS) -o obroker.o
 	$(CC) -c user/evi/output.c   $(KERNEL_INCLUDE) $(CFLAGS) -o output.o
 	$(CC) -c user/evi/ibroker.c  $(KERNEL_INCLUDE) $(CFLAGS) -o ibroker.o
 	$(CC) -c user/evi/input.c    $(KERNEL_INCLUDE) $(CFLAGS) -o input.o
+
+# emergeny shell
+	$(CC) -c user/shell.c    $(KERNEL_INCLUDE) $(CFLAGS) -o shell.o
+
 # user - User interaction interface.
 	$(CC) -c user/user.c      $(KERNEL_INCLUDE) $(CFLAGS) -o user.o
 

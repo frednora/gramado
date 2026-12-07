@@ -1,8 +1,17 @@
 // kbdmaps.h
 // Created by Fred Nora.
 
-#ifndef __KBD_KBDABNT2_H
-#define __KBD_KBDABNT2_H    1
+#ifndef __CHARDEV_KBDMAPS_KBDMAPS_H
+#define __CHARDEV_KBDMAPS_KBDMAPS_H    1
+
+
+
+extern unsigned char *keymap_normal;
+extern unsigned char *keymap_shift;
+extern unsigned char *keymap_ctrl;
+extern unsigned char *keymap_altgr;
+extern unsigned char *keymap_extended;
+
 
 // Usado no mapa de caracteres. 
 #define L      0x01    // locking function.
@@ -78,6 +87,13 @@
  altgr     = 0x38 | 0xB8
  */
 
+void 
+kbdmaps_set_keymap(
+    unsigned char *p_normal,
+    unsigned char *p_shift,
+    unsigned char *p_ctrl,
+    unsigned char *p_altgr,
+    unsigned char *p_extended );
 
 
 #endif   

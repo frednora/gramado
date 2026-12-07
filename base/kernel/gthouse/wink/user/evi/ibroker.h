@@ -36,23 +36,11 @@ extern struct input_broker_info_d  InputBrokerInfo;
 
 // ==========================
 
-int ibroker_parse_command(char *cmdline_address, size_t buffer_size);
 
 // Mouse support
 void ibroker_use_kernelside_mouse_drawing(int flag);
 int ibroker_get_kernelside_mouse_drawing_status(void);
 
-
-// Kernel-side syscall wrapper
-unsigned long sys_change_boot_menu_option(unsigned long value);
-
-void 
-ibroker_set_keymap(
-    unsigned char *p_normal,
-    unsigned char *p_shift,
-    unsigned char *p_ctrl,
-    unsigned char *p_altgr,
-    unsigned char *p_extended );
 
 // Send ascii to the tty associated with stdin.
 int ibroker_send_ascii_to_stdin(int ascii_code);

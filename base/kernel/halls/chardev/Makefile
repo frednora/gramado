@@ -72,7 +72,7 @@ LDFLAGS := -m elf_x86_64 -s -x -static
 OBJS = \
 bldisp.o qemudisp.o display.o \
 tty.o console.o pty.o \
-i8042.o mapabnt2.o ps2khw.o ps2mhw.o ps2kbd.o ps2mouse.o \
+i8042.o kbdmaps.o mapabnt2.o ps2khw.o ps2mhw.o ps2kbd.o ps2mouse.o \
 serial.o    
 
 
@@ -104,8 +104,10 @@ $(KERNEL_INCLUDE) $(CFLAGS) -o qemudisp.o
 	$(CC) -c i8042/i8042.c    $(KERNEL_INCLUDE) $(CFLAGS) -o i8042.o
 
 # Keyboard maps
+	$(CC) -c kbdmaps/kbdmaps.c  $(KERNEL_INCLUDE) $(CFLAGS) -o kbdmaps.o
 	$(CC) -c kbdmaps/ptbr/mapabnt2.c  $(KERNEL_INCLUDE) $(CFLAGS) -o mapabnt2.o
 # ...
+
 
 # serial
 	$(CC) -c serial/serial.c  $(KERNEL_INCLUDE) $(CFLAGS) -o serial.o

@@ -310,6 +310,10 @@ extern int system_state;
 #include "../gthouse/wink/user/evi/output.h"
 #include "../gthouse/wink/user/evi/ibroker.h"
 #include "../gthouse/wink/user/evi/input.h"
+
+// emergeny shell
+#include "../gthouse/wink/user/shell.h"
+
 // window
 #include "../gthouse/wink/user/window.h"
 // os shell

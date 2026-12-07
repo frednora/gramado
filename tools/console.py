@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+# g:x commands
+
 from socket import *
 
 TARGET = "192.168.1.5"
@@ -7,6 +9,7 @@ PORT = 11888
 
 sock = socket(AF_INET, SOCK_DGRAM)
 sock.settimeout(5)
+
 
 while True:
     cmd = input("gprot> ")
