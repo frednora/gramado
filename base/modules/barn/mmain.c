@@ -135,40 +135,40 @@ newm0_initialize(
 // #bugbug: 
 // Static address is not safe. We need a random address.
 
-    unsigned char *k = (unsigned char *) KERNEL_IMAGE_ENTRYPOINT;
-
-// #test:
-// Lookup for "__GRAMADO__" inside the kernel image.
-// see: head_64.asm
-
-    register int i=0;
-    int Found=0;  //FALSE
+    unsigned char *pKernelImage = (unsigned char *) KERNEL_IMAGE_ENTRYPOINT;
     unsigned long __table_address = 0;
+    int Found = FALSE;
+    register int i=0;
 
     ModuleInitialization.initialized = FALSE;
 
+
+// Probing for "__GRAMADO__" inside the kernel image.
+// see: head_64.asm
+
     for (i=0; i<100; i++)
     {
-        if (k[i+0]  == '_' &&
-            k[i+1]  == '_' &&
-            k[i+2]  == 'G' &&
-            k[i+3]  == 'R' &&
-            k[i+4]  == 'A' &&
-            k[i+5]  == 'M' &&
-            k[i+6]  == 'A' &&
-            k[i+7]  == 'D' &&
-            k[i+8]  == 'O' &&
-            k[i+9]  == '_' &&
-            k[i+10] == '_')
+        if ( pKernelImage[i+0]  == '_' &&
+             pKernelImage[i+1]  == '_' &&
+             pKernelImage[i+2]  == 'G' &&
+             pKernelImage[i+3]  == 'R' &&
+             pKernelImage[i+4]  == 'A' &&
+             pKernelImage[i+5]  == 'M' &&
+             pKernelImage[i+6]  == 'A' &&
+             pKernelImage[i+7]  == 'D' &&
+             pKernelImage[i+8]  == 'O' &&
+             pKernelImage[i+9]  == '_' &&
+             pKernelImage[i+10] == '_')
         {
-            Found = 1;
-
             // The function table starts here
-            __table_address = (unsigned long) &k[i+11];
-
+            __table_address = (unsigned long) &pKernelImage[i+11];
+            Found = TRUE;
             break;
         }
     };
+
+    if (Found != TRUE)
+        goto fail;
 
 // Symbol table imported from the kernel
 
@@ -183,17 +183,8 @@ newm0_initialize(
     FN_PUTCHAR_FGCONSOLE = 4;  //(1arg)
     // ...
 
-// done?
-    // TRUE
-    if (Found==1)
-    {
-        ModuleInitialization.initialized = TRUE;
-
-        //#debug
-        //newm0_print_string("newm0_initialize: Initialized\n");
-
-        return TRUE;
-    }
+    ModuleInitialization.initialized = TRUE;
+    return TRUE;
 
 fail:
     ModuleInitialization.initialized = FALSE;

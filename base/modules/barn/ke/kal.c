@@ -28,12 +28,12 @@ caller1(
 // #test
 // Using 'unsigned long' for everything.
 
-    unsigned long x = (unsigned long ) (data0 & 0xFF);
-    unsigned long y = (unsigned long ) (data0 & 0xFF);
+    unsigned long x = (unsigned long) (data0 & 0xFF);
+    unsigned long y = (unsigned long) (data0 & 0xFF);
 
-    asm volatile ( "movq %1, %%rax;"
-                   "movq %%rax, %0;"
-                   "movq %%rax, %%rdi;"
+    asm volatile ( "movq %1, %%rax    \n"
+                   "movq %%rax, %0    \n"
+                   "movq %%rax, %%rdi \n"
                    :"=r"(y)  // output
                    :"r"(x)   // input
                    :"%rax"   // clobbered register
@@ -50,20 +50,22 @@ caller2(
     unsigned long function_address, 
     unsigned long data0 )
 {
+// #todo:
+// There is some issue with the second parameter's type.
 // #test
 // Using 'unsigned long' for everything.
 
     //unsigned long x = (unsigned long ) (data0 & 0xFF);
     //unsigned long y = (unsigned long ) (data0 & 0xFF);
-    unsigned long x = (unsigned long ) data0;
+    unsigned long x = (unsigned long) data0;
     unsigned long __Return=0;
 
-    asm volatile ( "movq %1, %%rax;"
-                   "movq %%rax, %0;"
-                   "movq %%rax, %%rdi;"
+    asm volatile ( "movq %1, %%rax     \n"
+                   "movq %%rax, %0     \n"
+                   "movq %%rax, %%rdi  \n"
                    :"=r"(__Return)  // output
-                   :"r"(x)   // input
-                   :"%rax"   // clobbered register
+                   :"r"(x)          // input
+                   :"%rax"          // clobbered register
     );
     asm volatile ( "call *%0" 
                    : "=r"(__Return)  // output
@@ -89,7 +91,7 @@ void *ke_sci (
         goto fail;
     unsigned long address = (unsigned long) sci_entry;
 
-// Populate the message buffer.
+// Populate the message buffer
     Lmessage_buffer[0] = (unsigned long) a;  // Number
     Lmessage_buffer[1] = (unsigned long) b;  // param
     Lmessage_buffer[2] = (unsigned long) c;  // param
@@ -104,19 +106,17 @@ void *ke_sci (
     unsigned long ret_val;
 
     ret_val = 
-      (unsigned long) caller2( 
-        address, 
-        &Lmessage_buffer[0] ); 
+        (unsigned long) caller2( 
+            address, 
+            &Lmessage_buffer[0] 
+        ); 
 
 // #todo:
-// We need a return for this function.
+// We need a return for this function
+
     return (void*) ret_val;
 
 fail:
     return NULL;
 }
-
-
-
-
 

@@ -4,23 +4,22 @@
 
 
 KMODULE_00 := barn
+RING3_STUFF := services
 
 all:
 	make -C $(KMODULE_00)/
-	make -C servers/
-
+	make -C $(RING3_STUFF)/
 
 clean:
 	-rm bin/*.BIN
 
 clean-all:
 
-	-rm $(KMODULE_00)/*.o
-	-rm servers/*.o
-
-
 	-rm bin/*.BIN
-	-rm $(KMODULE_00)/*.BIN 
-	-rm servers/bin/*.BIN
 
+	-rm $(KMODULE_00)/*.o
+	-rm $(RING3_STUFF)/*.o
+
+	-rm $(KMODULE_00)/*.BIN 
+	-rm $(RING3_STUFF)/bin/*.BIN
 

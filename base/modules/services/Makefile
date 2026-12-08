@@ -20,6 +20,8 @@ all:
 #	make -C webd/client/
 #	make -C webd/server/
 
+#	make -C vgad/
+
 # ...
 
 clean:

@@ -206,9 +206,9 @@ build-base:
 	@cp modules/bin/BARN.BIN  $(BUILD)/GRAMADO
 
 # servers
-	@-cp modules/servers/network/bin/NET.BIN   $(BUILD)/GRAMADO/
-	@-cp modules/servers/network/bin/NETD.BIN  $(BUILD)/GRAMADO/
-#	@-cp modules/servers/vgad/bin/VGAD.BIN  $(BUILD)/GRAMADO
+	@-cp modules/services/bin/NET.BIN   $(BUILD)/GRAMADO/
+	@-cp modules/services/bin/NETD.BIN  $(BUILD)/GRAMADO/
+#	@-cp modules/services/vgad/bin/VGAD.BIN  $(BUILD)/GRAMADO
 
 
 	@echo "~build-base end?"
