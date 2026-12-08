@@ -1410,7 +1410,9 @@ static int __open_document(char *file_name)
     if ((void*)file_name == NULL)
         goto fail;
 
-    fd = open((char *) file_name, 0, "r");  // open for reading
+
+    fd = rtl_open((char *) file_name, 0, 0);
+
     if (fd < 0) {
         printf("__open_document: failed to open %s\n", file_name);
         goto fail;

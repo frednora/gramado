@@ -1908,6 +1908,8 @@ int stat(const char *path, struct stat *buf)
 {
     int value = -1;
     int _fd = -1;
+    int flags = 0;
+    int mode = 0;
 
     debug_print ("stat: [TODO]\n");
 
@@ -1924,14 +1926,16 @@ int stat(const char *path, struct stat *buf)
     }
 
 // Open
-    _fd = (int) open (path, 0, 0);
+
+    _fd = (int) rtl_open(path, flags, mode);
+
     if (_fd<0){
         errno = EBADF;
         return -1;
     }
 
 // fstat
-    value = (int) fstat(_fd,buf);
+    value = (int) fstat(_fd, buf);
     close(_fd);
     if (value<0){
         errno = (-value);

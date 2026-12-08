@@ -82,7 +82,9 @@ char *demosReadFileIntoBuffer(const char *filename)
 
 // --------------------------
 // Open
-    fd = open(filename,0,"a+");
+
+    fd = rtl_open(filename, 0, 0);
+
     if (fd < 0) {
         printf("File opening failed\n");
         return NULL;

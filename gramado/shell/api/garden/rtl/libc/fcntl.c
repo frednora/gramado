@@ -123,7 +123,8 @@ int openat(int dirfd, const char *pathname, int flags)
 
 // open();
 // Called by fopen().
-int open(const char *pathname, int flags, mode_t mode)
+
+int rtl_open(const char *pathname, int flags, mode_t mode)
 {
     int value = -1;
     char tmp_path[64];
@@ -191,6 +192,27 @@ int open(const char *pathname, int flags, mode_t mode)
 }
 
 
+// #include <stdarg.h>
+// #include <fcntl.h>
+
+int open(const char *pathname, int flags, ...)
+{
+    mode_t mode = 0;
+
+    if (flags & O_CREAT) 
+    {
+        va_list ap;
+        va_start(ap, flags);
+
+        mode = va_arg(ap, mode_t);
+
+        va_end(ap);
+    }
+
+    return rtl_open(pathname, flags, mode);
+}
+
+
 //#test
 /*
 int __open2(const char* path, int options, ...);
@@ -210,19 +232,19 @@ int __open2(const char* path, int options, ...)
 }
 */
 
-
 // creat:
 // Linux klibc style.
 int creat(const char *pathname, mode_t mode)
 {
-    if ( (void*) pathname == NULL ){
+    int flags = (O_CREAT | O_WRONLY | O_TRUNC);
+
+    if ((void*) pathname == NULL){
         errno = EINVAL;
         return (int) (-1);
     }
 
-    return (int) open(pathname, O_CREAT|O_WRONLY|O_TRUNC, mode);
+    return (int) rtl_open(pathname, flags, mode);
 }
-
 
 /*
 // MINIX 3

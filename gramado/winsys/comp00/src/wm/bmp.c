@@ -779,10 +779,14 @@ fail:
 struct bmp_cache_d *bmp_load_bmp_image(const char *pathname)
 {
     struct bmp_cache_d *cache;
-    int ReturnValue = 0;
+    //int ReturnValue = 0;
     int fdRead = -1;
     register int nreads = 0;
-    register int nwrites = 0;
+    //register int nwrites = 0;
+
+    int flags = 0;
+    mode_t mode = 0;
+
 
 // Parameter
     if ((void*) pathname == NULL){
@@ -805,7 +809,9 @@ struct bmp_cache_d *bmp_load_bmp_image(const char *pathname)
 
 // ----------------------------
 // Open
-    fdRead = (int) open((char *) pathname, 0, "a+");
+
+    fdRead = (int) rtl_open((char *) pathname, flags, mode);
+
     if (fdRead < 0){
         printf ("bmp_load_bmp_image: on open()\n");
         goto fail;

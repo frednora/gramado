@@ -2102,8 +2102,11 @@ ldiv_t ldiv(long num, long den)
 //This function is specified in POSIX.1-2001. 
 int posix_openpt (int flags)
 {
+    int mode = 0;
+
     debug_print("posix_openpt: [FIXME]\n"); 
-    return (int) open ("/dev/ptmx", flags, 0);
+
+    return (int) rtl_open("/dev/ptmx", flags, mode);
 }
 
 //grantpt - grant access to the slave pseudoterminal 

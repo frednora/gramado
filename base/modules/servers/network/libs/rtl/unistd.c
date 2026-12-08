@@ -1847,7 +1847,10 @@ int stat(const char *path, struct stat *buf)
     }
 
 // Open
-    _fd = (int) open (path, 0, 0);
+
+    //_fd = (int) open (path, 0, 0);
+    _fd = (int) rtl_open(path, 0, 0);
+
     if (_fd<0){
         errno = EBADF;
         return -1;

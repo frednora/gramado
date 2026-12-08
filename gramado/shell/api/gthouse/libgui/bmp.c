@@ -980,7 +980,9 @@ struct bmp_cache_d *bmp_load_bmp_image(const char *pathname)
 
 // ----------------------------
 // Open
-    fdRead = (int) open((char *) pathname, 0, "a+");
+
+    fdRead = (int) rtl_open((char *) pathname, 0, 0);
+
     if (fdRead < 0){
         printf ("bmp_load_bmp_image: on open()\n");
         goto fail;

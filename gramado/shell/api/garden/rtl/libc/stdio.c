@@ -1141,7 +1141,7 @@ FILE *fopen ( const char *filename, const char *mode )
 // his argument must be supplied when
 //          O_CREAT or O_TMPFILE is specified in flags;
 
-    int oflags=0;
+    int __mode=0;
 
     // #todo
     // Check filename validation
@@ -1177,7 +1177,9 @@ FILE *fopen ( const char *filename, const char *mode )
 
 // Open
 // See: fcntl.c
-    fd = open (filename, flags, oflags);  
+
+    fd = rtl_open(filename, flags, __mode);
+
     if (fd < 0){
         printf ("fopen: open() fail\n");
         return NULL;

@@ -1,14 +1,10 @@
-
 // fcntl.h
+// Created by Fred Nora
 
 #ifndef __FCNTL_H
 #define __FCNTL_H    1
 
 #include <sys/types.h>
-
-
-
-
 
 
 /* These values are used for cmd in fcntl().  POSIX Table 6-1.  */
@@ -106,7 +102,10 @@ int posix_fallocate(int fd, off_t offset, off_t len);
 
 int fcntl(int fd, int cmd, ...);
 int openat(int dirfd, const char *pathname, int flags);
-int open(const char *pathname, int flags, mode_t mode);
+
+int rtl_open(const char *pathname, int flags, mode_t mode);
+int open(const char *pathname, int flags, ...);
+
 int creat(const char *pathname, mode_t mode);
 
 #endif    

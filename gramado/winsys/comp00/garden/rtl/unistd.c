@@ -1848,6 +1848,9 @@ int stat(const char *path, struct stat *buf)
     int value = -1;
     int _fd = -1;
 
+    int flags = 0;
+    mode_t mode = 0;
+
     debug_print ("stat: [TODO]\n");
 
     if ( (void*) path == NULL )
@@ -1863,7 +1866,9 @@ int stat(const char *path, struct stat *buf)
     }
 
 // Open
-    _fd = (int) open (path, 0, 0);
+
+    _fd = (int) rtl_open(path, flags, mode);
+
     if (_fd<0){
         errno = EBADF;
         return -1;

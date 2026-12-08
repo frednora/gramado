@@ -94,6 +94,9 @@ static int process_file(char *file_name)
     register int nreads = 0;
     register int nwrites = 0;
 
+    int Flags = 0;
+    mode_t Mode = 0;
+
 // Parameters
     if ((void*) file_name == NULL){
         printf ("process_file: Missing file_name parameter\n");
@@ -103,7 +106,9 @@ static int process_file(char *file_name)
 // Open
 // Early pre-ANSI C / 1970s Unix conventions
 
-    fdRead = (int) open((char *) file_name, 0, "a+");
+    //fdRead = (int) rtl_open((char *) file_name, Flags, Mode);
+    fdRead = (int) open((char *) file_name, Flags, Mode);
+
     if (fdRead < 0){
         printf ("process_file: on open()\n");
         goto fail;
@@ -113,6 +118,7 @@ static int process_file(char *file_name)
 // Reading 4KB into a 8KB buffer.
 
     nreads = (int) read(fdRead, buffer, 1024*4);
+
     if (nreads <= 0){
         printf ("cat: File {%d} failed on read()\n", fdRead);
         goto fail;

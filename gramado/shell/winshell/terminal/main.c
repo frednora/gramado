@@ -547,7 +547,8 @@ static int term00_gettid(void)
 // Open PTYM
 static void terminal_initialize_pty(void)
 {
-    ptym_fd = open("/DEV/PTYM", 0, "a+");
+    ptym_fd = rtl_open("/DEV/PTYM", 0, 0);
+
     if (ptym_fd < 0) {
         //printf("terminal: Failed to open PTYM\n");
     } else {
@@ -558,7 +559,8 @@ static void terminal_initialize_pty(void)
 // Open PTYS
 static void terminal_initialize_ptys_for_the_shell(void)
 {
-    ptys_fd = open("/DEV/PTYS", 0, "a+");
+    ptys_fd = rtl_open("/DEV/PTYS", 0, 0);
+
     if (ptys_fd < 0) {
         printf("shell: failed to open PTYS\n");
         exit(1);
@@ -1351,7 +1353,8 @@ static void compareStrings(int fd)
 
     if (gramado_strncmp(prompt, "ptym", 4) == 0)
     {
-        int fd = open("/DEV/PTYM", 0, "a+");
+        int fd = rtl_open("/DEV/PTYM", 0, 0);
+
         printf("open(/DEV/PTYM) returned fd=%d\n", fd);
         write(fd, "Hello PTYM\n", 12);
         goto exit_cmp;
@@ -1360,7 +1363,8 @@ static void compareStrings(int fd)
     char ptys_buffer[64];
     if (gramado_strncmp(prompt, "ptys", 4) == 0)
     {
-        int fd = open("/DEV/PTYS", 0, "a+");
+        int fd = rtl_open("/DEV/PTYS", 0, 0);
+
         printf("open(/DEV/PTYS) returned fd=%d\n", fd);
         memset(ptys_buffer, 0, 64);
         read(fd, ptys_buffer, 64);

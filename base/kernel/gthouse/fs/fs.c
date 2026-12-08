@@ -116,6 +116,11 @@ ssize_t sys_write(int fd, const char *ubuf, size_t count)
 // Probably BUFSIZ (1024 for now) is the limit for this routine.
 // To improve this we need to allocate a bigger buffer 
 // in the file structure.
+
+// A useful mental model is:
+// + flags = how you want to open the file
+// + mode = what permissions a newly created file should get
+
 int 
 sys_open(
     const char *pathname, 

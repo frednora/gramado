@@ -4519,7 +4519,6 @@ __OK:
 //
 
 // Ajusta o ponteiro para depois do tamanho do arquivo.
-// Dependendo do modo.
 // See:
 // https://linux.die.net/man/2/open
 
@@ -4557,32 +4556,27 @@ __OK:
     fp->_w = fp->_fsize;
 
 //
-// mode    #todo
-//
-
-// The file is opened in append mode. 
-// O offset fica no fim do arquivo.
-    if (mode & O_APPEND){
-        debug_print ("do_read_file_from_disk: O_APPEND\n");
-        //fp->_p = fp->_base + s;
-    }
-    if (mode & O_ASYNC){
-        debug_print ("do_read_file_from_disk: O_ASYNC\n");
-    }
-    // Enable the close-on-exec flag for the new file descriptor.
-    // if ( mode & O_CLOEXEC ){ 
-    //     debug_print ("sys_read_file: O_CLOEXEC\n");
-    //}
-    if (mode & O_CREAT){
-        debug_print ("do_read_file_from_disk: O_CREAT\n");
-    }
-
-//
 // flags
 //
 
-// #todo:
-// It depends on the mode?
+
+// O offset fica no fim do arquivo.
+    if (flags & O_APPEND){
+        debug_print ("do_read_file_from_disk: O_APPEND\n");
+        //fp->_p = fp->_base + s;
+    }
+    if (flags & O_ASYNC){
+        debug_print ("do_read_file_from_disk: O_ASYNC\n");
+    }
+    // Enable the close-on-exec flag for the new file descriptor.
+    // if ( flags & O_CLOEXEC ){ 
+    //     debug_print ("sys_read_file: O_CLOEXEC\n");
+    //}
+    if (flags & O_CREAT){
+        debug_print ("do_read_file_from_disk: O_CREAT\n");
+    }
+
+
 
 // #ps:
 // Well when we read a file from the disk,

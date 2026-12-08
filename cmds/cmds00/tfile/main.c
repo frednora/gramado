@@ -19,8 +19,7 @@ int main(int argc, char *argv[])
 
     printf("fsynctst: begin\n");
 
-    fd = open("fsync00.txt", O_CREAT, "w+");
-    // fd = (int) open("fox.txt", 0, "a+");
+    fd = rtl_open("fsync00.txt", O_CREAT, 0);
 
     if (fd < 0){
         printf("open failed\n");

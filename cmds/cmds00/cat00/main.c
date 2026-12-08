@@ -107,7 +107,8 @@ static int process_file(char *file_name)
 // Open
 //
 
-    fdRead = (int) open((char *) file_name, 0, "a+");
+    fdRead = (int) rtl_open((char *) file_name, 0, 0);
+
     if (fdRead < 0){
         printf ("process_file: on open()\n");
         goto fail;

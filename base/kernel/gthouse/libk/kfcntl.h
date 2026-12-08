@@ -33,6 +33,11 @@
 #define F_WRLCK            2	/* exclusive or write lock */
 #define F_UNLCK            3	/* unlock */
 
+
+//
+// flags for sys_open()
+//
+
 // O_ flags.
 // Flags passed in the function open() and fcntl().
 // It came from ring3.

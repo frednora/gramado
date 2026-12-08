@@ -1,5 +1,5 @@
-
 // fcntl.h
+// Created by Fred Nora
 
 #ifndef _FCNTL_H
 #define _FCNTL_H    1
@@ -100,7 +100,10 @@ int posix_fallocate(int fd, off_t offset, off_t len);
 
 int fcntl(int fd, int cmd, ...);
 int openat(int dirfd, const char *pathname, int flags);
-int open(const char *pathname, int flags, mode_t mode);
+
+int rtl_open(const char *pathname, int flags, mode_t mode);
+int open(const char *pathname, int flags, ...);
+
 int creat(const char *pathname, mode_t mode);
 
 

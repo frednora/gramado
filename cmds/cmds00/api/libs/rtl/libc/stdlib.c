@@ -333,18 +333,21 @@ static char *__findenv (const char *name, int *offset)
     register int i=0;
     int fail;
 
-    if ( (void *) name == NULL ){
+    if ((void *) name == NULL){
         printf ("__findenv: name NULL\n");
-        return (char *) 0;
+        return NULL;
     }
 
-    if ( (char **) environ == 0 ){
+    if ((char **) environ == 0){
         printf ("__findenv: environ is 0\n");
-        return (char *) 0;
+        return NULL;
     }
 
 // Tamanho da string do argumento.
-    for (np = name; *np && *np != '='; ++np){ continue; };
+    for (np = name; *np && *np != '='; ++np)
+    { 
+        continue;
+    };
 
     len = (size_t) (np - name);
 
@@ -2108,11 +2111,12 @@ ldiv_t ldiv(long num, long den)
 //This function is specified in POSIX.1-2001. 
 int posix_openpt (int flags)
 {
+    int mode = 0;
     //const char *path = "/dev/ptmx";
 
     debug_print("posix_openpt: [FIXME]\n"); 
 
-    return (int) open("/dev/ptmx", flags, 0);
+    return (int) rtl_open("/dev/ptmx", flags, mode);
 }
 
 //grantpt - grant access to the slave pseudoterminal 
