@@ -955,8 +955,9 @@ void mm_kfree(void *ptr)
 //   Mapping all the static system areas.
 
 // Levels:
-// [1:2:0]
-// [1:2:1]
+// + [1:2:0] mmInitialize(0)
+// + [1:2:1] mmInitialize(1)
+
 int mmInitialize(int phase)
 {
 // Called by I_kmain() in kmain.c.

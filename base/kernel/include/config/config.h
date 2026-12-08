@@ -354,10 +354,12 @@ Standard Linux Runlevels (0-6)
 
 /*
  * Scheduling policies
+ * see: sched.h
  */
 
-#define __SCHED_POLICY_RR    0
+#define __SCHED_POLICY_RR    0                   // Round robin
 #define __SCHED_POLICY_PRIORITY_INTERLEAVING  1  // Queues
+#define __SCHED_POLICY_RT  3                     // Realtime
 // ...
 #define CONFIG_CURRENT_SCHEDULING_POLICY  \
     __SCHED_POLICY_RR

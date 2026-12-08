@@ -25,12 +25,19 @@ extern struct thread_d  *ev_responder_thread;
  * see: config.h
  */
 
+// Round robin
 #define SCHED_POLICY_RR  \
     __SCHED_POLICY_RR
 
 // Queues
 #define SCHED_POLICY_PRIORITY_INTERLEAVING  \
     __SCHED_POLICY_PRIORITY_INTERLEAVING
+
+// Realtime
+#define SCHED_POLICY_RT  \
+    __SCHED_POLICY_RT  
+
+
 
 // ...
 
@@ -63,8 +70,6 @@ struct scheduler_info_d
 extern struct scheduler_info_d  SchedulerInfo;
 
 
-// ==========================================
-
 //
 // == prototypes ============
 //
@@ -76,7 +81,6 @@ struct thread_d *get_next_on_queue_or_the_init_thread(struct thread_d *q);
 struct thread_d *get_ev_responter(void);
 int set_ev_responder(struct thread_d *thread);
 int has_pending_event(struct thread_d *thread);
-
 
 void sched_show_info(void);
 
@@ -103,7 +107,6 @@ void schedi_drop_quantum(struct thread_d *thread);
 // void schedi_check_for_standby(void);
 struct thread_d *schedi_check_for_standby2(void);
 
-
 tid_t get_current_thread(int lapic_info_id);
 void set_current_thread(tid_t tid, int lapic_info_id);
 
@@ -120,7 +123,6 @@ void yield(tid_t tid);
 // sleep
 void sleep_until(tid_t tid, unsigned long ms);
 void sleep(tid_t tid, unsigned long ms);
-
 
 void 
 sched_cut_round(
@@ -148,7 +150,6 @@ tid_t psScheduler(void);
 
 unsigned long sched_count_active_threads(void);
 
-
 void sched_boost_ds_thread(void);
 // Boost quantum for the foreground thread because of an input event
 void sched_boost_foreground_thread(void);
@@ -167,7 +168,7 @@ void sys_yield(tid_t tid);
 // INITIALIZATION
 //
 
-int init_scheduler (unsigned long sched_flags);
+int init_scheduler(unsigned long sched_flags);
 
 #endif    
 

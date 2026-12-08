@@ -616,6 +616,11 @@ int keInitializeIntake(void)
 // OUT: 
 // TRUE or FALSE
 
+// Levels:
+// + [1:3:0] keInitialize(0)
+// + [1:3:1] keInitialize(1)
+// + [1:3:2] keInitialize(2)
+
 int keInitialize(int phase)
 {
 // Called by I_initialize_kernel() in kmain.c.

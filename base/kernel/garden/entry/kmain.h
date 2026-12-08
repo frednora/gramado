@@ -16,6 +16,13 @@ extern unsigned long saved_boot_magic;
 // see: kmain.c
 extern struct admin_utsname_d  kernel_utsname;
 
+//
+// Error codes during the initialization
+//
+
+// #todo:
+// Maybe we can store message strings inside the 
+// ring 0 module and retreive it in the case of panic().
 
 //
 // 1

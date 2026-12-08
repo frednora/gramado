@@ -259,10 +259,11 @@ void welcome_ap_pause(void)
 // Panic during system initialization.
 // Builds one-line message with function+phase and error code.
 // Logs to serial if available, then halts via x_panic().
+
 static void panic_at_init(int error_code, kernel_subsystem_t subsystem_id)
 {
-    char msg[64];
-    const char *funcname = "init";
+    char final_msg[64];
+    char *funcname = "init";
 
     // Record failing subsystem
     // #todo: It will be used in the future.
@@ -325,15 +326,16 @@ static void panic_at_init(int error_code, kernel_subsystem_t subsystem_id)
         break;
     }
 
-    memset(msg, 0, 64);
 
-    // Build final message: "PANIC: <func> Error: 0xXX"
-    ksprintf(msg, "%s Error: 0x%x", funcname, (error_code & 0xFF));
+// Build final message: "PANIC: <func> Error: 0xXX"
+
+    memset(final_msg, 0, 64);
+    ksprintf(final_msg, "%s Error: 0x%x", funcname, (error_code & 0xFF));
 
     // Serial log first (if available)
     if (Initialization.is_serial_log_initialized == TRUE) 
     {
-        PROGRESS(msg);
+        PROGRESS(final_msg);
         PROGRESS("\n");
     }
 
@@ -341,7 +343,7 @@ static void panic_at_init(int error_code, kernel_subsystem_t subsystem_id)
     // If network stack is ready, send packet
 
     // Last call: framebuffer panic worker (hangs system)
-    x_panic(msg);
+    x_panic(final_msg);
 }
 
 
@@ -734,7 +736,10 @@ static void earlyinit_OutputSupport(void)
 // We don't have any print support for now.
 // But here is the moment when we initialize the
 // serial debug support.
-// [1:1]
+
+// Level:
+// + [1:1]   earlyinit()
+
 static int earlyinit(void)
 {
 // Starting the counter.
@@ -981,7 +986,15 @@ static int __test_initialize_ap_processor(int target_hw_apic_id)
     return 0;
 }
 
-// [1:4]: Arch init
+
+// #bugbug
+// If we are initializing SMP here, maybe
+// keInitialize is using some structure before 
+// it has been initialized.
+
+// Level:
+// + [1:4]   archinit()
+
 static int archinit(void)
 {
     int ProcessorType = -1;
@@ -1109,7 +1122,10 @@ fail:
     return FALSE;
 }
 
-// [1:5]: Decive init
+
+// Level:
+// + [1:5]   deviceinit()
+
 static int deviceinit(void)
 {
 
@@ -1178,7 +1194,9 @@ static int deviceinit(void)
     return TRUE;  // OK
 }
 
-// [1:6]: Late init
+// Level:
+// + [1:6]   lateinit()
+
 static int lateinit(void)
 {
     int Status = FALSE;
@@ -1316,15 +1334,15 @@ fail:
 // ==================================
 // This is the sequence of functions called by this function.
 // Levels:
-// + [1]   earlyinit()
-// + [2:0] mmInitialize(0)
-// + [2:1] mmInitialize(1)
-// + [3:0] keInitialize(0)
-// + [3:1] keInitialize(1)
-// + [3:2] keInitialize(2)
-// + [4]   archinit()
-// + [5]   deviceinit()
-// + [6]   lateinit()
+// + [1:1]   earlyinit()
+// + [1:2:0] mmInitialize(0)
+// + [1:2:1] mmInitialize(1)
+// + [1:3:0] keInitialize(0)
+// + [1:3:1] keInitialize(1)
+// + [1:3:2] keInitialize(2)
+// + [1:4]   archinit()
+// + [1:5]   deviceinit()
+// + [1:6]   lateinit()
 // ==================================
 
 // IN:

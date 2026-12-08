@@ -27,14 +27,19 @@
 // see: sched.h
 struct scheduler_info_d  SchedulerInfo;
 
+//
+// Queues
+// See the queues in lapic_info[] structure
+//
+
 // Normal priorities
-//static struct thread_d  *p1q;  // Lower
-//static struct thread_d  *p2q;
-//static struct thread_d  *p3q;
+// p1q;  // Lower
+// p2q;
+// p3q;
 // System priorities
-//static struct thread_d  *p4q;
-//static struct thread_d  *p5q;
-//static struct thread_d  *p6q;  // Higher
+// p4q;
+// p5q;
+// p6q;  // Higher
 
 // ----------------------------------------
 // Event responter thread
