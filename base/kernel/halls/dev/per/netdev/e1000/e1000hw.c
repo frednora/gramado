@@ -58,8 +58,8 @@ static int
 __e1000hw_ISR_imp (
     struct intel_nic_info_d *dev );
 
-// NIC device handler.
-static void DeviceInterface_e1000(void);
+// NIC device handler
+static int DeviceInterface_e1000(void);
 
 static uint32_t 
 __E1000ReadCommand ( 
@@ -195,8 +195,7 @@ __E1000ReadEEPROM (
     if (d->has_eeprom == TRUE){
         __E1000WriteCommand( d, 0x14, 1 | (addr << 8) );
 
-        // #bugbug
-        // #hang
+        // #bugbug: Hang?
         while (( (data = (uint32_t) __E1000ReadCommand ( d, 0x14)) & 0x10 ) != 0x10 )
         {
         };
@@ -205,8 +204,7 @@ __E1000ReadEEPROM (
     } else if (d->has_eeprom == FALSE){
         __E1000WriteCommand ( d, 0x14, 1 | (addr << 2) );
 
-        //#bugbug
-        //#obs: loop
+        //#bugbug: Hang?
         while (( (data = (uint32_t) __E1000ReadCommand(d, 0x14)) & 0x01 ) != 0x01 )
         {
         };
@@ -249,11 +247,11 @@ __E1000AllocCont (
 // ============
 // va
     va = (unsigned long) kmalloc((size_t) amount);
-    *virt = va;
+    *virt = va;  // Return virtual value
     if (*virt == 0){
         panic("__E1000AllocCont: va allocation\n");
     }
-    memset ( va, 0, amount );
+    memset(va, 0, amount);
     //#debug
     //printk("va=%x\n",va);
 
@@ -262,10 +260,9 @@ __E1000AllocCont (
 // ps: Using the kernel page directory.
 // see: 
 
-    pa = 
-        (unsigned long) virtual_to_physical (
-                            va, 
-                            gKernelPML4Address ); 
+    pa = (unsigned long) virtual_to_physical (
+            va, gKernelPML4Address ); 
+
     if (pa == 0){
         panic ("__E1000AllocCont: [FAIL] pa\n");
     }
@@ -276,6 +273,7 @@ __E1000AllocCont (
     // printk("pa=%x\n",pa);
     // while(1){}
 
+// Return physical value
     return (unsigned long) pa;
 }
 
@@ -376,7 +374,6 @@ static void __e1000_linkup(struct intel_nic_info_d *d)
     if (d->magic != 1234)
         return;
 
-
 // CTRL - Device Control Register
 // 0x40 = bit 6 = SLU
 
@@ -400,7 +397,6 @@ static void __e1000_linkdown(struct intel_nic_info_d *d)
         return;
     if (d->magic != 1234)
         return;
-
 
 // CTRL - Device Control Register
 // 0x40 = bit 6 = SLU
@@ -441,7 +437,6 @@ static void __e1000_handle_link_down(struct intel_nic_info_d *d)
     printk("__e1000_handle_link_down: Link is DOWN\n");
 
     __e1000_linkdown(d);
-
 
 // #todo:
 // We can do some system notification now
@@ -860,7 +855,6 @@ static int __e1000_reset_controller(struct intel_nic_info_d *d)
         __E1000WriteCommand ( d, 0x5200 + (i * 4), 0 );
     };
 
-
     __initialize_tx_support(d);
     __initialize_rx_support(d);
 
@@ -952,7 +946,7 @@ __mapping_nic1_device_address(
 {
 // OUT: 0=ok | -1=fail
 // see: paging.c
-    return (int) mm_map_2mb_region_in_pd0(pa,va);
+    return (int) mm_map_2mb_region_in_pd0(pa, va);
 }
 
 // Action after the transmission event
@@ -1445,10 +1439,10 @@ fail:
 
 // Interrupt handler
 // #todo: Implement the return value.
-static void DeviceInterface_e1000(void)
+static int DeviceInterface_e1000(void)
 {
-    int rv = -1;
     struct intel_nic_info_d *target_dev;  // Local
+    int rv = -1;
 
     // Time in ticks
     gE1000InputTime = (unsigned long) get_ticks();
@@ -1460,10 +1454,11 @@ static void DeviceInterface_e1000(void)
 // and this structure represents only an Intel device.
 
     target_dev = currentNIC;
+
     if ((void*) target_dev == NULL)
-        return;
+        goto fail;
     if (target_dev->magic != 1234)
-        return;
+        goto fail;
     target_dev->input_time = (unsigned long) gE1000InputTime;
 
     rv = (int) __e1000hw_ISR_imp(target_dev);
@@ -1471,7 +1466,10 @@ static void DeviceInterface_e1000(void)
     // #todo
     // Maybe we can handle the rv here.
 
-    return;
+    return (int) rv;
+
+fail:
+    return (int) -1;
 }
 
 /*
@@ -1498,7 +1496,10 @@ irq_E1000(void)
     }
 
     // Call the handler
-    DeviceInterface_e1000();
+    int Status = DeviceInterface_e1000();
+    if (Status < 0){
+        // 
+    }
 
 ExitIRQ:
 
@@ -1744,8 +1745,9 @@ DDINIT_e1000 (
 // #bugbug: 
 // >> Isso é um improviso. Ainda falta criar rotinas melhores.
 
-// This is the desired virtual address.
+// This is the desired virtual address for E1000 Intel NIC device.
 // See: x64gva.h
+
     virt_address = (unsigned long) NIC_INTEL_E1000_VA;
 
     int map_status = -1;
@@ -1765,8 +1767,8 @@ DDINIT_e1000 (
         (unsigned char *) virt_address;
 // #bugbug 64bit address
 // #todo: Do we need to change this name?
-    unsigned long *base_address32 = 
-        (unsigned long *) virt_address; 
+    //unsigned long *base_address32 = 
+        //(unsigned long *) virt_address; 
 
 //
 // == NIC =========================
@@ -1776,6 +1778,7 @@ DDINIT_e1000 (
 // see: e1000hw.h
 
     struct intel_nic_info_d *nic;
+
     nic = (void *) kmalloc( sizeof(struct intel_nic_info_d) );
     if ((void *) nic ==  NULL){
         panic("DDINIT_e1000: nic\n");
@@ -1929,6 +1932,7 @@ DDINIT_e1000 (
 
 // This structure is initialized
     nic->initialized = TRUE;
+
 // Let's save the pointer for the current nic
     currentNIC = nic;
 
