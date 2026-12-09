@@ -102,18 +102,6 @@ static void __e1000_handle_link_down(struct intel_nic_info_d *d);
 
 // =====================
 
-// Return pointer to NIC's MAC address
-unsigned char *e1000hw_get_mac_address(struct intel_nic_info_d *dev)
-{
-    if ((void*) dev == NULL)
-        return NULL;
-    if (dev->magic != 1234)
-        return NULL;
-
-    return (unsigned char *) dev->mac_address;
-}
-
-
 void e1000hw_show_info(void)
 {
     printk("e1000 NIC info:\n");
@@ -141,6 +129,17 @@ void e1000hw_show_info(void)
         e1000_tx_counter, e1000_rx_counter );
 
 // ...
+}
+
+// Return pointer to NIC's MAC address
+unsigned char *e1000hw_get_mac_address(struct intel_nic_info_d *dev)
+{
+    if ((void*) dev == NULL)
+        return NULL;
+    if (dev->magic != 1234)
+        return NULL;
+
+    return (unsigned char *) dev->mac_address;
 }
 
 // Read from memory mapped register
@@ -1582,6 +1581,9 @@ DDINIT_e1000 (
     unsigned short tmp16=0;
     uint32_t Val=0;
 
+    int ValidIntelVendor = FALSE;
+    int ValidIntelDevice = FALSE;
+
     // #debug
     PROGRESS ("DDINIT_e1000:\n");
     printk   ("DDINIT_e1000:\n");
@@ -1616,9 +1618,6 @@ DDINIT_e1000 (
     // #debug
     printk("Vendor=%x | Device=%x \n", Vendor, Device );
 
-    int ValidIntelVendor = FALSE;
-    int ValidIntelDevice = FALSE;
-
 // ---------
 // Valid vendor
     if (Vendor == 0x8086)
@@ -1627,25 +1626,30 @@ DDINIT_e1000 (
 // ---------
 // Valid device
 
+    switch (Device){
+    
     // 82540EM
-    if (Device == 0x100E)
-        ValidIntelDevice = TRUE;
-    if (Device == 0x1015)
-        ValidIntelDevice = TRUE;
+    case 0x100E:  ValidIntelDevice = TRUE;  break;
+    case 0x1015:  ValidIntelDevice = TRUE;  break;
 
     // 82543GC
-    if (Device == 0x1001)
-        ValidIntelDevice = TRUE;
-    if (Device == 0x1004)
-        ValidIntelDevice = TRUE;
+    case 0x1001:  ValidIntelDevice = TRUE;  break;
+    case 0x1004:  ValidIntelDevice = TRUE;  break;
 
     // 82545EM
-    if (Device == 0x100f)
-        ValidIntelDevice = TRUE;
-    if (Device == 0x1011)
-        ValidIntelDevice = TRUE;
+    case 0x100F:  ValidIntelDevice = TRUE;  break;
+    case 0x1011:  ValidIntelDevice = TRUE;  break;
 
+    // ...
+
+    default:
+        ValidIntelDevice = FALSE;
+        break;
+    };
+
+    
 // ---------
+
     if (ValidIntelVendor != TRUE)
         panic("DDINIT_e1000: Invalid vendor\n");
     if (ValidIntelDevice != TRUE)

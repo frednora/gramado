@@ -89,14 +89,10 @@ The receive descriptor count has fallen below a configured low threshold
 
 // =====================================================================
 
-
-
-
 #define TDESC_STA_DD    0x01  // Indicates hardware done with descriptor
 #define TDESC_CMD_EOP   0x01  // Indicates end of packet
 #define TDESC_CMD_IFCS  0x02  // Insert frame checksum (FCS)
 #define TDESC_CMD_RS    0x08  // Requests status report
-
 
 // ----------------------------------------------------
 // Registers offsets:
@@ -389,9 +385,9 @@ extern struct intel_nic_info_d  *currentNIC;
 // == Prototypes ========
 //
 
-unsigned char *e1000hw_get_mac_address(struct intel_nic_info_d *dev);
-
 void e1000hw_show_info(void);
+
+unsigned char *e1000hw_get_mac_address(struct intel_nic_info_d *dev);
 
 int
 e1000hw_send(
