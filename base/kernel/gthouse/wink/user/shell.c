@@ -107,19 +107,19 @@ Loop:
 // Minimal ring 0 thread example
 static void __setup_minimal_ring0_thread(void)
 {
+    pid_t current_pid = 0;
     unsigned long stack_base = (unsigned long) kmalloc(4096);
-    unsigned long entry_point = 
-        (unsigned long) &__EarlyRing0IdleThread;
+    unsigned long entry_point = (unsigned long) &__EarlyRing0IdleThread;
+
+    printk("__setup_minimal_ring0_thread:\n");
 
 // #ps
 // Maybe it's mandatory to use the current PID,
 // or we can cause some problem with the address space of the thread.
-    pid_t current_pid = (pid_t) get_current_pid();
+    current_pid = (pid_t) get_current_pid();
     if (current_pid < 0 || current_pid >= PROCESS_COUNT_MAX) {
         panic("Failed to get current PID");
     }
-
-    printk("__setup_minimal_ring0_thread:\n");
 
     struct thread_d *t = 
         create_thread (

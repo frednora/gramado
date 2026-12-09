@@ -719,19 +719,19 @@ static unsigned long __thread_switch(int lapic_info_id)
     // Do preempt
     } else if (CurrentThread->runningCount >= CurrentThread->quantum){
 
-
         // #preempt
         // The context is already saved,
         // we can process something before planing the next thread.
-        __tsOnFinishedExecuting(CurrentThread);
 
+        __tsOnFinishedExecuting(CurrentThread);
 
         // Is it a ring 0 thread?
         // #debug
         // The ring 0 thread is running untill this moment.
         // #test: 
         // It means that the timer was able to save and restore ring 0 threads.
-        if (CurrentThread->cpl == 0)
+
+        if (CurrentThread->cpl == RING0)
         {
             //CurrentThread->next = InitThread;  //#hack
             //lapic_info[__lapic_info_id].current_tid = (tid_t) psScheduler();

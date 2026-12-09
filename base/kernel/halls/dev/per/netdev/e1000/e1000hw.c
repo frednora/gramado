@@ -1708,14 +1708,9 @@ DDINIT_e1000 (
     pci_device->BAR5 = 
         (unsigned long) pci_ReadPCIConfigAddr( bus, dev, fun, 0x24 );
 
-// IRQ
-
-// irq
-    pci_device->irq_line = 
-        (uint8_t) pciConfigReadByte( bus, dev, fun, 0x3C );
-// Those letters.
-    pci_device->irq_pin = 
-        (uint8_t) pciConfigReadByte( bus, dev, fun, 0x3D ); 
+// IRQ line and IRQ pin (those letters).
+    pci_device->irq_line = (uint8_t) pciConfigReadByte(bus, dev, fun, 0x3C);
+    pci_device->irq_pin  = (uint8_t) pciConfigReadByte(bus, dev, fun, 0x3D);
 
 // PCI-X Register Access Split?
 
@@ -1778,67 +1773,67 @@ DDINIT_e1000 (
 // == NIC =========================
 //
 
-// Creating the NIC structure for the Intel device.
+// Creating the NIC structure. Valid only for the Intel device.
 // see: e1000hw.h
 
-    struct intel_nic_info_d *nic;
+    struct intel_nic_info_d *intel_nic;
 
-    nic = (void *) kmalloc( sizeof(struct intel_nic_info_d) );
-    if ((void *) nic ==  NULL){
-        panic("DDINIT_e1000: nic\n");
+    intel_nic = (void *) kmalloc( sizeof(struct intel_nic_info_d) );
+    if ((void *) intel_nic ==  NULL){
+        panic("DDINIT_e1000: intel_nic\n");
     }
-    nic->used = TRUE;
-    nic->magic = 1234;
-    nic->initialized = FALSE;
-    nic->busy = FALSE;
+    intel_nic->used = TRUE;
+    intel_nic->magic = 1234;
+    intel_nic->initialized = FALSE;
+    intel_nic->busy = FALSE;
 
-    // #todo: We can check against the values from the PCI and 
-    // set this field up.
-    nic->chip_family = E1000_CHIP_UNKNOWN;
+    // #todo: 
+    // We can check against the values from the PCI and set this field up.
+    intel_nic->chip_family = E1000_CHIP_UNKNOWN;
 
-    nic->link_state = 0;
-    nic->speed = 0;
-    nic->duplex = 0;
+    intel_nic->link_state = 0;
+    intel_nic->speed = 0;
+    intel_nic->duplex = 0;
 
-    nic->pci = (struct pci_device_d *) pci_device;
+    intel_nic->pci = (struct pci_device_d *) pci_device;
 
-    nic->interrupt_count = 0;
+    intel_nic->interrupt_count = 0;
     // We will check it later
-    nic->irq_line = (unsigned char) pci_device->irq_line;
-    nic->irq_pin  = (unsigned char) pci_device->irq_pin;
+    intel_nic->irq_line = (unsigned char) pci_device->irq_line;
+    intel_nic->irq_pin  = (unsigned char) pci_device->irq_pin;
 
-    nic->input_time = 0;
-    nic->output_time = 0;
+    intel_nic->input_time = 0;
+    intel_nic->output_time = 0;
 
 // The base address for the registers
-    nic->registers_base_address = (unsigned long) &base_address[0];
+    intel_nic->registers_base_address = (unsigned long) &base_address[0];
 
-    nic->use_io = FALSE;
-    //nic->io_base = ?;  // i/o base port.
+    intel_nic->use_io = FALSE;
+    // intel_nic->io_base = ?;  // i/o base port.
 
 //
 // Get info
 //
 
 // We still don't know if we have eeprom
-    nic->has_eeprom = FALSE;
+    intel_nic->has_eeprom = FALSE;
 
-    nic->mac_address[0] = 0;
-    nic->mac_address[1] = 0;
-    nic->mac_address[2] = 0;
-    nic->mac_address[3] = 0;
-    nic->mac_address[4] = 0;
-    nic->mac_address[5] = 0;
+    intel_nic->mac_address[0] = 0;
+    intel_nic->mac_address[1] = 0;
+    intel_nic->mac_address[2] = 0;
+    intel_nic->mac_address[3] = 0;
+    intel_nic->mac_address[4] = 0;
+    intel_nic->mac_address[5] = 0;
 
 // Let's try to discover reading the status field!
     for ( i=0; 
-          i < 1000 && !nic->has_eeprom; 
+          i < 1000 && !intel_nic->has_eeprom; 
           ++i ) 
     {
-        Val = (uint32_t) __E1000ReadCommand(nic, 0x14);
+        Val = (uint32_t) __E1000ReadCommand(intel_nic, 0x14);
         // We have? Yes!
-        if ( (Val & 0x10) == 0x10 ){
-            nic->has_eeprom = TRUE; 
+        if ((Val & 0x10) == 0x10){
+            intel_nic->has_eeprom = TRUE; 
         }
     };
 
@@ -1849,31 +1844,34 @@ DDINIT_e1000 (
     
 // We can use the EEPROM!
 // Get info inside the eeprom memory
-    if (nic->has_eeprom == TRUE) {
+    if (intel_nic->has_eeprom == TRUE) {
 
-        tmp = __E1000ReadEEPROM (nic, 0);
-        nic->mac_address[0] = (uint8_t)(tmp & 0xFF);
-        nic->mac_address[1] = (uint8_t)(tmp >> 8);
+        tmp = __E1000ReadEEPROM(intel_nic, 0);
+        intel_nic->mac_address[0] = (uint8_t)(tmp & 0xFF);
+        intel_nic->mac_address[1] = (uint8_t)(tmp >> 8);
 
-        tmp = __E1000ReadEEPROM (nic, 1);
-        nic->mac_address[2] = (uint8_t)(tmp & 0xFF);
-        nic->mac_address[3] = (uint8_t)(tmp >> 8);
+        tmp = __E1000ReadEEPROM(intel_nic, 1);
+        intel_nic->mac_address[2] = (uint8_t)(tmp & 0xFF);
+        intel_nic->mac_address[3] = (uint8_t)(tmp >> 8);
 
-        tmp = __E1000ReadEEPROM (nic, 2);
-        nic->mac_address[4] = (uint8_t)(tmp & 0xFF);
-        nic->mac_address[5] = (uint8_t)(tmp >> 8);
+        tmp = __E1000ReadEEPROM(intel_nic, 2);
+        intel_nic->mac_address[4] = (uint8_t)(tmp & 0xFF);
+        intel_nic->mac_address[5] = (uint8_t)(tmp >> 8);
 
-// We can't use the EEPROM :(
+// We can't use the EEPROM.
 // Get info inside the registers.
 // MAC - Get the mac address directly in the registers.
 // One byte each per time.
-    } else if (nic->has_eeprom == FALSE){
-        nic->mac_address[0] = (uint8_t) base_address[ 0x5400 +0 ];
-        nic->mac_address[1] = (uint8_t) base_address[ 0x5400 +1 ];
-        nic->mac_address[2] = (uint8_t) base_address[ 0x5400 +2 ];
-        nic->mac_address[3] = (uint8_t) base_address[ 0x5400 +3 ];
-        nic->mac_address[4] = (uint8_t) base_address[ 0x5400 +4 ];
-        nic->mac_address[5] = (uint8_t) base_address[ 0x5400 +5 ];
+
+    } else if (intel_nic->has_eeprom == FALSE){
+
+        intel_nic->mac_address[0] = (uint8_t) base_address[ 0x5400 +0 ];
+        intel_nic->mac_address[1] = (uint8_t) base_address[ 0x5400 +1 ];
+        intel_nic->mac_address[2] = (uint8_t) base_address[ 0x5400 +2 ];
+        intel_nic->mac_address[3] = (uint8_t) base_address[ 0x5400 +3 ];
+        intel_nic->mac_address[4] = (uint8_t) base_address[ 0x5400 +4 ];
+        intel_nic->mac_address[5] = (uint8_t) base_address[ 0x5400 +5 ];
+
     }
 
 // BUS Mastering.
@@ -1924,21 +1922,21 @@ DDINIT_e1000 (
     __e1000_setup_irq(irq_line);
 
 // Saving in the Intel NIC structure
-    nic->irq_line = (unsigned char) pci_device->irq_line;
-    nic->irq_pin  = (unsigned char) pci_device->irq_pin;
+    intel_nic->irq_line = (unsigned char) pci_device->irq_line;
+    intel_nic->irq_pin  = (unsigned char) pci_device->irq_pin;
 
 //
 // Reset the controller
 //
 
-// Actually we are only initializing with our preferences.
-    __e1000_reset_controller(nic);
+// Actually we are only initializing with our preferences
+    __e1000_reset_controller(intel_nic);
 
 // This structure is initialized
-    nic->initialized = TRUE;
+    intel_nic->initialized = TRUE;
 
 // Let's save the pointer for the current nic
-    currentNIC = nic;
+    currentNIC = intel_nic;
 
 // Global flag
     e1000_initialized = TRUE;

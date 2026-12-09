@@ -77,15 +77,19 @@ __spawn_enter_kernelmode(
     // #debug
     //printk("EntryPoint:  %x \n",EntryPoint);
     //printk("RING0_RSP: %x \n",RING0_RSP);
-    //refresh_screen();
     //while(1){}
+
+    if (CONFIG_ALLOW_RING0_THREAD_SPAWN == 1)
+    {
+        debug_print("__spawn_enter_kernelmode: spawn RING0\n");
+        printk     ("__spawn_enter_kernelmode: spawn RING0 \n");
+    }
 
     if (CONFIG_ALLOW_RING0_THREAD_SPAWN != 1)
     {
-        debug_print("__spawn_enter_kernelmode: RING0\n");
-        panic      ("__spawn_enter_kernelmode: RING0 not supported yet\n");
+        debug_print("__spawn_enter_kernelmode: spawn RING0\n");
+        panic      ("__spawn_enter_kernelmode: spawn RING0 not supported yet\n");
     }
-
 
     if (eoi == TRUE)
     {

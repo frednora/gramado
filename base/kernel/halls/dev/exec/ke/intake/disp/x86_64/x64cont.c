@@ -11,6 +11,7 @@
 
 
 // Global size of the last stack frame.
+// #bugbug: For what core?
 int gszLastStackFrame=5;
 
 // globals.
@@ -235,13 +236,19 @@ void arch_save_context(int lapic_info_id)
     t->previous_cpl = (unsigned int) (__tmp_cpl & 3);
 
 //
-// Not allowed for now.
-// It only can be called from the same mode.
+// The cpl when the thread was interrupted needs to be 
+// the same of the moment of its creation.
+// Maybe in the future, a thread can be interrupted during
+// its ring 0 phase, even when it is a ring 3 thread.
 //
 
     if (t->previous_cpl != t->cpl)
     {
-        panic("arch_save_context: t->previous_cpl != t->cpl\n");
+        printk("arch_save_context: t->previous_cpl != t->cpl\n");
+        printk("TID={%d}\n",        t->tid);
+        printk("previous_cpl %d\n", t->previous_cpl);
+        printk("cpl %d\n",          t->cpl);
+        panic("arch_save_context: hang");
     }
 
 // Ja temos o valor do current process nesse momento?
@@ -259,35 +266,45 @@ void arch_save_context(int lapic_info_id)
         panic("arch_save_context: Invalid t->previous_cpl\n");
     }
 
+// -- ring 0 threads ----
 // It doesn't run ring 0 threads yet.
 // That’s why ring 0 threads aren’t fully supported yet: 
 // the code explicitly refuses to save them.
-
 
     if (t->previous_cpl == 0)
     {
         if (CONFIG_ALLOW_RING0_CONTEXT_SAVE == 1)
         {
             //panic("arch_save_context: cpl 0 #test\n");
-            //printk("step %d\n", t->step);
+            printk("arch_save_context: step %d\n", t->step);
         }
         if (CONFIG_ALLOW_RING0_CONTEXT_SAVE != 1){
             panic("arch_save_context: t->previous_cpl 0\n");
         }
+
         // #todo: Maybe here we need to introduce the idea of previous mode.
         t->transition_counter.to_supervisor++;
 
         // #ps: We are also doing this in hw1.asm
         gszLastStackFrame = 3;
     }
+
+// -- ring 1 threads ----
+
     if (t->previous_cpl == 1){
         panic("arch_save_context: t->previous_cpl 1\n");
     }
+
+// -- ring 2 threads ----
+
     if (t->previous_cpl == 2){
         panic("arch_save_context: t->previous_cpl 2\n");
     }
+
+// -- ring 3 threads ----
 // It means that a thread that was running in ring3, 
 // was interrupted and had its context saved by this routine.
+
     if (t->previous_cpl == 3)
     {
 
@@ -454,23 +471,37 @@ void arch_restore_context(int lapic_info_id)
     }
 */
 
+// -- ring 0 threads ----
 // Transition counter
+
     if (t->cpl == 0)
     {
+        if (CONFIG_ALLOW_RING0_CONTEXT_RESTORE == 1)
+        {
+            //panic("arch_restore_context: cpl 0 #test\n");
+            printk("arch_restore_context: step %d\n", t->step);
+        }
+
         if (CONFIG_ALLOW_RING0_CONTEXT_RESTORE != 1){
             panic ("arch_restore_context: t->cpl 0\n");
         }
         // #todo: Maybe here we need to introduce the idea of previous mode.
         t->transition_counter.to_supervisor++;
     }
+
+// -- ring 1 threads ----
 // Transition counter
     if (t->cpl == 1){
        panic ("arch_restore_context: t->cpl 1\n");
     }
+
+// -- ring 2 threads ----
 // Transition counter
     if (t->cpl == 2){
        panic ("arch_restore_context: t->cpl 2\n");
     }
+
+// -- ring 3 threads ----
 // Transition counter
     if (t->cpl == 3){
         // #todo: Maybe here we need to introduce the idea of previous mode.
