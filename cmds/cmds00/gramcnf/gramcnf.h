@@ -23,6 +23,8 @@
 // used by lexer and parser
 #include "include/object.h"
 
+#include "emit.h"
+
 //
 // Core
 //

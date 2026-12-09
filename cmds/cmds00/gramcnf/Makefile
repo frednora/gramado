@@ -52,7 +52,7 @@ LIBCOBJ = ../api/libs/rtl/obj
 # Objects
 myObjects = crt0.o rtl.o \
 ctype.o stdlib.o stdio.o string.o strtol.o unistd.o termios.o ioctl.o fcntl.o \
-globals.o lexer.o parser.o vm.o tree.o run.o \
+globals.o emit.o lexer.o parser.o vm.o tree.o run.o \
 main.o    
 
 
@@ -66,7 +66,11 @@ main.o:
 
 all-c:
 
+
+	gcc -c emit.c -I $(LIBC) $(CFLAGS) -o emit.o
+
 # core/
+
 	gcc -c core/lexer.c   -I $(LIBC) $(CFLAGS) -o lexer.o
 	gcc -c core/parser.c  -I $(LIBC) $(CFLAGS) -o parser.o
 	gcc -c core/vm.c      -I $(LIBC) $(CFLAGS) -o vm.o

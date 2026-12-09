@@ -107,9 +107,6 @@ unsigned long functionList[FUNCTION_COUNT_MAX];
 int peekSymbol=0;
 int peekChar=0;
 
-char function_main_buffer[512];
-char save_symbol[32];
-
 
 //
 // -- Private: Prototypes --------
@@ -140,36 +137,13 @@ static int parse_while(int token);
 //static int parse_number(int olen);
 // Expression
 static unsigned long parse_expression(int token);
-// Emit
-static void emit_label(void);
-static void emit_function(void);
 
 static int parser_box(int last_token, int dump_output);
 static int __parserInit(void);
 
-
 //
-// -------------------------------------
+// ===========================================================
 //
-
-static void emit_label(void)
-{
-    strcat (TEXT,";[LABEL]\n");
-    strcat (TEXT,"segment .text\n");
-    strcat (TEXT,"_");
-    strcat (TEXT,save_symbol);
-    strcat (TEXT,":\n");
-}
-
-static void emit_function(void)
-{
-    strcat (TEXT,";[FUNCTION] (\n");
-    strcat (TEXT,"segment .text \n");
-    strcat (TEXT,"_");
-    strcat (TEXT,save_symbol);
-    strcat (TEXT,":\n");
-}
-
 
 static int parse_function(int token)
 {
@@ -177,15 +151,11 @@ static int parse_function(int token)
     int running = 1;
     int State = 1;
 
-//#ifdef PARSER_FUNCTION_VERBOSE
-	//debug
 	//printf("parse_function: Initializing ...\n");
-//#endif
 
-// Se entramos errado.
+    // Wrong token
     if (token != TK_IDENTIFIER){
-        printf ("parse_function: Can't initialize function statement\n");
-        exit(1);
+        printf ("parse_function: Wrong token\n");  exit(1);
     }
 
 // #bugbug: We don't need this IF statemente here.
@@ -281,7 +251,7 @@ static int parse_function(int token)
                 };
                 break;
 
-            // Default State.
+            // Default State
             default:
                 printf("parse_function: default statement\n");
                 exit(1);
@@ -315,9 +285,13 @@ static int __parse_box_keyword(int token)
 
 static int parse_meta(int token)
 {
-
-// Object
     struct object_d *o;
+
+    // Wrong token
+    if (token != TK_TYPE){
+        printf ("parse_meta: Wrong token\n");  exit(1);
+    }
+
     o = (struct object_d *) malloc( sizeof(struct object_d) );
     if ((void*) o == NULL){
         printf("parse_meta: o\n");  
@@ -325,7 +299,6 @@ static int parse_meta(int token)
     }
     o->opcode = OP_META_TYPE;
     vm_push(o);
-
 
     return 0;
 }
@@ -351,9 +324,9 @@ static int parse_name(int token)
     //debug
     //printf("parse_asm: Initializing ...\n");
 
-// Se entramos errado.
+    // Wrong token
     if (token != TK_KEYWORD){
-        printf ("parse_name: token error\n");  exit(1);
+        printf ("parse_name: Wrong token\n");  exit(1);
     }
     if (token == TK_KEYWORD){
         // printf("parse_name: TK_KEYWORD={%s} in line %d\n", 
@@ -474,12 +447,11 @@ static int parse_content(int token)
     int State = 1;
     int inside = 0;
 
-    //debug
     //printf("[CONTENT]\n");
 
-// Se entramos errado.
+    // Wrong token
     if (token != TK_KEYWORD){
-        printf ("parse_content: token error\n");  exit(1);
+        printf ("parse_content: Wrong token\n");  exit(1);
     }
     if (token == TK_KEYWORD){
         // printf("parse_content: TK_KEYWORD={%s} in line %d\n", 
@@ -606,12 +578,13 @@ error0:
 
 static int parse_print(int token)
 {
-    if (token != TK_KEYWORD || keyword_found != KWPRINT) {
-        printf("parse_print: wrong token\n");
-        exit(1);
+    if (token != TK_KEYWORD || keyword_found != KWPRINT)
+    {
+        printf("parse_print: Wrong token or kw\n");  exit(1);
     }
 
     int c = yylex();
+
     if (c != TK_SEPARATOR || gramado_strncmp(real_token_buffer, "(", 1) != 0) {
         printf("parse_print: expected '('\n");
         exit(1);
@@ -675,6 +648,11 @@ static int parse_if(int token)
     int If_Result = -1;
     unsigned long Exp_Result=0;
 
+    // Wrong token
+    if (token != TK_KEYWORD){
+        printf ("parse_if: Wrong token\n");  exit(1);
+    }
+
     printf("todo: parse_if in line %d\n", LexerInfo.current_line );
 
 // #todo
@@ -685,6 +663,7 @@ static int parse_if(int token)
 // Pega o próximo que deve ser um (.
 
     c = yylex();
+
     if (c != TK_SEPARATOR){
         printf ("parse_if separator missed\n");  exit(1);
     }
@@ -820,22 +799,20 @@ static int parse_number(int olen)
 };
 */
 
-
 // var_stmt → "var" Symbol "=" expression ";"
 static int parse_var(int token)
 {
     int c = 0;
 
     // Must start with keyword 'var'
-    if ( token != TK_TYPE || 
-         keyword_found != KWVAR) 
+    if (token != TK_TYPE || keyword_found != KWVAR) 
     {
-        printf("parse_var: wrong token\n");
-        exit(1);
+        printf("parse_var: wrong token or kw\n");  exit(1);
     }
 
     // Next: identifier (variable name)
     c = yylex();
+
     if (c != TK_IDENTIFIER) {
         printf("parse_var: expected identifier\n");
         exit(1);
@@ -1000,11 +977,10 @@ static int parse_return(int token, int *return_value)
     // #debug
     //printf ("parse_return:\n");
 
-    // It's not a return statement
-    if ( token != TK_KEYWORD || keyword_found != KWRETURN )
+    // Wrong token or kw
+    if (token != TK_KEYWORD || keyword_found != KWRETURN)
     {
-        printf ("parse_return: It's not a return statement\n");
-        exit(1);
+        printf("parse_return: Wrong token or kw\n");  exit(1);
     }
 
 // #obs:
@@ -1321,11 +1297,13 @@ done:
 
 static int parse_exit(int token)
 {
+    struct object_d *o;
     int c = 0;
 
-    if (token != TK_KEYWORD || keyword_found != KWEXIT) {
-        printf("parse_exit: token error\n");
-        exit(1);
+    // Wrong token or kw
+    if (token != TK_KEYWORD || keyword_found != KWEXIT)
+    {
+        printf("parse_exit: Wrong token or kw\n");  exit(1);
     }
 
     // #debug
@@ -1334,15 +1312,12 @@ static int parse_exit(int token)
     // Signal to stop parsing
     //running = 0;
 
-    // Emit assembly or marker
-    strcat(TEXT, ";[EXIT]\n");
-    strcat(TEXT, "  ; program requested exit\n");
+    emit_exit();
 
 //
 // Object
 //
 
-    struct object_d *o;
     o = (struct object_d *) malloc( sizeof(struct object_d) );
     if ((void*) o == NULL){
         printf("parse_exit: o\n");  
@@ -1389,9 +1364,10 @@ static int parse_break(int token)
 {
     int c = 0;
 
-    if (token != TK_KEYWORD || keyword_found != KWBREAK) {
-        printf("parse_break: token error\n");
-        exit(1);
+    // Wrong token or kw
+    if (token != TK_KEYWORD || keyword_found != KWBREAK)
+    {
+        printf("parse_break: Wrong token or kw\n");  exit(1);
     }
 
     // printf("parse_break: break statement at line %d\n", LexerInfo.current_line );
@@ -1399,9 +1375,7 @@ static int parse_break(int token)
     // Signal to stop parsing
     //running = 0;
 
-    // Emit assembly or marker
-    strcat(TEXT, ";[BREAK]\n");
-    strcat(TEXT, "  ; program requested break\n");
+    emit_break();
 
 
 //
@@ -1441,23 +1415,24 @@ static int parse_break(int token)
     return TK_SEPARATOR;
 }
 
-
-
-// Parse 'sizeof' statement.
+// Parse 'sizeof' statement
 static unsigned long parse_sizeof(int token)
 {
     unsigned long Result=0;
-    int c = token;
+    int c=0;
     int State = 1;
     int running = 1;
 
-    if (c != TK_KEYWORD){
-        printf("parse_sizeof: fail");  exit(1);
+    // Wrong token
+    if (token != TK_KEYWORD)
+    {
+        printf("parse_sizeof: Wrong token\n");  exit(1);
     }
  
     while (running)
     {
         c = yylex(); 
+
         again:
         switch (State)
         {
@@ -1531,12 +1506,18 @@ done:
     return (unsigned long) Result;
 }
 
-// Parse while statement.
+// Parse while statement
 static int parse_while(int token)
 {
     int c=0;
     int While_Result = -1;
     unsigned long Exp_Result=0;
+
+    // Wrong token
+    if (token != TK_KEYWORD)
+    {
+        printf("parse_while: Wrong token\n");  exit(1);
+    }
 
     printf("todo: parse_while in line %d\n", LexerInfo.current_line );
 
@@ -1552,7 +1533,12 @@ static int parse_while(int token)
 
 // Testando chamar uma análise de expressão 
 // dentro do statement de while.
-    Exp_Result = parse_expression ( c );
+// #ps: Normally we need to accept an expression 
+// that is not inside the parentesys. In this case
+// the token is not a separator. 
+
+    Exp_Result = parse_expression(c);
+
     While_Result = (int) Exp_Result;
 
 // '{'
@@ -2149,16 +2135,6 @@ expression_exit:
     return (unsigned long) Result;
 }
 
-// Generate content for the output file.
-void concat_into_outfile(void)
-{
-
-// Incluindo no arquivo de output os segmentos.
-    strcat ( outfile, TEXT );
-    strcat ( outfile, DATA );
-    strcat ( outfile, BSS );
-}
-
 // parser_box() ends when it sees ] (end of box body).
 static int parser_box(int last_token, int dump_output)
 {
@@ -2225,13 +2201,10 @@ static int parser_box(int last_token, int dump_output)
 //
 
     if (last_token != TK_TYPE){
-        printf("parser_box: expected TK_TYPE\n");
-        exit(1);
+        printf("parser_box: expected TK_TYPE\n");  exit(1);
     }
-
     if (type_found != TBOX){
-        printf("parser_box: expected TBOX\n");
-        exit(1);
+        printf("parser_box: expected TBOX\n");  exit(1);
     }
 
 //
@@ -2277,16 +2250,16 @@ static int parser_box(int last_token, int dump_output)
         // ...
 
         // The 4 States:
-        // >> 1: keyword, modifier, type, metatag, separator
+        // >> 1: modifier, type, separator, keyword 
         // >> 2: identifier
         // >> 3: keyword
         // >> 4: separator. Only ';'
+
         switch (State)
         {
             // ---------------------------------------
             // # State 1: 
-            // Modifier, type or separator,
-            // [TODO]= tipo e enum
+            // >> 1: modifier, type, separator, keyword
             case 1:
                 switch (token)
                 {
@@ -2302,11 +2275,13 @@ static int parser_box(int last_token, int dump_output)
                         //goto again;
                         break;
 
-                    // TYPE
+                    // TYPE: (box, meta)
                     // >>> peekChar=) significa marcação de tipagem.
                     // >>> peekSymbol=symbol  significa declaração de variável ou função.
                     case TK_TYPE:
                         id[ID_TYPE] = type_found;
+
+                        // box
                         if (type_found == TBOX)
                         {
                             // printf ("box: Line %d\n", LexerInfo.current_line );
@@ -2321,6 +2296,7 @@ static int parser_box(int last_token, int dump_output)
                             vm_push(box_obj);
                         }
 
+                        // meta
                         if (type_found == TMETA)
                         {
                             // printf ("meta: Line %d\n", LexerInfo.current_line );
@@ -2332,12 +2308,16 @@ static int parser_box(int last_token, int dump_output)
                         State=2;
                         break;
 
+                    
+                    // Separator: '(', ')', '{', '}', ']', ';'
                     // #bugbug
                     // e se o arquivo começar com um separador, 
                     // então teremos problema.
+
                     case TK_SEPARATOR:
                         //printf("State1: TK_SEPARATOR={%s} line %d\n", real_token_buffer, LexerInfo.current_line );
-                        // ( função
+
+                        // '('
                         if ( gramado_strncmp( (char *) real_token_buffer, "(", 1 ) == 0  )
                         {
                             printf("[PAR] line %d\n", LexerInfo.current_line );
@@ -2345,14 +2325,30 @@ static int parser_box(int last_token, int dump_output)
                             //#test
                             //peekChar = c;
                             //tentando mandar alguma coisa para o arquivo de output 
-                            //pra ter o que salvar, pra construir o assembly file;	
+                            //pra ter o que salvar, pra construir o assembly file;
+                            // #todo: We need a worker in emit.c for this.	
                             // strcat( outfile,"\n segment .text \n");
-                            strcat( outfile,"_");
-                            strcat( outfile,save_symbol);
-                            strcat( outfile,":\n");
+                            strcat( outfile, "_");
+                            strcat( outfile, save_symbol);
+                            strcat( outfile, ":\n");
                             //recomeçar a lista. 
                             //#bugbug desconsiderando o modificador.
                             State=1;
+                            break;
+                        }
+
+                        // ')'
+                        if ( gramado_strncmp( (char *) real_token_buffer, ")", 1 ) == 0  )
+                        {
+                            if (parentheses_inside > 0)
+                            {
+                                //printf("[/PAR] line %d\n", LexerInfo.current_line );
+                                parentheses_inside--;
+                                State = 1;
+                                break;
+                            }
+                            printf("Unexpected ) separator in line %d\n", 
+                                LexerInfo.current_line );
                             break;
                         }
 
@@ -2366,6 +2362,25 @@ static int parser_box(int last_token, int dump_output)
                             // Isso vai para o 1 onde procura-se por modificadores e tipos,
                             // mas se estivermos com o corpo da função aberto ele avançará para o próximo state.
                             State = 1;
+                            break;
+                        }
+
+                        // '}'
+                        // Fechando UM corpo de função. 
+                        // Curly bracket
+                        if ( gramado_strncmp( (char *) real_token_buffer, "}", 1 ) == 0  )
+                        {
+                            //printf ("[/BRACE] line %d\n", LexerInfo.current_line);
+                            if (braces_inside > 0)
+                            {
+                                braces_inside--;
+                                State = 1;
+                                break;
+                            }
+                            // '}' was found without entering in '{'.
+                            printf("Unexpected } separator in line %d\n", 
+                                LexerInfo.current_line );
+
                             break;
                         }
 
@@ -2387,48 +2402,19 @@ static int parser_box(int last_token, int dump_output)
                                 }
                                 break;
                             }
-                            // #bugbug
-                            // ')' found without entering with a '('.
+                            printf("Unexpected ] separator in line %d\n", 
+                                LexerInfo.current_line );
+                            break;
                         }
 
-                        // ')'
-                        // Fechando UM parênteses, provavelmente sem nada dentro.
-                        if ( gramado_strncmp( (char *) real_token_buffer, ")", 1 ) == 0  )
-                        {
-                            if (parentheses_inside > 0)
-                            {
-                                //printf("[/PAR] line %d\n", LexerInfo.current_line );
-                                parentheses_inside--;
-                                State = 1;
-                                break;
-                            }
-                            // #bugbug
-                            // ')' found without entering with a '('.
-                        }
-
-                        // '}'
-                        // Fechando UM corpo de função. 
-                        // Curly bracket
-                        if ( gramado_strncmp( (char *) real_token_buffer, "}", 1 ) == 0  )
-                        {
-                            //printf ("[/BRACE] line %d\n", LexerInfo.current_line);
-                            if (braces_inside > 0)
-                            {
-                                braces_inside--;
-                                State = 1;
-                                break;
-                            }
-                            // #bugbug
-                            // '}' found without entering with a '{'.
-                        }
-
+                        // ';'
                         if ( gramado_strncmp( (char *) real_token_buffer, ";", 1 ) == 0  )
                         {
                             //printf(" ; separator found!\n");
                             State=1;
-                            // Break here?
-                            // break;
+                            break;
                         }
+
                         break;
 
                     //#bugbug
@@ -2444,24 +2430,29 @@ static int parser_box(int last_token, int dump_output)
 					//loga após vamos reiniciar o running mas sem pegarmos o próximo token.
 					//poderíamos realizar um ungetchar, mas não testamos isso direito.
 					
-					//Pode ser que não encontramos um token válido no início do documento.
+					// Pode ser que não encontramos um 
+                    // token válido no início do documento.
+                    // #todo:
+                    // We need to rething this 'default' case here.
 
                     default:
 
-					    //se estamos dentro do parênteses e não encontramos nenhum case acima.
+					    // se estamos dentro do parênteses e 
+                        // não encontramos nenhum case acima.
 					    if (parentheses_inside > 0){
 						    State++;
 						    goto again;
 					    }
-					    //se estamos dentro de uma chave e não encontramos nenhum case acima.
+					    // se estamos dentro de uma chave e 
+                        // não encontramos nenhum case acima.
 				        if (braces_inside > 0){
 						    State++;
 						    goto again;
 					    }
-					    //se os braces acabaram então foram consumidos os braces de 
-					    //dentro do corpo da função e brace que fecha o corpo da função;
-					    //temos que dar a função por encerrada e temos que ir
-					    //para um state que tenha definição de função ou terminar.
+					    // se os braces acabaram então foram consumidos os braces de 
+					    // dentro do corpo da função e brace que fecha o corpo da função;
+					    // temos que dar a função por encerrada e temos que ir
+					    // para um state que tenha definição de função ou terminar.
 					    if (braces_inside == 0){
 							goto debug_output;
 						}
@@ -2471,9 +2462,9 @@ static int parser_box(int last_token, int dump_output)
                             goto debug_output; 
                         }
 					    //printf("State1: default error\n");
-						printf ("State1: default. MODIFIER,  TYPE or SEPARATOR expected on line %d \n", 
+						printf ("State1: default. MODIFIER, TYPE or SEPARATOR expected on line %d \n", 
 						    LexerInfo.current_line );
-                        printf (">>>token={%d}\n",token);
+                        printf (">>>token={%d}\n", token);
                         exit(1);
                         break;
                 }
@@ -2596,7 +2587,6 @@ static int parser_box(int last_token, int dump_output)
                             if ( gramado_strncmp( (char *) real_token_buffer, "[", 1 ) == 0  )
                             {
                                 //printf ("box start:\n");
-                                //while(1){}
                                 square_brackets_inside++;
                                 //emit_function();
                                 State=1;
@@ -2660,10 +2650,9 @@ static int parser_box(int last_token, int dump_output)
                             // ou finalizamos um corpo.
                             if ( gramado_strncmp( (char *) real_token_buffer, ";", 1 ) == 0  )
                             {
-//#ifdef PARSER_VERBOSE
-	//					        printf ("State2: SEP={%s} line %d\n", 
-	//							    real_token_buffer, LexerInfo.current_line );
-//#endif
+
+                                //printf ("State2: SEP={%s} line %d\n", 
+                                //real_token_buffer, LexerInfo.current_line );
 
 								//tentando mandar alguma coisa para o arquivo de output 
 								//pra ter o que salvar, pra construir o assembly file;	
@@ -3132,6 +3121,7 @@ int parser_loop(int dump_output)
         // Get a token from lexer
         Token = yylex();
 
+        // EOF
         if (Token == TK_EOF)
         {
             o = (struct object_d *) malloc( sizeof(struct object_d) );
@@ -3145,14 +3135,15 @@ int parser_loop(int dump_output)
         }
 
         // The 4 States:
-        // >> 1: keyword, modifier, type, metatag, separator
+        // >> 1: modifier, type, separator, keyword,
         // >> 2: identifier
         // >> 3: keyword
         // >> 4: separator. Only ';'
+
         switch (State)
         {
 
-            // >> 1: keyword, modifier, type, metatag, separator
+            // >> 1: modifier, type, separator, keyword,
             case 1:
                 switch (Token)
                 {
@@ -3298,11 +3289,13 @@ int parser_loop(int dump_output)
 done:
 // --------------------------------
 // Dump output file?
+// Save the content of the output file into a buffer.
+
     if (dump_output){
-        // Save the content of the output file into a buffer.
         concat_into_outfile();
     }
     return 0;
+
 fail:
     return (int) -1;
 }
@@ -3325,10 +3318,11 @@ static int __parserInit(void)
     string_size=0;
     meta_stage=0;
 
-    for ( i=0; i<ID_MAX; i++ )       { id[i] = 0;          };
-    for ( i=0; i<CONSTANT_MAX; i++ ) { constant[i] = 0;    };
-    for ( i=0; i<8; i++ )            { return_info[i] = 0; };
-    for ( i=0; i<STACK_COUNT_MAX; i++ ) { 
+    for (i=0; i<ID_MAX; i++)       { id[i] = 0;          };
+    for (i=0; i<CONSTANT_MAX; i++) { constant[i] = 0;    };
+    for (i=0; i<8; i++)            { return_info[i] = 0; };
+    for (i=0; i<STACK_COUNT_MAX; i++) 
+    { 
         stack[i] = 0;
     };
     //...

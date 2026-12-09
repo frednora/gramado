@@ -1,6 +1,4 @@
-//====================================================
 // shell2.bin - Minimal STDIN/STDOUT Shell for Gramado OS
-//====================================================
 
 #include <types.h>
 #include <stdio.h>
@@ -8,7 +6,6 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <rtl/gramado.h>
-
 #include <sys/wait.h>
 
 //#include "shell.h"
@@ -21,19 +18,9 @@ static int __fd_stdout = -1;
 static int __fd_stderr = -1;
 
 
-
 static void process_run_command(const char *cmdline, int use_pipes);
-
 static void do_create_stuff(void);
 
-// ====================================================
-
-//====================================================
-// Globals
-//====================================================
-
-//static char prompt[256];
-//static int  prompt_pos = 0;
 
 //====================================================
 // Reset prompt buffer
@@ -340,9 +327,11 @@ int main(int argc, char *argv[])
     __fd_stdout = STDOUT_FILENO;
     __fd_stderr = STDERR_FILENO;
 
-    printf ("shell2.bin: Hello world!\n");
-    //printf ("table size: %d\n", getdtablesize());
+    // printf ("shell2.bin: Hello world!\n");
+    // printf ("table size: %d\n", getdtablesize());
+
     reset_prompt();
     shell_worker();
-    return 0;
+
+    return EXIT_SUCCESS;
 }

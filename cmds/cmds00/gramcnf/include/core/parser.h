@@ -44,7 +44,6 @@ extern unsigned long functionList[FUNCTION_COUNT_MAX];
 extern int peekSymbol;
 extern int peekChar; 
  
-extern char function_main_buffer[512];
 
 // Item da expressão matemática.
 struct exp_item_d
