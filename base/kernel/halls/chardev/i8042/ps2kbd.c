@@ -87,15 +87,10 @@ irq1_KEYBOARD (void)
 
 // Hardware interrupts (keyboard, mouse, NIC, ...).
 
-    if (gszLastStackFrame == 3){
-        lapic_info[0].irql = IRQL_IRQ_KERNEL; //#bugbug: We need the cpu id.
+// #bugbug: Always ring 3
+// #bugbug: We need the cpu id.
 
-    } else if (gszLastStackFrame == 5){
-        lapic_info[0].irql = IRQL_IRQ_USER; //#bugbug: We need the cpu id.
-
-    } else {
-        panic("irq1_KEYBOARD: gszLastStackFrame\n");
-    }
+    lapic_info[0].irql = IRQL_IRQ_USER;
 
 
 // #todo:

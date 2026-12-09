@@ -10,10 +10,6 @@
 #include <kernel.h>
 
 
-// Global size of the last stack frame.
-// #bugbug: For what core?
-int gszLastStackFrame=5;
-
 // globals.
 // Context:
 // Variáveis para salvar o contexto para x86_64.
@@ -284,9 +280,6 @@ void arch_save_context(int lapic_info_id)
 
         // #todo: Maybe here we need to introduce the idea of previous mode.
         t->transition_counter.to_supervisor++;
-
-        // #ps: We are also doing this in hw1.asm
-        gszLastStackFrame = 3;
     }
 
 // -- ring 1 threads ----
@@ -314,9 +307,6 @@ void arch_save_context(int lapic_info_id)
         // supervisor mode.
         // #todo: Maybe here we need to introduce the idea of previous mode.
         t->transition_counter.to_supervisor++;  // (save path)  
-
-        // #ps: We are also doing this in hw1.asm
-        gszLastStackFrame = 5;
     }
 
 // rflags

@@ -161,47 +161,21 @@ Dump GDT entries for 0x8 and 0x10. Confirm:
 // Error code: The #GP error code will tell you 
 // which selector caused the fault (0x08, 0x10, etc.).
 
-    if (gszLastStackFrame == 5){
-
     asm volatile ( 
-        " movq $0, %%rax  \n" 
+        " movq $0, %%rax   \n" 
         " mov $0x10, %%ax  \n"
-        " mov %%ax, %%ds  \n" 
-        " mov %%ax, %%es  \n" 
-        " mov %%ax, %%fs  \n" 
-        " mov %%ax, %%gs  \n"
-        " mov %%ax, %%ss  \n"  // kernel data selector
-        " movq %0, %%rax  \n"  // entry
-        " movq %1, %%rsp  \n"  // rsp0
-        " movq $0, %%rbp  \n" 
-        " pushq $0x10     \n"  // Stack frame: SS ring 0
-        " pushq %%rsp     \n"  // Stack frame: RSP ring 0
-        " pushq $0x0202   \n"  // Stack frame: RFLAGS
-        " pushq $0x8      \n"  // Stack frame: CS
-        " pushq %%rax     \n"  // Stack frame: RIP
-        " iretq           \n" :: "D"(EntryPoint), "S"(RING0_RSP) );
-
-    } else if (gszLastStackFrame == 3){
-
-    asm volatile ( 
-        " movq $0, %%rax  \n" 
-        " mov $0x10, %%ax  \n"
-        " mov %%ax, %%ds  \n" 
-        " mov %%ax, %%es  \n" 
-        " mov %%ax, %%fs  \n" 
-        " mov %%ax, %%gs  \n"
-        " mov %%ax, %%ss  \n"  // kernel data selector
-        " movq %0, %%rax  \n"  // entry
-        " movq %1, %%rsp  \n"  // rsp0
-        " movq $0, %%rbp  \n" 
-        " pushq $0x0202   \n"  // Stack frame: RFLAGS
-        " pushq $0x8      \n"  // Stack frame: CS
-        " pushq %%rax     \n"  // Stack frame: RIP
-        " iretq           \n" :: "D"(EntryPoint), "S"(RING0_RSP) );
-
-    } else {
-        panic ("__spawn_enter_kernelmode: gszLastStackFrame\n");
-    }
+        " mov %%ax, %%ds   \n" 
+        " mov %%ax, %%es   \n" 
+        " mov %%ax, %%fs   \n" 
+        " mov %%ax, %%gs   \n"
+        " mov %%ax, %%ss   \n"  // kernel data selector
+        " movq %0, %%rax   \n"  // entry
+        " movq %1, %%rsp   \n"  // rsp0
+        " movq $0, %%rbp   \n" 
+        " pushq $0x0202    \n"  // Stack frame: RFLAGS
+        " pushq $0x8       \n"  // Stack frame: CS
+        " pushq %%rax      \n"  // Stack frame: RIP
+        " iretq            \n" :: "D"(EntryPoint), "S"(RING0_RSP) );
 
 // Paranoia
     PROGRESS("__spawn_enter_kernelmode: -- iretq fail ----\n");
@@ -237,12 +211,6 @@ __spawn_enter_usermode(
             local_apic_eoi_00();  // This one is valid for all the cores.
             //local_apic_eoi(0);  // BSP
         }
-    }
-
-// #test
-// If the last thread was a ring 0 thread
-    if (gszLastStackFrame == 3){
-        panic ("__spawn_enter_usermode: gszLastStackFrame\n");
     }
 
 // Running normal thread in ring 3

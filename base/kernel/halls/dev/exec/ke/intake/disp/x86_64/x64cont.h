@@ -2,11 +2,9 @@
 // x86_64 context support.
 // Created by fred Nora.
 
-#ifndef __X64COUNT_H
-#define __X64COUNT_H    1
+#ifndef __x86_64_X64COUNT_H
+#define __x86_64_X64COUNT_H    1
 
-// Global size of the last stack frame.
-extern int gszLastStackFrame;
 
 // #todo
 // functions to 'save' and 'restore' context.

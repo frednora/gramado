@@ -411,14 +411,7 @@ static void __dispatch_current(int lapic_info_id)
         die();
     }
 
-
-    // #test: The last frame was 3 and the next thread is ring 3
-    // Good. It means that we are trying to restore a ring 3 thread
-    // right after a ring 0 thread consumed all its quatum.
-    //if (gszLastStackFrame == 3 && TargetThread->cpl == 3)
-    //{
-    //    panic("break point\n");
-    //}
+    // ...
 }
 
 

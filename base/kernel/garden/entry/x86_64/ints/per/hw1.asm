@@ -135,17 +135,6 @@ hw_reboot:
 ;   EOI is expected in irq0_release (hw2.asm).
 ;================================
 
-extern _gszLastStackFrame
-
-; _gszLastStackFrame is needed.
-; We need to know how many elements was poped in the last
-; timer interrupt.
-;This dual strategy ensures you never mismatch:
-; Ring 0 → Ring 0 resumes: 3 elements.
-; Ring 3 → Ring 3 resumes: 5 elements.
-; Ring 0 → Ring 3 switch: push 5 from the new thread’s context.
-; Ring 3 → Ring 0 switch: push 3 from the new thread’s context.
-
 ; Error codes: 
 ; PIT IRQ has no error code, but remember to handle exceptions 
 ; that push an error code (GP, PF, DF) with a variant entry stub.
@@ -213,7 +202,6 @@ PeripheralHall_irq0:
 ; ------------------------------------------------
 ; Stackframe for ring 0 has only 3 elements
 .R0Thread:
-    mov qword [_gszLastStackFrame], 3  ; 3 elements
     mov qword [_contextRSP], rsp   ; save current kernel stack pointer
     xor rax, rax 
     mov ax, ss
@@ -225,7 +213,6 @@ PeripheralHall_irq0:
 ; Stack frame for ring 3 has 5 elements
 .R3Thread:
     pop rax
-    mov qword [_gszLastStackFrame], 5  ; 5 elements
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
     jmp .AfterStackFrame
@@ -390,7 +377,6 @@ PeripheralHall_irq1:
     xor rax, rax 
     mov ax, ss
     mov qword [_contextSS], rax     ; save kernel stack segment
-    ;mov qword [_gszLastStackFrame], 3  ; 3 elements
     pop rax
     jmp .AfterStackFrame
 
@@ -400,7 +386,6 @@ PeripheralHall_irq1:
     pop rax
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
-    ;mov qword [_gszLastStackFrame], 5  ; 5 elements
     jmp .AfterStackFrame
 
 ; ------------------------------------------------
@@ -1418,7 +1403,6 @@ PeripheralHall_irq12:
     xor rax, rax 
     mov ax, ss
     mov qword [_contextSS], rax     ; save kernel stack segment
-    ;mov qword [_gszLastStackFrame], 3  ; 3 elements
     pop rax
     jmp .AfterStackFrame
 
@@ -1428,7 +1412,6 @@ PeripheralHall_irq12:
     pop rax
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
-    ;mov qword [_gszLastStackFrame], 5  ; 5 elements
     jmp .AfterStackFrame
 
 ; ------------------------------------------------

@@ -104,15 +104,11 @@ irq12_MOUSE (void)
 
 // Hardware interrupts (keyboard, mouse, NIC, ...).
 
-    if (gszLastStackFrame == 3){
-        lapic_info[0].irql = IRQL_IRQ_KERNEL; //#bugbug: We need the cpu id.
+// #bugbug: Always ring 3
+// #bugbug: We need the cpu id.
 
-    } else if (gszLastStackFrame == 5){
-        lapic_info[0].irql = IRQL_IRQ_USER; //#bugbug: We need the cpu id.
+    lapic_info[0].irql = IRQL_IRQ_USER;
 
-    } else {
-        panic("irq12_MOUSE: gszLastStackFrame\n");
-    }
 
 // #todo:
 // Actually it needs to be a pluggable callback. Like a filter.

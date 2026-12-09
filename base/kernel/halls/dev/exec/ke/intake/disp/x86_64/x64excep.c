@@ -293,19 +293,6 @@ void x64excep_all_exceptions(unsigned long number)
         lapic_info[0].irql = IRQL_UNDEFINED;
     }
 
-
-/*
-// #todo
-// The size of last saved stack frame.
-// #ps: It is not accurate.
-
-    if (gszLastStackFrame == 3){
-    } else if (gszLastStackFrame == 5){
-    } else {
-    }
-
-*/
-
     // irql
     printk("irql: %d\n", lapic_info[0].irql);
 

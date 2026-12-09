@@ -179,17 +179,6 @@ __doRing3Callback:
 ; -------------------------------------
 
 
-extern _gszLastStackFrame
-
-; _gszLastStackFrame is needed.
-; We need to know how many elements was poped in the last
-; timer interrupt.
-;This dual strategy ensures you never mismatch:
-; Ring 0 → Ring 0 resumes: 3 elements.
-; Ring 3 → Ring 3 resumes: 5 elements.
-; Ring 0 → Ring 3 switch: push 5 from the new thread’s context.
-; Ring 3 → Ring 0 switch: push 3 from the new thread’s context.
-
 ; -------------------------------------
 ; Irq0 release.
 ; Timer interrupt.
@@ -291,8 +280,7 @@ irq0_release:
     cmp rax, 3
     je .restore_user_mode      ; It is a ring 3 thread
 
-    ; #bugbug
-    ; We need a panic here.
+    ; #bugbug: We need a panic here
     jmp .InvalidThread
 
 ; ------------------------------------------------
@@ -300,33 +288,8 @@ irq0_release:
 ; Stackframe for ring 0 has only 3 elements.
 .restore_kernel_mode:
 
-; rule: If the last thread had 5 elements ... 
-; we resume the next thread using 5 elements ... 
-; even if the next thread is in ring 0.
-
-    ; #test (caution)
-    ; The last was 3 but now its 5
-    mov eax, dword [_gszLastStackFrame]
-    cmp eax, 5
-    je .ajust5
-    ;je .debugBreakpoint
-
     ; Stack frame for ring 0 with 3 elements, 
     ; because the last thread was ring 0.
-    push qword [_contextRFLAGS]  ; rflags
-    push qword [_contextCS]      ; cs
-    push qword [_contextRIP]     ; rip
-    jmp .stackframe_done
-
-.ajust5:
-    ; We need to push the extra elements for ring 0.
-    ; It's because the last thread was ring 3 and 
-    ; we need to restore the stack frame.
-    
-    ; Stack frame for ring 0, ajusted to 5 elements 
-    ; because the last thread was ring 3.
-    push qword [_contextSS]  ;r0
-    push qword [_contextRSP] ;r0
     push qword [_contextRFLAGS]  ; rflags
     push qword [_contextCS]      ; cs
     push qword [_contextRIP]     ; rip
@@ -336,20 +299,6 @@ irq0_release:
 ; Stack frame. (all double)
 ; Stack frame for ring 3 has 5 elements.
 .restore_user_mode:
-
-    ; #test  (caution)
-    ; If the last thread had 3 elements ... 
-    ; And we are trying to resume a ring 3 thread with 5 elements ...
-    ; #ps: ring 3 always has 5 elements.
-    ; It's not a problem because the timer interrupt 
-    ; is the moment where the stack come back to the normal state.
-    ; Remember. The stack was initiated with the spawn 
-    ; or with the iretq.
-    ; #important: It means that at this moment we are 
-    ; initializing the stack.
-    ; mov eax, dword [_gszLastStackFrame]
-    ; cmp eax, 3
-    ; je .debugBreakpoint
 
     ; Stack frame for ring 3 has 5 elements.
     push qword [_contextSS]      ; ss
