@@ -3870,7 +3870,7 @@ int fs_print_process_cwd(pid_t pid)
     if ((void *) p == NULL){
         panic ("fs_print_process_cwd: p\n");
     }else{
-        if ( p->used != 1 || p->magic != 1234 ){
+        if ( p->used != TRUE || p->magic != 1234 ){
             panic ("fs_print_process_cwd: validation\n");
         }
 

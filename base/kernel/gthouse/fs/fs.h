@@ -387,8 +387,9 @@ unsigned long sys_get_file_size(const char *path);
 
 int sys_sleep_if_socket_is_empty(int fd);
 
-
-void sys_pwd(void);
+// #todo
+// This syscall has not service number yet.
+size_t sys_getcwd(unsigned long ubuf, size_t buffer_size);
 
 
 //
@@ -420,7 +421,7 @@ sys_write_file_to_disk (
 int sys_create_empty_file(const char *file_name);
 int sys_create_empty_directory(const char *dir_name);
 
-void sys_cd_command ( const char *string );
+void sys_cd_command(const char *string);
 
 int fsInitialize(void);
 

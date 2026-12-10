@@ -1325,12 +1325,17 @@ struct te_d *create_and_initialize_process_object(void)
     new_process->Image = (unsigned long) FLOWERTHREAD_BASE;
 
 // cwd
-    for (i=0; i<WORKINGDIRECTORY_STRING_MAX; i++){
+// #todo:
+// Using root for now.
+// But we need to get it from the father's.
+    for (i=0; i<WORKINGDIRECTORY_STRING_MAX; i++)
+    {
         new_process->cwd.path[i] = 0;
     }
-    new_process->cwd.cwd_string_size = WORKINGDIRECTORY_STRING_MAX;
+    new_process->cwd.path[0] = '/';
+    new_process->cwd.path[1] = 0;
+    new_process->cwd.cwd_string_size = 1;
     new_process->cwd.initialized = TRUE;
-
 
     new_process->used = TRUE;
     new_process->magic = 1234;

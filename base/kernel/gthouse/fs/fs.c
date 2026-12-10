@@ -739,29 +739,75 @@ fail:
     return (int) -1;
 }
 
-// sys_pwd -  Service 170.
+
 // #todo
-// When this syscall is useful.
-// Actually we need to create a ring 3 terminal command 
-// for this.
-// This syscall is valid only when 
-// the plain is print in the raw screen using the 
-// kernel console.
-void sys_pwd(void)
+// This syscall has not service number yet.
+size_t sys_getcwd(unsigned long ubuf, size_t buffer_size)
 {
-    pid_t current_process = -1;
+// #todo
+// This is a work in progress.
+// Not tested yet.
 
-    // Get PID for the current process for a given core.
-    // IN: core id
+    struct te_d *p;  // Process structure
+    pid_t currentPID = -1;
+    size_t StringSize;
 
-    current_process = (pid_t) get_current_process(0);
+    int i;
+    unsigned char *dummy_src = "/dummy";
+    unsigned char *src;
+    unsigned char *dst = (unsigned char *) ubuf;
 
-    if ( current_process < 0 || current_process >= PROCESS_COUNT_MAX )
+
+// #todo
+// We need better validations here
+
+    if (ubuf == 0)
+        return (size_t) -EINVAL;
+    if (buffer_size <= 0)
+        return (size_t) -EINVAL;
+
+// Get PID for the current process for a given core.
+// IN: core id
+    currentPID = (pid_t) get_current_process(0);
+
+    if (currentPID < 0 || currentPID >= PROCESS_COUNT_MAX)
     {
-        printk ("sys_pwd: [FAIL] current_process\n");
-        return;
+        printk ("sys_getcwd: [FAIL] currentPID\n");
+        goto fail;
     }
-    fs_print_process_cwd (current_process);
+
+    p = (struct te_d *) teList[currentPID];
+
+    if ((void *) p == NULL)
+        goto fail;
+    if (p->used != TRUE || p->magic != 1234){
+        printk("sys_getcwd: validation\n");
+        goto fail;
+    }
+
+// #todo: The buffer is small
+    StringSize = p->cwd.cwd_string_size;
+    if (StringSize >= buffer_size)
+        return (size_t) -EINVAL;
+
+// Copy
+
+    src = p->cwd.path;
+    for (i=0; i<StringSize; i++)
+        dst[i] = src[i]; 
+
+    // src = dummy_src;
+    // size_t siz2 = sizeof(dummy_src);
+    // for (i=0; i<siz2; i++)
+        // dst[i] = src[i]; 
+
+    // printk("R0 %s\n", src);
+    // printk("R0 %s\n", dst);
+
+    return (size_t) StringSize;
+
+fail:
+    return 0;  // Nothing was copied
 }
 
 // Wrapper

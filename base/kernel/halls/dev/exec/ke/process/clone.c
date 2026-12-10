@@ -843,7 +843,7 @@ copy_process00(
     //x64mm_load_pml4_table( kernel_mm_data.pml4_pa );
 
 // Worker
-// See: process.c
+// See: te.c
 
     child_process = (struct te_d *) create_and_initialize_process_object();
 

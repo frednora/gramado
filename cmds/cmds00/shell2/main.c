@@ -23,6 +23,7 @@ static int __fd_stderr = -1;
 static void do_create_stuff(void);
 static void do_mem(void);
 static void do_show_version(void);
+static void do_pwd(void);
 
 static void reset_prompt(void);
 static void process_run_command(const char *cmdline, int use_pipes);
@@ -116,6 +117,24 @@ static void do_show_version(void)
 
     printf("\n");
 }
+
+static void do_pwd(void)
+{
+    char buf[64];
+    const size_t BufferSize = 64;
+    unsigned long Status;
+
+    printf("do_pwd()\n");
+
+    memset(buf, 0, BufferSize);
+
+// Service 190 - Get the cwd string for the current process.
+    Status = sc80(190, buf, BufferSize, 0);
+
+    printf("Status = %lu\n", Status);
+    printf("cwd={%s}\n", buf);
+}
+
 
 //====================================================
 // Reset prompt buffer
@@ -357,6 +376,11 @@ static void process_command(void)
     else if (strcmp(argv[0], "ver") == 0)
     {
         do_show_version();
+        return;
+    }
+    else if (strcmp(argv[0], "pwd") == 0)
+    {
+        do_pwd();
         return;
     }
     else {

@@ -1138,24 +1138,17 @@ void *sci0 (
     }
 
 // 164~169: free
+// #todo: Maybe we can reserv them for socket-networking stuff
 
-// ----------------
 
-// 170 - sys_pwd() (Print Working Directory)
-// command 'pwd'.
-// Cada processo tem seu proprio pwd.
-// Essa rotina mostra o pathname usado pelo processo.
-// See: fs.c
-// #test
-// Isso é um teste. Essa chamada não precisa disso.
-    if (number == SCI0_PWD)
-    {
-        if (is_superuser() == TRUE)
-        {
-            debug_print("sci0: [SCI_PWD] Yes, I'm the super user\n");
-            printk     ("sci0: [SCI_PWD] Yes, I'm the super user\n");
-        }
-        sys_pwd();
+// 170 - Print Working Directory
+// #deprecated: It makes no sense calling the kernel to 
+// print the path. The process needs to get this information 
+// and print the data using the terminal.
+// #bugbug: We need to delete the functions in ring 3 
+// that are still calling it.
+
+    if (number == SCI0_PWD){
         return NULL;
     }
 
@@ -1250,8 +1243,15 @@ void *sci0 (
 
 // 185~189: Reserved for memory support
 
-//----------
-// 190~199: free
+// ----------
+// 190 -  Get cwd string
+// IN: ubuf, buffer size.
+    if (number == 190)
+    {
+        return (void *) sys_getcwd(arg2, arg3);
+    }
+
+// 191~199: free
 
 //----------
 // 200~209: free
