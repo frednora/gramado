@@ -8,6 +8,8 @@
 #include <rtl/gramado.h>
 #include <sys/wait.h>
 
+#include <sys/utsname.h>
+
 //#include "shell.h"
 
 
@@ -18,9 +20,102 @@ static int __fd_stdout = -1;
 static int __fd_stderr = -1;
 
 
-static void process_run_command(const char *cmdline, int use_pipes);
 static void do_create_stuff(void);
+static void do_mem(void);
+static void do_show_version(void);
 
+static void reset_prompt(void);
+static void process_run_command(const char *cmdline, int use_pipes);
+
+
+// =====================================================
+
+static void do_create_stuff(void)
+{
+
+    // #important: This way the syscall fails
+    // static const char *file00 = "newfile.txt";
+    // static const char *dir00  = "newdir";
+
+    // #important: This way the syscall works
+    char file00[64];
+    char dir00[64];
+
+    memset(file00, 0, 64);
+    memset(dir00, 0, 64);
+
+    strcat(file00, "newfile.txt");
+    strcat(dir00,  "newdir");
+
+    printf("r3: %x\n", file00);
+    rtl_create_empty_file(file00);
+
+    printf("r3: %x\n", dir00);
+    rtl_create_empty_directory(dir00);
+}
+
+//====================================================
+// do_mem()
+// Memory information
+//====================================================
+
+static void do_mem(void)
+{
+    unsigned long total_kb = 0;
+
+    printf("\n");
+    printf("Memory Information\n");
+    printf("----------------------------------------\n");
+
+    // Total installed memory.
+    total_kb = rtl_memory_size_in_kb();
+
+    printf("Total Memory:        %lu KB\n", total_kb);
+    printf("Total Memory:        %lu MB\n", total_kb / 1024);
+
+    // Optional future metrics.
+    printf("\n");
+
+    //printf("Metric[200]:         %lu\n",
+        //rtl_get_system_metrics(200));
+
+    //printf("Metric[201]:         %lu\n",
+        //rtl_get_system_metrics(201));
+
+    //printf("Metric[202]:         %lu\n",
+        //rtl_get_system_metrics(202));
+
+    //printf("Metric[203]:         %lu\n",
+        //rtl_get_system_metrics(203));
+
+    printf("----------------------------------------\n");
+    printf("\n");
+}
+
+
+static void do_show_version(void)
+{
+    struct utsname un;
+
+    if (uname(&un) < 0)
+    {
+        printf("ver: uname() failed\n");
+        return;
+    }
+
+    printf("\n");
+
+    printf("System Name : %s\n", un.sysname);
+    printf("Release     : %s\n", un.release);
+    printf("Version     : %s\n", un.version);
+    printf("Machine     : %s\n", un.machine);
+    printf("Node Name   : %s\n", un.nodename);
+
+    if (strlen(un.domainname) > 0)
+        printf("Domain Name : %s\n", un.domainname);
+
+    printf("\n");
+}
 
 //====================================================
 // Reset prompt buffer
@@ -115,30 +210,6 @@ static void process_run_command(const char *cmdline, int use_pipes)
 }
 
 
-static void do_create_stuff(void)
-{
-
-    // #important: This way the syscall fails
-    // static const char *file00 = "newfile.txt";
-    // static const char *dir00  = "newdir";
-
-    // #important: This way the syscall works
-    char file00[64];
-    char dir00[64];
-
-    memset(file00, 0, 64);
-    memset(dir00, 0, 64);
-
-    strcat(file00, "newfile.txt");
-    strcat(dir00,  "newdir");
-
-    printf("r3: %x\n", file00);
-    rtl_create_empty_file(file00);
-
-    printf("r3: %x\n", dir00);
-    rtl_create_empty_directory(dir00);
-}
-
 //====================================================
 // Process a completed command
 //====================================================
@@ -174,7 +245,7 @@ static void process_command(void)
         write(1, "shell2: minimal stdin/stdout shell\n", 34);
         write(1, "\n", 1);  // Go to the next line
 
-        do_create_stuff();
+        // do_create_stuff();
         return;
 
     }
@@ -183,11 +254,13 @@ static void process_command(void)
         write(1, "shell2: commands: about, help, run\n", 34);
         write(1, "\n", 1);  // Go to the next line
         //printf("HELP\n");
+        return;
     }
     else if (strcmp(argv[0], "msg1") == 0) {
 
         // IN: PID for init process, msgcode, sig, sig.
         rtl_post_to_tid( 0, 44888, 1234, 5678 );
+        return;
 
     }
     else if (strcmp(argv[0], "run") == 0 && argc > 1) {
@@ -230,6 +303,8 @@ static void process_command(void)
 
         // Now call Gramado's launcher
         rtl_clone_and_execute(__filename_local_buffer);
+
+        return;
     }
     else if (strcmp(argv[0], "mkdir") == 0 && argc > 1)
     {
@@ -249,6 +324,8 @@ static void process_command(void)
         }
 
         rtl_create_empty_directory(dirname);
+
+        return;
     }
     else if (strcmp(argv[0], "mkfile") == 0 && argc > 1)
     {
@@ -269,7 +346,20 @@ static void process_command(void)
 
         rtl_create_empty_file(filename);
 
-    } else {
+        return;
+
+    } 
+    else if (strcmp(argv[0], "mem") == 0)
+    {
+        do_mem();
+        return;
+    }
+    else if (strcmp(argv[0], "ver") == 0)
+    {
+        do_show_version();
+        return;
+    }
+    else {
         write(1, "shell2: unknown command\n", 24);
         write(1, "\n", 1);  // Go to the next line
 
@@ -294,6 +384,8 @@ static void process_command(void)
         // #ps: This is working
         //rtl_sleep_until(2000);  // 2 sec
         //rtl_sleep_until(4000);  // 4 sec
+
+        return;
     }
 
     //reset_prompt();
