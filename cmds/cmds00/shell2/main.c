@@ -231,7 +231,45 @@ static void process_command(void)
         // Now call Gramado's launcher
         rtl_clone_and_execute(__filename_local_buffer);
     }
-    else {
+    else if (strcmp(argv[0], "mkdir") == 0 && argc > 1)
+    {
+        char dirname[64];
+
+        memset(dirname, 0, sizeof(dirname));
+        strncpy(dirname, argv[1], sizeof(dirname)-1);
+
+        // Trim trailing spaces/newlines
+        size_t len = strlen(dirname);
+        while (len > 0 &&
+            (dirname[len-1] == '\n' ||
+            dirname[len-1] == '\r' ||
+            dirname[len-1] == ' '))
+        {
+            dirname[--len] = '\0';
+        }
+
+        rtl_create_empty_directory(dirname);
+    }
+    else if (strcmp(argv[0], "mkfile") == 0 && argc > 1)
+    {
+        char filename[64];
+
+        memset(filename, 0, sizeof(filename));
+        strncpy(filename, argv[1], sizeof(filename)-1);
+
+        // Trim trailing spaces/newlines
+        size_t len = strlen(filename);
+        while (len > 0 &&
+            (filename[len-1] == '\n' ||
+            filename[len-1] == '\r' ||
+            filename[len-1] == ' '))
+        {
+            filename[--len] = '\0';
+        }
+
+        rtl_create_empty_file(filename);
+
+    } else {
         write(1, "shell2: unknown command\n", 24);
         write(1, "\n", 1);  // Go to the next line
 
