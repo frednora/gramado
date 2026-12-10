@@ -477,8 +477,10 @@ struct te_d
 // Esse tamanho deve ser igual ao 
 // encontrado no modulo /fs.
  
-    char root_string[32];
-    char  cwd_string[32];
+    char root_string[32]; // #bugbug
+
+// See: fs.h
+    struct cwd_d  cwd;
 
 // Counting th e read/write operations.
 // Operatinons using fd.

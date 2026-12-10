@@ -666,14 +666,15 @@ int fsLoadFileFromCurrentTargetDir(void)
 // IN: 
 // FAT address, dir address, # dir entries, name, 
 // buffer address, buffer size in bytes.
+
     Ret = 
         (int) fat16LoadFile ( 
-                  (unsigned long) VOLUME1_FAT_ADDRESS,                     // fat cache address
-                  (unsigned long) current_target_dir.current_dir_address,  // src dir address 
-                  (int) FAT16_ROOT_ENTRIES, //#bugbug: Number of entries.  // number of entries.
-                  (const char *) current_target_dir.name,                  // file name 
-                  (unsigned long)   current_target_dir.current_dir_address,  // file address
-                  (unsigned long) xxxTempFileSize );                                    // #bugbug buffer limit 4KB.
+                (unsigned long) VOLUME1_FAT_ADDRESS,                     // fat cache address
+                (unsigned long) current_target_dir.current_dir_address,  // src dir address 
+                (int) FAT16_ROOT_ENTRIES,                                // number of entries
+                (const char *) current_target_dir.name,                  // file name 
+                (unsigned long) current_target_dir.current_dir_address,  // file address
+                (unsigned long) xxxTempFileSize );                       // #bugbug buffer limit 4KB.
 //--
 
     //#debug
@@ -821,6 +822,8 @@ fs_load_image(
 //
 
 // Loading image from the cwd
+// #todo: This is a work in progress.
+
     if (path[0] == '.' && path[1] == '/')
     {
         printk("fs_load_image: [FIXME] Can't execute from cwd\n");
@@ -829,17 +832,19 @@ fs_load_image(
 
 // #test:
 // Loading image from /GRAMADO/ or /DE/ directories.
+// @ = /GRAMADO/
+// # = /DE/
 
     if ( *filename == '@' || 
          *filename == '#' )
     {
-
         printk("fs_load_image: Special folder\n");
+
         return (int) __try_to_load_program_from_special_folder( 
                         filename, image_va );
     }
 
-// Loading image from the root directory.
+// Loading image from the root directory
     if (*filename == '/')
     {
         filename++;

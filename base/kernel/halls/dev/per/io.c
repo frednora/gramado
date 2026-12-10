@@ -76,7 +76,7 @@ __sys_ioctl_imp (
     }
 
 // Get file pointer
-    f = (file *) get_file_from_fd(fd);
+    f = (file *) get_fp_from_fd(fd);
     if ((void *) f == NULL){
         goto fail;
     }

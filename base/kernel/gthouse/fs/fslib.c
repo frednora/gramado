@@ -23,8 +23,6 @@ struct filesystem_d  *root;
 // gcc -Wall Defined but not used!
 static char *____root_name = "/";
 
-struct cwd_d  CWD;
-
 
 // ========================================
 
@@ -758,8 +756,8 @@ __read_imp (
 
 // File
 // Get the object pointer.
-// #warning: For the current process.
-    fp = (file *) get_file_from_fd(fd);
+// #warning: For the current process
+    fp = (file *) get_fp_from_fd(fd);
     if ((void *) fp == NULL)
     {
         debug_print("__read_imp: fp\n");
@@ -1473,7 +1471,7 @@ ssize_t __write_imp (int fd, char *ubuf, size_t count)
 // Get the object pointer from the list
 // in the process structure.
 // #warning: For the current process.
-    fp = (file *) get_file_from_fd(fd);
+    fp = (file *) get_fp_from_fd(fd);
     if ((void *) fp == NULL)
     {
         //debug_print("__write_imp: fp not open\n");
@@ -2610,21 +2608,9 @@ fail:
     return (int) (-1);
 }
 
-
-
-
-// get_file_from_fd:
-// helper
-// dado o fd, pegamos o ponteiro 
-// para estrutura de arquivo na lista de
-// objetos abertos no processo atual.
-// ## Talvez essa rotina ja foi implementada
-// em algum outro lugar.
-// Prototype in rtl/sci/sys.h
-// OUT:
-// Return the file pointer.
-
-file *get_file_from_fd(int fd)
+// Get the file pointer for the current process given its file descriptor
+// OUT: Return the file pointer
+file *get_fp_from_fd(int fd)
 {
     file *fp;
 // Current process
@@ -2632,7 +2618,8 @@ file *get_file_from_fd(int fd)
     pid_t current_pid = -1;
 
 // Parameter
-    if (fd < 0 || fd >= 32){
+    if (fd < 0 || fd >= OPEN_MAX)
+    {
         goto fail;
     }
 
@@ -2646,10 +2633,12 @@ file *get_file_from_fd(int fd)
         return NULL;
     }
     p = (struct te_d *) teList[current_pid];
-    if ((void*) p == NULL){
-        debug_print ("get_file_from_fd: p\n");
-        panic       ("get_file_from_fd: p\n");
-        //return NULL;
+    if ((void*) p == NULL)
+    {
+        debug_print("get_fp_from_fd: p\n");
+        // #debug
+        panic      ("get_fp_from_fd: p\n");
+        return NULL;
     }
     if (p->used != TRUE){
         return NULL;
@@ -3256,15 +3245,6 @@ void fsUpdateWorkingDiretoryString(char *string)
 
     //debug_print ("fsUpdateWorkingDiretoryString:\n"); 
 
-// Initialized?
-    if (CWD.initialized != TRUE)
-    {
-        debug_print ("fsUpdateWorkingDiretoryString: [FAIL] CWD not initialized\n"); 
-        // #todo
-        // Call the initialization routine.
-        return;
-    }
-
 // Parameter
     if ((void *) string == NULL){
         debug_print ("fsUpdateWorkingDiretoryString: string\n"); 
@@ -3310,21 +3290,8 @@ void fsUpdateWorkingDiretoryString(char *string)
         // We need to handle the string size limit.
 
         // Concatenate string and separator.
-        strcat(p->cwd_string, string);
-        strcat(p->cwd_string, FS_PATHNAME_SEPARATOR);
-
-        // Atualiza a string global usando a string do 
-        // processo atual.
-        // #bugbug: nao precisamos disso ...
-        // so precismos de cwd na estrutura de processo.
-            
-        // #importante
-        // Respeitar o limite.
-
-        for (i=0; i<32; i++){
-            CWD.path[i] = p->cwd_string[i];
-        };
-        CWD.path[31] = 0;  // finalize
+        strcat(p->cwd.path, string);
+        strcat(p->cwd.path, FS_PATHNAME_SEPARATOR);
 
         // #bugbug: rever isso.
         // Nome do diretório alvo atual.
@@ -3332,8 +3299,8 @@ void fsUpdateWorkingDiretoryString(char *string)
         // nao precismos disso ...
         // ou usamos o cwd do processo ou
         // o diretorio raiz para paths absolutos.
-            
-        for (i=0; i< 11; i++)
+
+        for (i=0; i<11; i++)
         {
             current_target_dir.name[i] = *tmp;
             tmp++;
@@ -3821,13 +3788,13 @@ int fs_initialize_process_cwd(pid_t pid, const char *string)
 // It needs to be less than 32.
     //size_t StringSize = (size_t) strlen(string);
 
-    for (i=0; i<32; i++){
-        p->cwd_string[i] = 0;
+    for (i=0; i<WORKINGDIRECTORY_STRING_MAX; i++){
+        p->cwd.path[i] = 0;
     };
-    for (i=0; i<32; i++){
-        p->cwd_string[i] = string[i];
+    for (i=0; i<WORKINGDIRECTORY_STRING_MAX; i++){
+        p->cwd.path[i] = string[i];
     };
-    p->cwd_string[31] = 0;  // Finalize 
+    p->cwd.path[WORKINGDIRECTORY_STRING_MAX -1] = 0;  // Finalize 
 
     return 0;
 }
@@ -3844,12 +3811,6 @@ void fs_pathname_backup(pid_t pid, int n)
 {
     struct te_d *p;
     register int i=0;
-
-// CWD
-    if (CWD.initialized != TRUE){
-        printk ("fs_pathname_backup: CWD not initialized\n"); 
-        return;
-    } 
 
 // Parameters
     if ( pid<0 || pid >= PROCESS_COUNT_MAX ){
@@ -3869,7 +3830,7 @@ void fs_pathname_backup(pid_t pid, int n)
         panic ("fsUpdateWorkingDiretoryString: validation\n");
     }
 
-    char *path = (char *) p->cwd_string;
+    char *path = (char *) p->cwd.path;
 
     register char *s = path + strlen(path);
  
@@ -3883,11 +3844,6 @@ void fs_pathname_backup(pid_t pid, int n)
         while (*s != '/'){ s--; };
 
         *++s = '\0';
-    };
-
-// Atualizando a string global.
-    for ( i=0; i<32; i++ ){
-        CWD.path[i] = p->cwd_string[i];
     };
 
 // Name
@@ -3923,11 +3879,10 @@ int fs_print_process_cwd(pid_t pid)
         // >>> This element is an array.
         
         // #bugbug: Size of string
-        if ((void *) p->cwd_string != NULL)
+        if ((void *) p->cwd.path != NULL)
         {
-            //p->cwd_string[31] = 0;
-            printk ("> PID=%d p->cwd_string {%s}\n", 
-                p->pid, p->cwd_string);
+            printk ("> PID=%d p->cwd.path {%s}\n", 
+                p->pid, p->cwd.path);
         }
 
         // #bugbug
@@ -4728,12 +4683,11 @@ int __sys_fcntl_imp(int fd, int cmd, unsigned long arg)
 
 // File pointer:
 
-    file *fp = get_file_from_fd(fd);
+    file *fp = get_fp_from_fd(fd);
     if (!fp) 
         return -EBADF;
     if (fp->magic != 1234) 
         return -EBADF;
-
 
 // POSIX Table 6-1.
 // See: fcntl.h
@@ -4753,7 +4707,7 @@ int __sys_fcntl_imp(int fd, int cmd, unsigned long arg)
         int newfd = fs_duplicate_fd(fd, arg);
         if (newfd >= 0)
         {
-            file *newfp = get_file_from_fd(newfd);
+            file *newfp = get_fp_from_fd(newfd);
             if (newfp) 
                 newfp->fd_flags |= FD_CLOEXEC;
         }
@@ -4863,11 +4817,6 @@ void fsInitializeWorkingDiretoryString (void)
 
     //debug_print ("fsInitializeWorkingDiretoryString:\n");
 
-// See: 
-// fs.h
-
-    CWD.initialized = FALSE;
-
 // volume string 
 
     volume_string[0] = 'v';
@@ -4879,14 +4828,6 @@ void fsInitializeWorkingDiretoryString (void)
     volume_string[6] = (char)( '1' + (char) current_volume - (char) 1 );
     volume_string[7] = '\0';
 
-// 'root:'
-//  ## volume list ##
-// Primeiro colocamos a string que indica a lista de volumes. 
-    ksprintf(CWD.path,FS_ROOT_STRING); 
-
-// '/'
-// ## separador ##
-    strcat(CWD.path,FS_PATHNAME_SEPARATOR);
 
 //
 // volume root dir 
@@ -4944,41 +4885,12 @@ void fsInitializeWorkingDiretoryString (void)
         // copy the string. limit 32 bytes.
         ksprintf ( v->path_string, current_volume_string );
         
-        // finalize.
+        // finalize
         v->path_string[31] = 0;
-
-        // #bugbug
-        // What is the limit for this string ? 32 bytes.
-        // See: rtl/fs/path.h and globals.h
-
-        strcat ( CWD.path, v->path_string );
-	    //strcat ( CWD.path, current_volume_string );
-	    
-        CWD.path[31] = 0;
     };
 
-// #bugbug
-// What is the limit for this string ? 32 bytes.
-// See: path.h and globals.h
+    // ...
 
-// Separador
-    strcat ( CWD.path, FS_PATHNAME_SEPARATOR );
-    CWD.path[31] = 0;
-
-// Size
-    size_t PathSize=0;
-    PathSize = (size_t) strlen(CWD.path);
-    if (PathSize > 31){
-        PathSize = 31;
-    }
-    CWD.size = PathSize;
-
-// More ?...
-
-    //debug_print ("fsInitializeWorkingDiretoryString: done\n");
-
-// See: fs.h
-    CWD.initialized = TRUE;
 }
 
 

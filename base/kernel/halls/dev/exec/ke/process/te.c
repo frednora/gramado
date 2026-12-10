@@ -1247,7 +1247,6 @@ struct te_d *create_and_initialize_process_object(void)
     new_process->primary_token.uid = (uid_t) current_user;
     new_process->primary_token.gid = (gid_t) current_group;
 
-
     new_process->syscalls_counter = 0;
 
 // tty
@@ -1301,8 +1300,7 @@ struct te_d *create_and_initialize_process_object(void)
     //printk ("clone_and_execute_process: HeapStart %x | HeadSize %x | HeapEnd %x \n",
     //    new_process->HeapStart, new_process->HeapSize, new_process->HeapEnd );
 
-//#breakpoint
-    //refresh_screen();
+    //#breakpoint
     //while(1){}
 
 //===========================================================
@@ -1326,13 +1324,21 @@ struct te_d *create_and_initialize_process_object(void)
 // 0x00200000
     new_process->Image = (unsigned long) FLOWERTHREAD_BASE;
 
+// cwd
+    for (i=0; i<WORKINGDIRECTORY_STRING_MAX; i++){
+        new_process->cwd.path[i] = 0;
+    }
+    new_process->cwd.cwd_string_size = WORKINGDIRECTORY_STRING_MAX;
+    new_process->cwd.initialized = TRUE;
+
+
     new_process->used = TRUE;
     new_process->magic = 1234;
 // Save a finalized structure
     teList[NewPID] = (unsigned long) new_process;
 
 // OUT:
-// Pointer for a structure of a new process.
+// Pointer for a structure of a new process
     return (struct te_d *) new_process;
 fail:
     return NULL;
@@ -1364,6 +1370,7 @@ static struct te_d *__create_process_imp (
     unsigned long BasePriority=0;
     unsigned long Priority=0;
     personality_t Personality = personality;
+    int i;
 
     // #debug
     printk ("create_process:\n");
@@ -1694,8 +1701,7 @@ static struct te_d *__create_process_imp (
 // os heaps nessa �rea ser�o dados para os processos.
 // base + (n*size)
 
-    if ( g_heap_count < 0 || 
-         g_heap_count >= g_heap_count_max )
+    if (g_heap_count < 0 || g_heap_count >= g_heap_count_max)
     {
         debug_print ("create_process: [FIXME] g_heap_count limits\n");
         //panic ("create_process: [FAIL] g_heap_count limits\n");
@@ -1802,6 +1808,14 @@ static struct te_d *__create_process_imp (
 
 // Resource management
     Process->cg = (struct cgroup_d *) cg;  // Got via argument
+
+// cwd
+    for (i=0; i<WORKINGDIRECTORY_STRING_MAX; i++){
+        Process->cwd.path[i] = 0;
+    }
+    Process->cwd.cwd_string_size = WORKINGDIRECTORY_STRING_MAX;
+    Process->cwd.initialized = TRUE;
+
 
     //Process->error = 0;  // Error
 

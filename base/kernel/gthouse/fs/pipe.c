@@ -567,10 +567,9 @@ int sys_read_pipe(int fd, char *ubuf, int count)
     }
 
     // --- Lookup file structure ---
-    file *fp = (file *) get_file_from_fd(fd);
+    file *fp = (file *) get_fp_from_fd(fd);
     if (!fp)
         return -EBADF;
-
 
     // #backup: Old implementation
     // For ObjectTypePipe, file_read_buffer() just memcpy’s from f->_base
@@ -597,10 +596,9 @@ int sys_write_pipe(int fd, char *ubuf, int count)
     }
 
     // --- Lookup file structure ---
-    file *fp = (file *) get_file_from_fd(fd);
+    file *fp = (file *) get_fp_from_fd(fd);
     if (!fp)
         return -EBADF;
-
 
     // #backup: Old implementation
     // For ObjectTypePipe, file_write_buffer() just memcpy’s into f->_base

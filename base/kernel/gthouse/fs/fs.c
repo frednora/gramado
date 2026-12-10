@@ -21,15 +21,10 @@ static int __saved_sync_id=0;
 
 ssize_t sys_read(int fd, const char *ubuf, size_t count)
 {
-    if (fd<0){
+    if (fd < 0 || fd >= OPEN_MAX)
+    {
         return (ssize_t) -EBADF;
     }
-/*
-// #todo
-    if (fd >= OPEN_MAX){
-        return (ssize_t) -EBADF;
-    }
-*/
 
 // #test
 // Only the foreground thread can read the stdin
@@ -78,16 +73,10 @@ ssize_t sys_read(int fd, const char *ubuf, size_t count)
 
 ssize_t sys_write(int fd, const char *ubuf, size_t count)
 {
-    if (fd<0){
+    if (fd < 0 || fd >= OPEN_MAX)
+    {
         return (ssize_t) -EBADF;
     }
-/*
-// #todo
-    if (fd >= OPEN_MAX){
-        return (ssize_t) -EBADF;
-    }
-*/
-
 
 // #test
 // Usermode buffer validation
@@ -140,14 +129,9 @@ sys_open(
 
 int sys_close(int fd)
 {
-    if (fd<0)
+    if (fd < 0 || fd >= OPEN_MAX)
         return (int) -EBADF;
-/*
-// #todo
-    if (fd >= OPEN_MAX){
-        return (ssize_t) -EBADF;
-    }
-*/
+
     return (int) __close_imp(fd);
 }
 
@@ -178,7 +162,7 @@ int sys_fsync(int fd)
 
 int sys_fdatasync(int fd)
 {
-    if (fd < 0)
+    if (fd < 0 || fd >= OPEN_MAX)
         return (int) -EINVAL;
 
     // return (int) __fdatasync_imp(fd);
@@ -1048,7 +1032,8 @@ void sys_cd_command (const char *string)
     {
         // $ cd /
         // We also need to clean the name in the process structure.
-        if (string[0] == '/'){
+        if (string[0] == '/')
+        {
             debug_print("sys_cd_command: reseting\n");
             fsInitTargetDir(VOLUME1_ROOTDIR_ADDRESS,"/");
             //#bugbug: invalid pid

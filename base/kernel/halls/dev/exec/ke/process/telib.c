@@ -24,12 +24,11 @@ void show_process_information (void)
     {
         p = (void *) teList[i];
 
-        if ( (void *) p != NULL && 
-             p->used == TRUE )
+        if ( (void *) p != NULL && p->used == TRUE )
         {
-            //printk("\n");
-            printk("\n=====================================\n");
-            printk(">> __processname2[%s]\n", p->__processname2);
+            printk("\n");
+            printk("=====================================\n");
+            printk("__processname2[%s]\n", p->__processname2);
             printk("Process struct at %x, len=%d\n", 
                 p, p->processName_len );
             printk("PID=%d PPID=%d \n", p->pid,  p->ppid );
@@ -57,6 +56,8 @@ void show_process_information (void)
             
             printk("allocated memory = { %d Bytes }\n", 
                 p->allocated_memory );
+
+            printk("cwd={%s}\n", p->cwd.path);
         }
     // Nothing
     };

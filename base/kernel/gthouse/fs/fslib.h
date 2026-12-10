@@ -53,7 +53,8 @@ int __close_imp(int fd);
 
 int __fsync_imp(int fd);
 
-file *get_file_from_fd(int fd);
+// Get the file pointer for the current process given its file descriptor
+file *get_fp_from_fd(int fd);
 
 int get_free_slots_in_the_file_table(void);
 int get_free_slots_in_the_inode_table(void);

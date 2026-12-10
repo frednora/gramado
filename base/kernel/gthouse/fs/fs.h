@@ -83,17 +83,16 @@ struct dev_dir_entry_d  dev_dir[32];
 // See: path.h
 // A string do diretório de trabalho.
 
+// Each process needs to have its own cwd.
+// #todo: p->cwd
 struct cwd_d 
 {
-    //char current_workingdiretory_string[WORKINGDIRECTORY_STRING_MAX];
-    //int pwd_initialized;
-
-    char path[WORKINGDIRECTORY_STRING_MAX];
-    int size;
     int initialized;
-};
 
-extern struct cwd_d  CWD;
+// Pathname
+    char path[WORKINGDIRECTORY_STRING_MAX];
+    size_t cwd_string_size;
+};
 
 // -----------------
 
