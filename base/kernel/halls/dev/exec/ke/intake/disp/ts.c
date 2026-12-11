@@ -1013,13 +1013,13 @@ unsigned long tsThreadSwitch(void)
 {
     unsigned long rv = 0;
     pid_t current_process_pid = -1;
-    pid_t ws_pid = -1;
+    //pid_t ws_pid = -1;
 
 // #ps:
 // Dispacher Request Level
 // (save context, Task switching, restore context, spawn)
 
-    lapic_info[0].irql = IRQL_DISPATCHER;  // #todo: We need the cpu id here.
+    // lapic_info[0].irql = IRQL_DISPATCHER;  // #todo: We need the cpu id here.
 
 
 // Which CPU am I?
@@ -1039,6 +1039,13 @@ unsigned long tsThreadSwitch(void)
     {
         panic("tsThreadSwitch: __lapic_info_id\n");
     }
+
+// #ps:
+// Dispacher Request Level
+// (save context, Task switching, restore context, spawn)
+
+    lapic_info[__lapic_info_id].irql = IRQL_DISPATCHER;  // #todo: We need the cpu id here.
+
 
     // The current thread for this core
     tid_t CurrentTID = lapic_info[__lapic_info_id].current_tid;
@@ -1199,15 +1206,17 @@ so you don’t get duplicate deliveries. The thread can re‑arm later if it wan
 
 // Running normal thread in ring 0
     if (t->cpl == 0){
-        lapic_info[0].irql = IRQL_R0_THREAD_IS_RUNNING;
+        lapic_info[__lapic_info_id].irql = IRQL_R0_THREAD_IS_RUNNING;
 
 // Running normal thread in ring 3
     } else if (t->cpl == 3){
-        lapic_info[0].irql = IRQL_R3_THREAD_IS_RUNNING;
+        lapic_info[__lapic_info_id].irql = IRQL_R3_THREAD_IS_RUNNING;
 
     } else {
         // Undefined. Maybe still irql 'dispatch'
     }
+
+    lapic_info[__lapic_info_id].core_execution_context = THREAD_CONTEXT;
 
     return (unsigned long) rv;
 }

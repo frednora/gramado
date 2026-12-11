@@ -87,8 +87,7 @@ void arch_save_context(int lapic_info_id)
     }
 
 // The current thread for this core
-    tid_t CurrentTID = 
-        (tid_t) lapic_info[__lapic_info_id].current_tid;
+    tid_t CurrentTID = (tid_t) lapic_info[__lapic_info_id].current_tid;
 
     register int i=0;
 
@@ -122,12 +121,27 @@ void arch_save_context(int lapic_info_id)
     unsigned long *context_cpl = (unsigned long *) &contextCPL;
 
 
+
+// #test
+// #bugbug
+// This is a work in progress.
+// THIS ROUTINE CRASHES THE SYSTEM!
+
+    //int CoreExecutionState = lapic_info[__lapic_info_id].core_execution_context;
+
+    // It means the thread was interrupted by the timer during the 
+    // timer's irq handler. During its scheduler phase.
+
+    //if (CoreExecutionState == SCHED_CONTEXT){
+    //    panic("arch_save_context: CoreExecutionState");
+    //}
+
 // See: ts.c where we are using it
 // before calling this routine.
 
 // Structure ~ Colocando o contexto na estrutura.
 
-    if ( CurrentTID < 0 || CurrentTID >= THREAD_COUNT_MAX )
+    if (CurrentTID < 0 || CurrentTID >= THREAD_COUNT_MAX)
     {
         printk("arch_save_context: CurrentTID=%d\n", CurrentTID );
         goto fail0;

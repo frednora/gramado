@@ -20,7 +20,7 @@ void spawn_thread_by_tid(tid_t tid)
 // Call the archtecture dependent worker
 // ex: see: x86_64/x64spawn.c
 
-    arch_thread_by_tid(tid);
+    arch_spawn_thread_by_tid(tid);
 
 // Not reached
     panic("spawn_thread_by_tid:\n");

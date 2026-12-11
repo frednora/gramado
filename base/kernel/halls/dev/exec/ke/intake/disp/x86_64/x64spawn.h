@@ -11,6 +11,6 @@ void spawn_set_eoi_state(void);
 // The spawn routine do not need to make a eoi
 void spawn_reset_eoi_state(void);
 
-void arch_thread_by_tid(tid_t tid);
+void arch_spawn_thread_by_tid(tid_t tid);
 
 #endif 

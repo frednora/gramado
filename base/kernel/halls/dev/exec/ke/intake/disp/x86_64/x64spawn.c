@@ -565,19 +565,19 @@ fail:
 
 // spawn_thread_by_tid:
 // Wrapper: Interface to spawn a thread
-void arch_thread_by_tid(tid_t tid)
+void arch_spawn_thread_by_tid(tid_t tid)
 {
-    PROGRESS("arch_thread_by_tid:\n");
+    PROGRESS("arch_spawn_thread_by_tid:\n");
 
     if (tid < 0 || tid >= THREAD_COUNT_MAX)
     {
-        printk("arch_thread_by_tid: TID=%d\n", tid);
+        printk("arch_spawn_thread_by_tid: TID=%d\n", tid);
         keDie();
     }
     __spawn_thread_by_tid_imp(tid);
 
 // Not reached
-    panic("arch_thread_by_tid:\n");
+    panic("arch_spawn_thread_by_tid:\n");
 }
 
 /*
