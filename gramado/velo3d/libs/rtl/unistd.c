@@ -779,30 +779,44 @@ pid_t bsd_getpgrp(pid_t pid)
 }
 
 
-char *getcwd (char *buf, size_t size)
+char *getcwd(char *buf, size_t size)
 {
-    debug_print ("getcwd: [TODO]\n");
+    unsigned long Status;
 
-    if ( (void*) buf == NULL )
-    {
-        errno=EINVAL;
-        return NULL;
-    }
+    // debug_print ("getcwd: [TODO]\n");
 
-    if (size<0)
-    {
-        errno=EINVAL;
-        return NULL;
-    }
-
-
+//  New buffer
     /*
     if (!buffer) {
         size = size ? size : PATH_MAX;
         buffer = (char*)malloc(size);
     }
     */
-        
+
+    if ((void*) buf == NULL)
+    {
+        errno=EINVAL;
+        return NULL;
+    }
+
+    if (size <= 0)
+    {
+        errno = EINVAL;
+        return NULL;
+    }
+
+// Service 190 - Get the cwd string for the current process.
+    Status = sc80(190, buf, size, 0);
+
+// #todo:
+// Check status
+
+//  On success, these functions return a pointer to a string
+// containing the pathname of the current working directory.
+
+    if (Status > 0)
+        return buf;
+
     return NULL;
 }
 

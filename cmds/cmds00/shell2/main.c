@@ -122,16 +122,26 @@ static void do_pwd(void)
 {
     char buf[64];
     const size_t BufferSize = 64;
-    unsigned long Status;
+    // unsigned long Status;
 
-    printf("do_pwd()\n");
+    // printf("do_pwd()\n");
 
     memset(buf, 0, BufferSize);
 
 // Service 190 - Get the cwd string for the current process.
-    Status = sc80(190, buf, BufferSize, 0);
+    // Status = sc80(190, buf, BufferSize, 0);
+    // printf("Status = %lu\n", Status);
+    // printf("cwd={%s}\n", buf);
 
-    printf("Status = %lu\n", Status);
+// #test:
+// Using libc
+// Good. Its working.
+
+    if ( getcwd(buf, BufferSize) == NULL )
+    {
+        printf("on getcwd()\n");
+    }
+
     printf("cwd={%s}\n", buf);
 }
 
