@@ -37,8 +37,10 @@ LD	= ld
 AR	= ar
 
 all:
+
 # Startup code and entry code
 	$(Q)$(NASM) head_64.asm $(INCLUDES) -f elf64 -o $(objTARGET) 
+
 # Copy to destination folder
 	$(Q)cp $(objTARGET) $(DESTINATION_FOLDER) 
 # Clean unused objects

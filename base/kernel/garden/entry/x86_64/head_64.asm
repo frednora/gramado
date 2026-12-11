@@ -2607,8 +2607,49 @@ align 4
 ; Handles IRQs & device signals
 ; ================================
 align 4
-    %include "ints/per/hw1.asm"
-    %include "ints/per/hw2.asm"
+    %include "ints/per/hw.asm"
+
+;
+; #test
+; Let's split responsabilities into multiple files.
+; This way maybe we can move some files from here 
+; to the folder where the device driver lives.
+;
+
+; Timer and callback support
+align 4
+    %include "ints/per/irq0.asm"
+
+; Parallel port
+align 4
+    %include "ints/per/parallel.asm"
+
+; RTC
+align 4
+    %include "ints/per/rtc.asm"
+
+; NIC Intel
+align 4
+    %include "ints/per/nicintel.asm"
+
+; PS2
+align 4
+    %include "ints/per/ps2kbd.asm"
+align 4
+    %include "ints/per/ps2mouse.asm"
+
+; Serial ports
+align 4
+    %include "ints/per/serial13.asm"  ; _irq4
+align 4
+    %include "ints/per/serial24.asm"  ; _irq3
+
+; IDE
+align 4
+    %include "ints/per/idepri.asm"  ; irq14
+align 4
+    %include "ints/per/idesec.asm"  ; irq15
+
 
 ; ================================
 ; Request Hall - (WHITE)
@@ -2616,6 +2657,7 @@ align 4
 ; ================================
 align 4
     %include "ints/req/sw1.asm"
+align 4
     %include "ints/req/sw2.asm"
 
 ;---------------------

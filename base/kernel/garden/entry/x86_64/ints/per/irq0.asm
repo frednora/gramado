@@ -1,30 +1,5 @@
-; Peripheral Hall (Pink)
-; hw2.asm
-; This file handles the traps for the x86_64 processors.
-; Only hw interrupts.
-; Created by Fred Nora.
-
-;
-; Imports
-;
-
-;
-; Callback support.
-; See: callback.c, callback.h
-;
-
-; Flag
-extern _f_callback_requested
-
-; Context for the function
-extern _ring3_callback_address
-extern _ring3_callback_parm1
-extern _ring3_callback_parm2
-extern _ring3_callback_parm3
-extern _ring3_callback_parm4
-
-; ts
-extern _task_switch_status
+; irq0.asm - Timer
+; Created by Fred Nora
 
 ;;
 ;; == Context =============================================
@@ -65,8 +40,44 @@ extern _contextR15
 
 ; ...
 
+
+
+;
+; Callback support.
+; See: callback.c, callback.h
+;
+
+; Flag
+extern _f_callback_requested
+
 ; Flag for the state of callback restorer
 extern _f_callback_restorer_done
+
+; Context for the function
+extern _ring3_callback_address
+extern _ring3_callback_parm1
+extern _ring3_callback_parm2
+extern _ring3_callback_parm3
+extern _ring3_callback_parm4
+
+
+
+
+
+; #test
+; Here we're gonna call the ring3handler for the 
+; a target signal
+;__doCallRing3Signalhandler:
+; Get the RIP address.
+    ;mov rbx, qword [_ring3_callback_address]
+; Setup the stack frame.
+    ;push qword [_contextSS]   ; ss
+    ;push qword [_contextRSP]  ; rsp
+    ;push qword 0x3000         ; rflags interrupçoes desabilitadas.
+    ;push qword [_contextCS]   ; cs
+    ;push rbx                  ; rip
+; Go to the ring3 procedure.
+    ;iretq
 
 ;------------------------------------------------
 ; Start a routine in ring3.
@@ -88,6 +99,7 @@ extern _f_callback_restorer_done
 ; rbx    - rip
 ;
 
+align 4
 __doRing3Callback:
 
     ;int 3
@@ -152,22 +164,198 @@ __doRing3Callback:
     jmp .R3Callbackfailed
 
 
+;================================
+; PeripheralHall_irq0:
+;   IRQ0 - PIT timer interrupt (vector 32).
+;   Captures CPU context (handling R0/R3 stack-frame differences),
+;   calls the C-level timer handler, restores state, and releases.
+;   EOI is expected in irq0_release (hw2.asm).
+;================================
 
+; Error codes: 
+; PIT IRQ has no error code, but remember to handle exceptions 
+; that push an error code (GP, PF, DF) with a variant entry stub.
+;;=====================================================
+;;  ## TIMER ##
+;;=====================================================
+;; PeripheralHall_irq0: 
+;; IRQ 0. 
+;; Timer interrupt handler
+;; See:
+;; pit.c
+;; disp/ts.c
+;;
+;================================
+extern _irq0_TIMER
+; Capture context
+align 4  
+global PeripheralHall_irq0
+PeripheralHall_irq0:
+; Maskable interrupt
 
-; #test
-; Here we're gonna call the ring3handler for the 
-; a target signal
-;__doCallRing3Signalhandler:
-; Get the RIP address.
-    ;mov rbx, qword [_ring3_callback_address]
-; Setup the stack frame.
-    ;push qword [_contextSS]   ; ss
-    ;push qword [_contextRSP]  ; rsp
-    ;push qword 0x3000         ; rflags interrupçoes desabilitadas.
-    ;push qword [_contextCS]   ; cs
-    ;push rbx                  ; rip
-; Go to the ring3 procedure.
-    ;iretq
+; #ps: Actually we dont need this in hw interrupts,
+; because all the IDT entries are using 8E00, present, dpl=0, 
+; interrupt gate, where the interrupts are disabled by default.
+
+    cli
+
+    ; #todo:
+    ; This is because we need to know the
+    ; information about the current core.
+    ; gs is the segment and the base address contain structured data.
+
+    ; swapgs
+
+; No caso do dispatcher lançar uma nova thread,
+; então ele deve acionar enviar um EIO.
+    ; mov dword [_irq0PendingEOI], 1
+
+;; == Save context ====================
+    
+    ; Stack frame. (all double)
+    pop qword [_contextRIP]     ; rip
+    pop qword [_contextCS]      ; cs  (R3)
+    pop qword [_contextRFLAGS]  ; rflags
+
+.TestCPL:
+
+    push rax
+    mov rax, qword [_contextCS]  ; Get CPL
+    and rax, 3                   ; Select 2 bits
+
+    ; This is a ring 0 thread
+    cmp rax, 0
+    je .R0Thread
+
+    ; This is a ring 3 thread
+    cmp rax, 3
+    je .R3Thread 
+
+; Fail: Fatal error
+; .InvalidCPL:
+    pop rax
+    jmp .InvalidThread
+
+; ------------------------------------------------
+; Stackframe for ring 0 has only 3 elements
+.R0Thread:
+    mov qword [_contextRSP], rsp   ; save current kernel stack pointer
+    xor rax, rax 
+    mov ax, ss
+    mov qword [_contextSS], rax     ; save kernel stack segment
+    pop rax
+    jmp .AfterStackFrame
+
+; ------------------------------------------------
+; Stack frame for ring 3 has 5 elements
+.R3Thread:
+    pop rax
+    pop qword [_contextRSP]     ; rsp
+    pop qword [_contextSS]      ; ss
+    jmp .AfterStackFrame
+
+; ------------------------------------------------
+; Capture the context
+.AfterStackFrame:
+    mov qword [_contextRDX], rdx 
+    mov qword [_contextRCX], rcx 
+    mov qword [_contextRBX], rbx 
+    mov qword [_contextRAX], rax
+     
+    mov qword [_contextRBP], rbp
+ 
+    mov qword [_contextRDI], rdi 
+    mov qword [_contextRSI], rsi 
+
+    mov qword [_contextR8], r8
+    mov qword [_contextR9], r9
+    mov qword [_contextR10], r10
+    mov qword [_contextR11], r11
+    mov qword [_contextR12], r12
+    mov qword [_contextR13], r13
+    mov qword [_contextR14], r14
+    mov qword [_contextR15], r15
+
+; Data segments
+    xor rax, rax
+; FS/GS bases come from MSRs (IA32_FS_BASE, IA32_GS_BASE), 
+; not the selector’s descriptor base. 
+; Moving a selector into fs/gs does not set their base; 
+; you need wrmsr if you use per-CPU or TLS bases. 
+; Saving/restoring just the selectors may not preserve 
+; what you expect.
+    mov ax, gs
+    mov word [_contextGS], ax
+    mov ax, fs
+    mov word [_contextFS], ax
+; DS and ES are largely ignored for data addressing in long mode.
+; Loading them is typically redundant.
+    mov ax, es
+    mov word [_contextES], ax
+    mov ax, ds
+    mov word [_contextDS], ax
+
+; FPU
+; See:
+; https://wiki.osdev.org/SSE
+    fxsave [_context_fpu_buffer]
+
+; #todo
+; Media, float pointers, debug.
+; #important:
+; We are using the kernel segment registers.
+; Kernel data segments and stack.
+; #bugbug: sempre a mesma pilha?
+; Que pilha as interrupçoes de softwar estao usando?
+
+;
+; Calls
+;
+
+; cpl
+; Get the first 2 bits of cs.
+; see: x64cont.c
+    mov rax, qword [_contextCS]
+    and rax, 3
+    mov [_contextCPL], rax
+
+; Timer and taskswitching
+; See: pit.c
+; #ps: This service was implemented in pit.c, 
+; but it doesn't need to be this way. Because the interrupt that 
+; calls this interrupt handler can be other than pit, 
+; it can be local apic timer or hpet for example.
+
+    mov r10, qword _irq0_TIMER
+    call r10
+
+; Check the return value.
+; 0x80 is the flag that tells us to skip the cr3 reload.
+; bit 7: Skip CR3 reload (same thread continues)
+
+    and rax, 0x80     ; isolate the skip bit
+    cmp rax, 0x80
+    je .SkipCR3Reload
+
+    mov rax, cr3
+    IODELAY
+    mov cr3, rax
+
+.SkipCR3Reload:
+
+; FPU
+    fxrstor [_context_fpu_buffer]
+
+; Release a bandit.
+; see: hw2.asm
+    jmp irq0_release
+
+; --------------------------------------
+.InvalidThread:
+    cli
+    hlt
+    jmp .InvalidThread
+; --------------------------------------
 
 ; -------------------------------------
 ; irq0_release:
@@ -347,44 +535,5 @@ irq0_release:
 .debugBreakpoint:
     int 3
 
-;----------------------------------------------
-; _turn_task_switch_on:
-;     + Cria um vetor para o timer, IRQ0.
-;     + Habilita o funcionamento do mecanismo de taskswitch.
-; Called by I_x64ExecuteInitialProcess in x64init.c
-;
-
-global _turn_task_switch_on
-_turn_task_switch_on:
-
-    cli 
-    mov rax, qword PeripheralHall_irq0        ;definitivo
-    mov rbx, qword 32
-    ;call _setup_system_interrupt
-    call _setup_system_interrupt_hw  ;#testing 0x8E00
-
-    ;recarrega a nova idt (talvez seja necessario)
-    ;lidt [IDT_register]
-
-    ;status do mecanismo de taskswitch.
-    mov qword [_task_switch_status], qword 1    ;UNLOCKED.
-    ret
-
-
-;-------------------------------------------------------------
-; _turn_task_switch_off:
-;     Desabilita a IRQ0 responsável por fazer o task switch.
-;
-global _turn_task_switch_off
-_turn_task_switch_off:
-
-    cli
-    mov rax, qword unhandled_irq
-    mov rbx, qword 32
-    ;call _setup_system_interrupt
-    call _setup_system_interrupt_hw  ;#testing 0x8E00
-
-    ;status do mecanismo de taskswitch.
-    mov qword [_task_switch_status], qword 0    ;LOCKED.
-    ret
+align 4
 

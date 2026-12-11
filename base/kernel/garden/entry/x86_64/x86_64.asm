@@ -1048,58 +1048,6 @@ x86_64_setup_vectors:
 
     ret
 
-;;=================================================
-;; # NIC #
-;; O kernel chma isso provisoriamente para criar uma entrada
-;; na idt para o nic Intel.
-;; #bugbug: isso está em nicintel.c, 
-;; mas precisa ser global para que todos possam usar.
-;; talvez em kernel.h
-;; isso funcionou, tentar configurar outras interupções com isso.
-
-;; Isso foi declarado em nicintel.c
-;;pegaremos o valor 41 e o endereço do handler.
-extern _nic_idt_entry_new_number
-;extern _nic_idt_entry_new_address
-extern _IDT_register
-
-global _asm_nic_create_new_idt_entry
-_asm_nic_create_new_idt_entry:
-
-    push rax
-    push rbx
-
-    xor rax, rax
-    xor rbx, rbx
-
-;; Isso é o endereço da rotina de handler, em assembly;
-;; está em hw.asm
-;; #bugbug: não usaremos o endereço enviado pois temos que configurar 
-;; o EOI e a pilha da rotina de handler.
-
-    mov rax, qword PeripheralHall_irq9_nic_handler
-    ;mov rax, qword [_nic_idt_entry_new_address]
-
-; (41) ?
-; Isso é o número da interrupção. 
-; #bugbug: 
-; Na virtualbox é 9 mas no qemu é 11?
-; #todo
-; We gotta get this number during the initialization
-; and setup a valid number here not this hardcoded 41.
-
-    ;mov rbx, qword [_nic_idt_entry_new_number]
-    mov rbx, qword 41  ;32+9
-    call _setup_system_interrupt_hw  ; 0x8E00
-
-;; #test: 
-;; Não sei se precisa carregar novamente.
-;; ok, sem problemas.
-    lidt [_IDT_register] 
-    pop rbx
-    pop rax
-    ret 
-
 
 ; dirty: The registers are dirty.
 global _asm_initialize_module0
