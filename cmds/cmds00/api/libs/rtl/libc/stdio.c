@@ -1993,56 +1993,6 @@ char *kinguio_itoa(int val, char *str)
     return str;
 }
 
-
-// printf
-// Credits: Nelson Cole. Project Sirius/Kinguio.
-int kinguio_printf(const char *fmt, ...)
-{
-    static char dst_buf[1024];
-    register int ret=0;
-
-    memset(dst_buf, 0, 1024);
-
-    va_list ap;
-    va_start (ap, fmt);
-    ret = kinguio_vsprintf(dst_buf, fmt, ap);
-    va_end (ap);
-
-// Print
-// In the context of ring 3 commands like this,
-// print means send the data to the tty, and it will be read 
-// for the virtual terminal or the kernel console.
-
-    kinguio_puts(dst_buf);
-
-    return (int) ret;
-}
-
-// Ring 3 implementation of printf() function.
-// IN: 
-// fmt - Format string
-int printf(const char *fmt, ...)
-{
-    // Destination buffer
-    static char dst_buffer[1024];
-    int ret=0;
-
-    va_list ap;
-    va_start (ap, fmt);
-    memset(dst_buffer, 0, 1024); 
-    ret = (int) kinguio_vsprintf(dst_buffer, fmt, ap);
-    va_end (ap);
-
-// Print
-// In the context of ring 3 commands like this,
-// print means send the data to the tty, and it will be read 
-// for the virtual terminal or the kernel console.
-
-    kinguio_puts(dst_buffer);
-
-    return (int) ret;
-}
-
 void kinguio_puts(const char* str)
 {
     register int i=0;
@@ -2070,10 +2020,11 @@ static char *_vsputs_r(char *dest, char *src)
 // printf is an alias for this function.
 // Credits: 
 // Nelson Cole. 
-// Project Sirius/Kinguio. (BSD license)
+// Project Sirius/Kinguio. (MIT license)
 // IN:
 // str - destination buffer.
 // fmp - format string. (src)
+
 int 
 kinguio_vsprintf( 
     char *str, 
@@ -2137,10 +2088,10 @@ kinguio_vsprintf(
             case 'S':
                 s = va_arg(ap, char*);
                 if( (void*) s != NULL ){
-                    str_tmp = _vsputs_r(str_tmp,s);
+                    str_tmp = _vsputs_r(str_tmp, s);
                 }
                 if( (void*) s == NULL ){
-                    str_tmp = _vsputs_r(str_tmp,"(null)");
+                    str_tmp = _vsputs_r(str_tmp, "(null)");
                 }
                 break;
 
@@ -2149,13 +2100,13 @@ kinguio_vsprintf(
             case 'i':
                 d = va_arg (ap, int);
                 kinguio_itoa (d,buffer);
-                str_tmp = _vsputs_r(str_tmp,buffer);
+                str_tmp = _vsputs_r(str_tmp, buffer);
                 break;
 
             // unsigned long
             case 'u':
                 //'lu'
-                if(type64bit==TRUE){
+                if(type64bit == TRUE){
                     lu = va_arg (ap, unsigned long);
                     //kinguio_itoa (lu,buffer);
                     kinguio_utoa(lu, buffer, 10);  //ok
@@ -2179,7 +2130,7 @@ kinguio_vsprintf(
                     lu = va_arg (ap, unsigned long);
                     //kinguio_itoa (lu,buffer);
                     kinguio_utoa(lu, buffer, 16);
-                    str_tmp  = _vsputs_r(str_tmp,buffer);
+                    str_tmp  = _vsputs_r(str_tmp, buffer);
                     type64bit=FALSE;
                     break;
                 }
@@ -2190,14 +2141,14 @@ kinguio_vsprintf(
                 break;
 
             default:
-                str_tmp = _vsputs_r(str_tmp,"%%");
+                str_tmp = _vsputs_r(str_tmp, "%%");
                 break;
             };
             break;
 
         default:
             *_c_r = fmt[index];
-            str_tmp  = _vsputs_r(str_tmp,_c_r);
+            str_tmp  = _vsputs_r(str_tmp, _c_r);
             break;
         };
 
@@ -2209,6 +2160,55 @@ kinguio_vsprintf(
     return (int) ((long)str_tmp - (long)str);
 }
 //=============================================================
+
+// printf
+// Credits: Nelson Cole. Project Sirius/Kinguio.
+int kinguio_printf(const char *fmt, ...)
+{
+    static char dst_buf[1024];
+    register int ret=0;
+
+    memset(dst_buf, 0, 1024);
+
+    va_list ap;
+    va_start (ap, fmt);
+    ret = kinguio_vsprintf(dst_buf, fmt, ap);
+    va_end (ap);
+
+// Print
+// In the context of ring 3 commands like this,
+// print means send the data to the tty, and it will be read 
+// for the virtual terminal or the kernel console.
+
+    kinguio_puts(dst_buf);
+
+    return (int) ret;
+}
+
+// Ring 3 implementation of printf() function.
+// IN: 
+// fmt - Format string
+int printf(const char *fmt, ...)
+{
+    // Destination buffer
+    static char dst_buffer[1024];
+    int ret=0;
+
+    va_list ap;
+    va_start (ap, fmt);
+    memset(dst_buffer, 0, 1024); 
+    ret = (int) kinguio_vsprintf(dst_buffer, fmt, ap);
+    va_end (ap);
+
+// Print
+// In the context of ring 3 commands like this,
+// print means send the data to the tty, and it will be read 
+// for the virtual terminal or the kernel console.
+
+    kinguio_puts(dst_buffer);
+
+    return (int) ret;
+}
 
 //
 // =============================================================

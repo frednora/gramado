@@ -2410,7 +2410,44 @@ kinguio_vsprintf(
 }
 //=============================================================
 
-void printchar ( char **str, int c )
+// kinguio_printf
+// Credits: Nelson Cole. Project Sirius/Kinguio.
+int kinguio_printf(const char *fmt, ...)
+{
+    int ret=0;
+    char buf[256];
+
+    memset(buf,0,256); 
+
+    va_list ap;
+    va_start (ap, fmt);
+    ret = kinguio_vsprintf(buf, fmt, ap);
+    va_end (ap);
+
+// Print
+    kinguio_puts(buf);
+
+    return (int) ret;
+}
+
+int printf(const char *fmt, ...)
+{
+    static char print_buffer[1024];
+    int ret=0;
+
+    va_list ap;
+    va_start (ap, fmt);
+    memset(print_buffer, 0, 1024); 
+    ret = (int) kinguio_vsprintf(print_buffer, fmt, ap);
+    va_end (ap);
+
+// Print
+    kinguio_puts(print_buffer);
+
+    return (int) ret;
+}
+
+void printchar(char **str, int c)
 {
     if (str) 
     {
@@ -2432,43 +2469,6 @@ void kinguio_puts(const char* str)
     for (i=0; i<StringLen; i++){
         putchar (str[i]);
     };
-}
-
-int printf(const char *fmt, ...)
-{
-    static char print_buffer[1024];
-    int ret=0;
-
-    va_list ap;
-    va_start (ap, fmt);
-    memset(print_buffer, 0, 1024); 
-    ret = (int) kinguio_vsprintf(print_buffer, fmt, ap);
-    va_end (ap);
-
-// Print and return.
-    kinguio_puts(print_buffer);
-    return (int) ret;
-}
-
-
-// printf
-// Credits: Nelson Cole. Project Sirius/Kinguio.
-int kinguio_printf(const char *fmt, ...)
-{
-    int ret=0;
-    char buf[256];
-
-    memset(buf,0,256); 
-
-    va_list ap;
-    va_start (ap, fmt);
-    ret = kinguio_vsprintf(buf, fmt, ap);
-    va_end (ap);
-
-// Print
-    kinguio_puts(buf);
-
-    return (int) ret;
 }
 
 int rtl_write(const char *string)

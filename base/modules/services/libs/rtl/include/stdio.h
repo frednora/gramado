@@ -5,8 +5,7 @@
  *     c99 - ISO/IEC 9899:1999
  * Environment: ring3.
  * History:
- *     2015 - Created by Fred Nora.
- *     2020 - A lot of new functions.
+ *     2015 - Created by Fred Nora
  */
 
 #ifndef __STDIO_H__
@@ -636,27 +635,27 @@ void perror (const char *str);
 
 void kinguio_i2hex(unsigned int val, char* dest, int len);
 char *kinguio_itoa (int val, char *str);
-int kinguio_printf(const char *fmt, ...);
-int printf(const char *fmt, ...);
 
 int rtl_write(const char *string);
 int rtl_writeln(const char *string);
 
 void kinguio_puts(const char* str);
 int kinguio_vsprintf(char * str,const char * fmt, va_list ap);
-//#define printf  kinguio_printf
+int kinguio_printf(const char *fmt, ...);
+int printf(const char *fmt, ...);
+
 // ===================================
 
-// Next line sprintf,
-int nlsprintf ( char *out, const char *format, ... );
+// Next line sprintf
+int nlsprintf(char *out, const char *format, ...);
 
 // Find next line
 char *stdio_nextline(char *string);
 
-void rewind (FILE *stream);
+void rewind(FILE *stream);
 
 //
-// Normal input.
+// Normal input
 //
  
 // input(): 

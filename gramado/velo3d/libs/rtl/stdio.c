@@ -6,9 +6,8 @@
  * Credits:
  *     printf: https://www.menie.org/georges/embedded/small_printf_source_code.html
  *     stdio_fntos: Luiz Felipe
- *     Serenity OS. (bsd)
+ *     Serenity OS. (BSD)
  *     2015 - Created by Fred Nora.
- *     2020 - New functions.
  */
 // See:
 // http://kirste.userpage.fu-berlin.de/chemnet/use/info/libc/libc_7.html 
@@ -2306,76 +2305,6 @@ char *kinguio_itoa (int val, char *str)
     return str;
 }
 
-
-// printf
-// Credits: Nelson Cole. Project Sirius/Kinguio.
-int kinguio_printf(const char *fmt, ...)
-{
-    static char buf[1024];
-    int ret=0;
-
-    memset(buf, 0, 1024); 
-
-    va_list ap;
-    va_start (ap, fmt);
-    ret = kinguio_vsprintf(buf, fmt, ap);
-    va_end (ap);
-
-// Print
-    kinguio_puts(buf);
-
-    return (int) ret;
-}
-
-
-/**
- * printf - Custom implementation of the standard printf function.
- *
- * This function formats a variable number of arguments using a format string and
- * writes the result into a static buffer before printing it to the output.
- * It mimics the behavior of the standard printf but is limited to a fixed buffer size.
- *
- * Parameters:
- *   fmt   - A format string specifying how subsequent arguments should be converted.
- *   ...   - A variable number of arguments that match format specifiers in the format string.
- *
- * Returns:
- *   The number of characters written to the output buffer.
- *
- * Note:
- *   A fixed buffer of 1024 bytes is used. If the formatted output exceeds this size,
- *   the output may be truncated.
- */
-int printf(const char *fmt, ...)
-{
-// Static buffer to store the formatted string.
-// This buffer is fixed in size and holds the output before printing.
-    static char print_buffer[1024];
-
-    // 'ret' will hold the number of characters that were written.
-    int ret=0;
-
-    // Initialize a variable argument list to process additional arguments.
-    va_list ap;
-    va_start (ap, fmt);
-
-    // Zero out the print_buffer to remove any leftover data from previous calls.
-    memset(print_buffer, 0, 1024); 
-
-// Format the string using the custom formatter 'kinguio_vsprintf'.
-// The formatted string is stored in 'print_buffer'.
-    ret = (int) kinguio_vsprintf(print_buffer, fmt, ap);
-
-// Clean up the variable argument list.
-    va_end (ap);
-
-// Print the formatted output string to the output device using 'kinguio_puts'.
-    kinguio_puts(print_buffer);
-
-// Return the number of characters that were written to the buffer.
-    return (int) ret;
-}
-
 void kinguio_puts(const char* str)
 {
     register int i=0;
@@ -2586,6 +2515,8 @@ kinguio_vsprintf(
                 break;
 
             // %f: Print a floating-point number.
+            // #bugbug:
+            // This is still a work in progress!
             case 'f':
             {
                 double f_val = va_arg(ap, double);  // Retrieve the float argument
@@ -2656,11 +2587,84 @@ kinguio_vsprintf(
         ++index;
     };
 
+
+// #todo: Maybe it is necessary
+   // *str_tmp = '\0';
+
 // Return the total number of characters written by measuring the difference
 // between the final output pointer and the beginning of the destination buffer.
     return (int) ((long)str_tmp - (long)str);
 }
 //=============================================================
+
+// kinguio_printf
+// Credits: Nelson Cole. Project Sirius/Kinguio.
+int kinguio_printf(const char *fmt, ...)
+{
+    static char buf[1024];
+    int ret=0;
+
+    memset(buf, 0, 1024); 
+
+    va_list ap;
+    va_start (ap, fmt);
+    ret = kinguio_vsprintf(buf, fmt, ap);
+    va_end (ap);
+
+// Print
+    kinguio_puts(buf);
+
+    return (int) ret;
+}
+
+
+/**
+ * printf - Custom implementation of the standard printf function.
+ *
+ * This function formats a variable number of arguments using a format string and
+ * writes the result into a static buffer before printing it to the output.
+ * It mimics the behavior of the standard printf but is limited to a fixed buffer size.
+ *
+ * Parameters:
+ *   fmt   - A format string specifying how subsequent arguments should be converted.
+ *   ...   - A variable number of arguments that match format specifiers in the format string.
+ *
+ * Returns:
+ *   The number of characters written to the output buffer.
+ *
+ * Note:
+ *   A fixed buffer of 1024 bytes is used. If the formatted output exceeds this size,
+ *   the output may be truncated.
+ */
+int printf(const char *fmt, ...)
+{
+// Static buffer to store the formatted string.
+// This buffer is fixed in size and holds the output before printing.
+    static char print_buffer[1024];
+
+    // 'ret' will hold the number of characters that were written.
+    int ret=0;
+
+    // Initialize a variable argument list to process additional arguments.
+    va_list ap;
+    va_start (ap, fmt);
+
+    // Zero out the print_buffer to remove any leftover data from previous calls.
+    memset(print_buffer, 0, 1024); 
+
+// Format the string using the custom formatter 'kinguio_vsprintf'.
+// The formatted string is stored in 'print_buffer'.
+    ret = (int) kinguio_vsprintf(print_buffer, fmt, ap);
+
+// Clean up the variable argument list.
+    va_end (ap);
+
+// Print the formatted output string to the output device using 'kinguio_puts'.
+    kinguio_puts(print_buffer);
+
+// Return the number of characters that were written to the buffer.
+    return (int) ret;
+}
 
 //
 // =============================================================

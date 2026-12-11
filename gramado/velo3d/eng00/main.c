@@ -3220,6 +3220,19 @@ static int test_printf(void)
     // The format specifier "%lu" similarly uses the 64-bit conversion path.
     printf("Unsigned integer: %lu\n", testValue);
 
+
+// #todo
+// Working on %f switch in printf().
+// #ps: 
+// The presence of the floating-point argument changes calling convention behavior.
+
+    // float fValue = 1.0f;
+    // printf("%lf", fValue);
+    //printf("fValue = %f\n", fValue);
+    //printf("%j\n", 1.5);
+    //printf("%.2f", fValue);
+
+
     return 0;
 }
 
@@ -3303,6 +3316,7 @@ void __init_ws_structure(void)
 // Init ws infrastructure.
 // Initialize the '3D' graphics support.
 // Let's create the standard green background.
+
 static int InitGraphicsSupport(void)
 {
     int graphics_status = -1;
@@ -4156,18 +4170,21 @@ int main(int argc, char **argv)
 
 // Callback support.
 // We can't use callback here in this project,
-// because the callback are not saving and restoring
-// the fpu context.
+// because the callback are not saving and restoring the fpu context.
+
     //gUseCallback = TRUE;
     gUseCallback = FALSE;
 
 // Stating time
     starting_tick = (unsigned long) rtl_jiffies();
 
-    // #test
-    //test_printf();
-    //testing_model_scanner();
-    //while(1){}
+// #test
+// Testing the new functionalities in printf.
+
+    // test_printf();
+    // testing_model_scanner();
+    // while(1){}
+
 
 //
 // Game loop

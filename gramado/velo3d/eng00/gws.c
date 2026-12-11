@@ -584,16 +584,15 @@ int gwsInit(void)
 // -------------------
 
 //
-// Default dc.
+// Default dc
 //
 
-// This is the default device context structure.
+// This is the default device context structure
 
     // dc object
-    gr_dc = 
-        (struct dc_d *) malloc ( sizeof( struct dc_d ) );
+    gr_dc = (struct dc_d *) malloc(sizeof(struct dc_d));
 
-    if ( (void*) gr_dc == NULL ){
+    if ((void*) gr_dc == NULL){
         printf ("gwsInit: Couldn't create default dc\n");
         exit(1);
     }
@@ -663,7 +662,7 @@ int gwsInit(void)
 // -------------------
 
 
-    // font support.
+    // font support
     gwssrv_init_font();
 
     // char support
@@ -679,7 +678,7 @@ int gwsInit(void)
 // == gui structure ============================================
 //
 
-// First level structure for the GUI.
+// First level structure for the GUI
     gui = (void *) malloc( sizeof( struct gui_d) );
     if ((void *) gui == NULL)
     {

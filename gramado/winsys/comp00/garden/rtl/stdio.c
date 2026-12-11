@@ -2229,51 +2229,6 @@ char *kinguio_itoa (int val, char *str)
     return str;
 }
 
-// The ring 3 implementation of printf().
-// Credits: 
-// Nelson Cole. 
-// Project Sirius/Kinguio. (BSD license)
-// IN:
-// fmp - format string. (src)
-int kinguio_printf(const char *fmt, ...)
-{
-    // Destination buffer
-    static char dst_buf[1024];
-    int ret=0;
-
-    memset(dst_buf, 0, 1024); 
-
-    va_list ap;
-    va_start (ap, fmt);
-    ret = kinguio_vsprintf(dst_buf, fmt, ap);
-    va_end (ap);
-
-// Print
-    kinguio_puts(dst_buf);
-
-    return (int) ret;
-}
-
-// ring 3 implementation of printf function
-int printf(const char *fmt, ...)
-{
-    static char dst_buffer[1024];
-    int ret=0;
-
-    va_list ap;
-    va_start (ap, fmt);
-    memset(dst_buffer, 0, 1024); 
-    ret = (int) kinguio_vsprintf(dst_buffer, fmt, ap);
-    va_end (ap);
-
-// Print
-// It sends to the stdout tty.
-// The final target is the virtual terminal or the kernel console.
-    kinguio_puts(dst_buffer);
-
-    return (int) ret;
-}
-
 void kinguio_puts(const char* str)
 {
     register int i=0;
@@ -2424,6 +2379,51 @@ kinguio_vsprintf(
     return (int) ((long)str_tmp - (long)str);
 }
 //=============================================================
+
+// The ring 3 implementation of printf().
+// Credits: 
+// Nelson Cole. 
+// Project Sirius/Kinguio. (BSD license)
+// IN:
+// fmp - format string. (src)
+int kinguio_printf(const char *fmt, ...)
+{
+    // Destination buffer
+    static char dst_buf[1024];
+    int ret=0;
+
+    memset(dst_buf, 0, 1024); 
+
+    va_list ap;
+    va_start (ap, fmt);
+    ret = kinguio_vsprintf(dst_buf, fmt, ap);
+    va_end (ap);
+
+// Print
+    kinguio_puts(dst_buf);
+
+    return (int) ret;
+}
+
+// ring 3 implementation of printf function
+int printf(const char *fmt, ...)
+{
+    static char dst_buffer[1024];
+    int ret=0;
+
+    va_list ap;
+    va_start (ap, fmt);
+    memset(dst_buffer, 0, 1024); 
+    ret = (int) kinguio_vsprintf(dst_buffer, fmt, ap);
+    va_end (ap);
+
+// Print
+// It sends to the stdout tty.
+// The final target is the virtual terminal or the kernel console.
+    kinguio_puts(dst_buffer);
+
+    return (int) ret;
+}
 
 //
 // =============================================================

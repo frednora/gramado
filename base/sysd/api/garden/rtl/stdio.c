@@ -2429,47 +2429,6 @@ kinguio_vsprintf(
 }
 //=============================================================
 
-void printchar ( char **str, int c )
-{
-    if (str) 
-    {
-        **str = c;
-        ++(*str);
-    } else (void) putchar(c);
-}
-
-void kinguio_puts(const char* str)
-{
-    register int i=0;
-
-// Parameter:
-    if (!str){
-        return;
-    }
-
-    size_t StringLen = (size_t) strlen(str);
-    for (i=0; i<StringLen; i++){
-        putchar (str[i]);
-    };
-}
-
-int printf(const char *fmt, ...)
-{
-    static char print_buffer[1024];
-    int ret=0;
-
-    va_list ap;
-    va_start (ap, fmt);
-    memset(print_buffer, 0, 1024); 
-    ret = (int) kinguio_vsprintf(print_buffer, fmt, ap);
-    va_end (ap);
-
-// Print and return.
-    kinguio_puts(print_buffer);
-    return (int) ret;
-}
-
-
 // The ring 3 implementation of printf().
 // printf is an alias for this function.
 // Credits: 
@@ -2500,6 +2459,46 @@ int kinguio_printf(const char *fmt, ...)
     kinguio_puts(dst_buffer);
 
     return (int) ret;
+}
+
+int printf(const char *fmt, ...)
+{
+    static char print_buffer[1024];
+    int ret=0;
+
+    va_list ap;
+    va_start (ap, fmt);
+    memset(print_buffer, 0, 1024); 
+    ret = (int) kinguio_vsprintf(print_buffer, fmt, ap);
+    va_end (ap);
+
+// Print and return.
+    kinguio_puts(print_buffer);
+    return (int) ret;
+}
+
+void printchar ( char **str, int c )
+{
+    if (str) 
+    {
+        **str = c;
+        ++(*str);
+    } else (void) putchar(c);
+}
+
+void kinguio_puts(const char* str)
+{
+    register int i=0;
+
+// Parameter:
+    if (!str){
+        return;
+    }
+
+    size_t StringLen = (size_t) strlen(str);
+    for (i=0; i<StringLen; i++){
+        putchar (str[i]);
+    };
 }
 
 int rtl_write(const char *string)
