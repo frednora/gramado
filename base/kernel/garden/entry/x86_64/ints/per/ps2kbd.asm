@@ -68,8 +68,7 @@ PeripheralHall_irq1:
 
     ; mov dword [_irq1PendingEOI], 1
 
-;; == Save context ====================
-    
+;; == Save context ====================   
 
 ; Pop only the common part of the stack frame, 
 ; which is the same for both ring 0 and ring 3 threads.
@@ -303,10 +302,9 @@ PeripheralHall_irq1:
     ;sti
     iretq
 ;;===========================
-; --------------------------------------
+
 .InvalidThread:
     cli
     hlt
     jmp .InvalidThread
-; --------------------------------------
 

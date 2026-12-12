@@ -49,10 +49,13 @@ _AllFaultsHang:
     jmp _AllFaultsHang
 
 
+global _save_error_code
+_save_error_code:  dq 0
+
 ; Save the exception number here
 global _save_exception_number
-_save_exception_number: 
-    dq 0
+_save_exception_number:  dq 0
+
 
 ;---------------------------------------
 ; One trampoline above jumps here.
@@ -73,11 +76,52 @@ x86_64_exception_handler:
 ; Save context
     cli
 
+
+;; == Save context ====================   
+
+; Pop only the common part of the stack frame, 
+; which is the same for both ring 0 and ring 3 threads.
+
     pop qword [_contextRIP]     ; rip
     pop qword [_contextCS]      ; cs (R3)
     pop qword [_contextRFLAGS]  ; rflags
+
+
+.TestCPL:
+
+    push rax
+    mov rax, qword [_contextCS]  ; Get CPL
+    and rax, 3                   ; Select 2 bits
+
+    cmp rax, 0
+    je .R0Thread
+    cmp rax, 3
+    je .R3Thread 
+    pop rax
+    jmp .InvalidThread
+
+; ------------------------------------------------
+; Stackframe for ring 0 has only 3 elements.
+.R0Thread:
+    ; int 3 ;#debug: A ring 0 thread was interrupted by the keyboard interrupt. 
+    mov qword [_contextRSP], rsp   ; save current kernel stack pointer
+    xor rax, rax 
+    mov ax, ss
+    mov qword [_contextSS], rax     ; save kernel stack segment
+    pop rax
+    jmp .AfterStackFrame
+
+; ------------------------------------------------
+; Stack frame for ring 3 has 5 elements.
+.R3Thread:
+    pop rax
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
+    jmp .AfterStackFrame
+
+
+; ------------------------------------------------
+.AfterStackFrame:
 
     mov qword [_contextRDX], rdx 
     mov qword [_contextRCX], rcx 
@@ -124,7 +168,13 @@ x86_64_exception_handler:
 ; Call c routine in x64fault.c.
     mov rax, qword [_save_exception_number]
     mov rdi, rax 
-    call _x64excep_all_exceptions 
+
+
+    push r10
+    mov r10, _x64excep_all_exceptions
+    call r10 
+    pop r10
+
 
 ; FPU
     fxrstor [_context_fpu_buffer]
@@ -175,15 +225,75 @@ x86_64_exception_handler:
     mov rdx, qword [_contextRDX] 
 
 
-    ;; Stack frame. (all double)
+; --------------------------------------------
+; Stack frame saga
+
+    ;----------------------------------------
+    ; Now rebuild the hardware-saved stack frame.
+    ; The appropriate frame is chosen based on _contextCPL.
+    ;----------------------------------------
+
+    mov rax, qword [_contextCS]   ; Get CPL
+    and rax, 3                    ; Select 2 bits
+
+    ; Compare
+    cmp rax, 0
+    je .restore_kernel_mode    ; It is a ring 0 thread
+    cmp rax, 3
+    je .restore_user_mode      ; It is a ring 3 thread
+
+    ; #bugbug
+    ; We need a panic here.
+    jmp .InvalidThread
+
+
+; ------------------------------------------------
+; Stack frame. (all double)
+; Stackframe for ring 0 has only 3 elements.
+.restore_kernel_mode:
+    ; Stack frame for ring 0 with 3 elements, 
+    ; because the last thread was ring 0.
+    push qword [_contextRFLAGS]  ; rflags
+    push qword [_contextCS]      ; cs
+    push qword [_contextRIP]     ; rip
+    jmp .stackframe_done
+
+; ------------------------------------------------
+; Stack frame. (all double)
+; Stack frame for ring 3 has 5 elements.
+.restore_user_mode:
+    ; Stack frame for ring 3 has 5 elements.
     push qword [_contextSS]      ; ss
     push qword [_contextRSP]     ; rsp
     push qword [_contextRFLAGS]  ; rflags
     push qword [_contextCS]      ; cs
     push qword [_contextRIP]     ; rip
 
+; ------------------------------------------------
+.stackframe_done:
+
+    ; send EOI to XT keyboard
+    ;in      al, 061h
+    ;mov     ah, al
+    ;or      al, 080h
+    ;out     061h, al
+    ;mov     al, ah
+    ;out     061h, al
+
+; EOI - Only the first PIC.
+; #remember: In the case os SMP. It was already done in C.
+
+    ;xor rax, rax 
+    ;MOV AL, 020h
+    ;OUT 020h, AL
+    ;IODELAY  
+
+    ;; variável usada pelo dispatcher.
+    ;mov dword [_irq1PendingEOI], 0
+
     ; Acumulator
     mov rax, qword [_contextRAX]
+
 
 ; #bugbug
 ; We do NOT need the 'sti'. 
@@ -192,8 +302,20 @@ x86_64_exception_handler:
     sti
     iretq
 
+;;===========================
+
+.InvalidThread:
+    cli
+    hlt
+    jmp .InvalidThread
+
 ;----------------------------
 ; Building trampolines for the exveptions
+
+; 
+; Stack Frame With an Error Code:
+; (Vectors: 8, 10, 11, 12, 13, 14, 17, 21, and AMD's 30)
+;
 
 align 4
 
@@ -242,7 +364,7 @@ ExecutionHall_exception_N4:
 ; outside its specified lower or upper limits.
 global ExecutionHall_exception_N5
 ExecutionHall_exception_N5:
-     mov qword [_save_exception_number], qword 5
+    mov qword [_save_exception_number], qword 5
     jmp x86_64_exception_handler
 
 ; int 6: Invalid opcode - (FAULT)
@@ -266,6 +388,9 @@ ExecutionHall_exception_N7:
 ; trying to invoke the handler for a first exception.
 global ExecutionHall_exception_DOUBLE
 ExecutionHall_exception_DOUBLE:
+; #todo
+; Error code: Always 0
+    pop qword [_save_error_code]
     mov qword [_save_exception_number], qword 8
     jmp x86_64_exception_handler
 
@@ -282,6 +407,9 @@ ExecutionHall_exception_N9:
 ; contains invalid selectors or limits.
 global ExecutionHall_exception_N10
 ExecutionHall_exception_N10:
+; #todo
+; Error code: Segment selector index causing the fault
+    pop qword [_save_error_code]
     mov qword [_save_exception_number], qword 10
     jmp x86_64_exception_handler
 
@@ -290,6 +418,9 @@ ExecutionHall_exception_N10:
 ; descriptor has its "present" bit cleared to zero.
 global ExecutionHall_exception_N11
 ExecutionHall_exception_N11:
+; #todo
+; Error code: Segment selector index of the missing segment
+    pop qword [_save_error_code]
     mov qword [_save_exception_number], qword 11
     jmp x86_64_exception_handler
 
@@ -298,6 +429,9 @@ ExecutionHall_exception_N11:
 ; when loading a non-present stack segment selector.
 global ExecutionHall_exception_STACK
 ExecutionHall_exception_STACK:
+; #todo
+; Error code: Segment selector index (or 0 if non-segment related)
+    pop qword [_save_error_code]
     mov qword [_save_exception_number], qword 12
     jmp x86_64_exception_handler
 
@@ -306,7 +440,10 @@ ExecutionHall_exception_STACK:
 ; null selector dereferences, canonical address errors, and 
 ; other memory protection breaches.
 global ExecutionHall_exception_GP
-ExecutionHall_exception_GP:   
+ExecutionHall_exception_GP:
+; #todo
+; Error code: Segment selector index (or 0 if non-segment related)
+    pop qword [_save_error_code]
     mov qword [_save_exception_number], qword 13
     jmp x86_64_exception_handler
 
@@ -318,6 +455,10 @@ ExecutionHall_exception_GP:
 ; an error code describing the error.
 global ExecutionHall_exception_N14
 ExecutionHall_exception_N14:
+; #todo
+; Error code: 
+; Bitmask of flags (Present, Write, User, Reserved, Instruction Fetch, etc.)
+    pop qword [_save_error_code]
     mov qword [_save_exception_number], qword 14
     jmp x86_64_exception_handler
 
@@ -341,6 +482,9 @@ ExecutionHall_exception_N16:
 ; alignment checking is enabled in user mode.
 global ExecutionHall_exception_N17
 ExecutionHall_exception_N17:
+; #todo
+; Error code: Always 0
+    pop qword [_save_error_code]
     mov qword [_save_exception_number], qword 17
     jmp x86_64_exception_handler
 
@@ -375,6 +519,9 @@ ExecutionHall_exception_N20:
 ; indirect jump violates shadow stack or branch tracking rules.
 global ExecutionHall_exception_N21
 ExecutionHall_exception_N21:
+; #todo
+; Error code: Bitmask indicating the control-flow violation (CET)
+    pop qword [_save_error_code]
     mov qword [_save_exception_number], qword 21
     jmp x86_64_exception_handler
 
@@ -443,6 +590,11 @@ ExecutionHall_exception_N29:
 ; reset a protected system.
 global ExecutionHall_exception_N30
 ExecutionHall_exception_N30:
+
+; (Note: Vector 30, #SX Security Exception on AMD processors, also 
+; pushes an error code, though it is specific to 
+; AMD SVM/virtualization security events).
+    pop qword [_save_error_code]
     mov qword [_save_exception_number], qword 30
     jmp x86_64_exception_handler
 

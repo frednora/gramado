@@ -767,6 +767,20 @@ int main(int argc, char *argv[])
     const char *display_name = "display:name.0";
     int client_fd = -1;
 
+//
+// #test
+// Generating pageFault (14)
+//
+
+// 1. Unmapped address (assuming 0x0 is unmapped)
+    // volatile int *ptr = (volatile int *)0x0;
+    // int val = *ptr; // Triggers #PF (Read, Not-Present, User -> Error Code 0x4)
+
+// 2. Kernel address (assuming higher-half kernel at 0xFFFF800000000000)
+    // volatile int *kptr = (volatile int *)0xFFFF800000000000;
+    // *kptr = 42;     // Triggers #PF (Write, Protection Violation, User -> Error Code 0x7)
+
+
     // Connect to display server
     Display = gws_open_display(display_name);
     if ((void*) Display == NULL) {
