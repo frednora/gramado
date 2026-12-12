@@ -262,15 +262,16 @@ struct tty_session_d
 #define CHARSET_NAME_SIZE  64
 
 // tty_d:
-// This is famous TTY structure.
+// The data structure for virtual TTY devices.
+// This is used by the ring 0 kernel consoles and 
+// for the ring 3 virtual terminals.
+
 struct tty_d
 {
     struct kobject_d kobj;
-
     int used;
     int magic;
-// Where?
-    int index;
+    int index;  // The ID for the TTY structure
 
     struct tty_session_d  session;
 
@@ -358,8 +359,7 @@ struct tty_d
     int output_worker_number;
 
 // Saving prev char into the struct
-// to avoid conflict when multiple threads are calling the
-// same worker.
+// to avoid conflict when multiple threads are calling the same worker.
     char prev_char;
 
 //
@@ -380,6 +380,7 @@ struct tty_d
 // Device.
     //struct device_d *device;
     struct ttydrv_d *driver;
+
 // i don't like this
 // line discipline
 // (Virtual functions).
@@ -389,25 +390,35 @@ struct tty_d
 // ==  properties ========================
 //
 
+    unsigned long flags;  // TTY flags
+
 // TTY's operation mode.
     int operation_mode;
 
 // TTY QUEUE's operation mode.
     int queue_operation_mode;
 
-// tty flags
-    unsigned long flags;
-
 //
 // == Actions ==============
 //
 
-// Qual terminal virtual esta usando essa tty.
+// This tty is actually a pty.
+// It means some ring 3 virtual terminal is using it.
+// Let's register its PID or even TID here.
+
     pid_t virtual_terminal_pid;
     //tid_t virtual_terminal_tid;
 
-//------------------------------
+//
 // #test
+// Private backbuffer. Each tty can have its own backbuffer.
+// For now all the ttys are usign the same backbuffer address.
+//
+
+    // unsigned long backbuffer_address;
+    // size_t backbuffer_size_in_bytes;
+
+//------------------------------
 // The winsize structure used in ioctl().
 // see: kioctl.h
     struct winsize_d  winsize;
@@ -446,12 +457,10 @@ struct tty_d
 // See: kbdmap.c, kbdmap.h
 // #todo
 // Maybe we can create a structure for that.
-
 // see:
 // https://man7.org/linux/man-pages/man7/charsets.7.html
 
-// id do charset.
-    int charset_id;
+    int charset_id;  // What charset we are using at this moment
 
 // Language id.
 // x = 'en-br'
@@ -467,15 +476,13 @@ struct tty_d
     char charset_name[CHARSET_NAME_SIZE];
     size_t charset_name_size;
 
+// Foreground and background colors for chars
+    uint32_t fg_color;
+    uint32_t bg_color;
 
-// Char support.
-// bg and fg colors.
-    unsigned int bg_color;      // current background color
-    unsigned int fg_color;      // current foreground color
-
-// Default colors for SGR reset (ESC[m)
-    unsigned int default_bg_color;    // default background color
-    unsigned int default_fg_color;    // default foreground color
+// Default colors for SGR reset ( ESC[m )
+    uint32_t default_fg_color;
+    uint32_t default_bg_color;
 
 // Font support
 // see: font.c, char.c

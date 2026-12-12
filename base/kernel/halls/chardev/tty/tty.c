@@ -74,6 +74,7 @@ void tty_flush_raw_queue(struct tty_d *tty, int console_number)
         if (q->cnt > 0){
             q->cnt--;
         }
+        // #todo: We are changing the type
         console_outbyte((int)c, console_number);
     };
 }
@@ -93,6 +94,7 @@ void tty_flush_canonical_queue(struct tty_d *tty, int console_number)
         if (q->cnt > 0){
             q->cnt--;
         }
+        // #todo: We are changing the type
         console_outbyte((int)c, console_number);
     };
 }
@@ -125,6 +127,7 @@ void tty_flush_output_queue(struct tty_d *tty, int console_number)
         if (q->cnt > 0){
             q->cnt--;
         }
+        // #todo: We are changing the type
         console_outbyte((int)c, console_number);
     };
 }
@@ -140,6 +143,7 @@ tty_flush_output_queue_to_serial(
 // Validate tty pointer
     if (!tty || tty->magic != TTY_MAGIC)
         return;
+
 // Validate port number
     if ( port_number != COM1_PORT && 
          port_number != COM2_PORT &&
@@ -191,9 +195,14 @@ Handles four cases:
  Serial port → sends to COM1.
  PTY master → slave → forwards output queue into the slave’s buffer.
 */
+
 void tty_flush_output_queue_ex(struct tty_d *tty) 
 {
     struct tty_d *link;  // Redirection for pty master
+
+// #todo: We can get it via parameter
+// This is a dummy value. We can pick it from the structure.
+    int PortNumber = COM1_PORT;
 
     if (!tty || tty->magic != TTY_MAGIC)
         return;
@@ -208,7 +217,11 @@ void tty_flush_output_queue_ex(struct tty_d *tty)
             break;
 
         case TTY_OUTPUT_WORKER_SERIALPORT: // 2 Serial port
-            tty_flush_output_queue_to_serial(tty, COM1_PORT);
+            // #test
+            // Maybe we can use something like: tty->serial_port_number
+            // PortNumber = tty->serial_port_number;
+            PortNumber = COM1_PORT;
+            tty_flush_output_queue_to_serial(tty, PortNumber);
             break;
 
         case TTY_OUTPUT_WORKER_PTYSLAVE: // pty maste >> pty slave
@@ -1553,6 +1566,7 @@ struct tty_d *tty_create(short type, short subtype, const char *devname)
     __tty->__owner_tid = (int) -1;
 
 // Index
+// The ID for the TTY structure
     __tty->index = (int) (new_tty_index & 0xFFFF);
     new_tty_index++;
 
@@ -1563,6 +1577,7 @@ struct tty_d *tty_create(short type, short subtype, const char *devname)
 // No thread for now.
 // ?? What thread we need to use here?
     //__tty->flower = NULL;
+
 // No user logged yet.
     __tty->user_info = NULL;
 
@@ -1589,6 +1604,7 @@ struct tty_d *tty_create(short type, short subtype, const char *devname)
 
 // process group.
     //__tty->gid = current_group;
+
 // ??
 // Quantos processos estao usando essa tty.
     //__tty->pid_count=0;
@@ -1620,19 +1636,19 @@ struct tty_d *tty_create(short type, short subtype, const char *devname)
     __tty->raw_queue.head = 0;
     __tty->raw_queue.tail = 0;
     __tty->raw_queue.buffer_size = TTY_BUF_SIZE;
-    for(i=0; i<TTY_BUF_SIZE; i++){ __tty->raw_queue.buf[i] = 0; }
+    for (i=0; i<TTY_BUF_SIZE; i++){ __tty->raw_queue.buf[i] = 0; }
 // canonical queue
     __tty->canonical_queue.cnt = 0;
     __tty->canonical_queue.head = 0;
     __tty->canonical_queue.tail = 0;
     __tty->canonical_queue.buffer_size = TTY_BUF_SIZE;
-    for(i=0; i<TTY_BUF_SIZE; i++){ __tty->canonical_queue.buf[i] = 0; }
+    for (i=0; i<TTY_BUF_SIZE; i++){ __tty->canonical_queue.buf[i] = 0; }
 // output queue
     __tty->output_queue.cnt = 0;
     __tty->output_queue.head = 0;
     __tty->output_queue.tail = 0;
     __tty->output_queue.buffer_size = TTY_BUF_SIZE;
-    for(i=0; i<TTY_BUF_SIZE; i++){ __tty->output_queue.buf[i] = 0; }
+    for (i=0; i<TTY_BUF_SIZE; i++){ __tty->output_queue.buf[i] = 0; }
 
 // Set default during the initialization
     __tty->output_worker_number = TTY_OUTPUT_WORKER_FGCONSOLE;
