@@ -257,6 +257,7 @@ PeripheralHall_irq0:
 ; ------------------------------------------------
 ; Capture the context
 .AfterStackFrame:
+
     mov qword [_contextRDX], rdx 
     mov qword [_contextRCX], rcx 
     mov qword [_contextRBX], rbx 
@@ -326,8 +327,10 @@ PeripheralHall_irq0:
 ; calls this interrupt handler can be other than pit, 
 ; it can be local apic timer or hpet for example.
 
+    push r10
     mov r10, qword _irq0_TIMER
     call r10
+    pop r10
 
 ; Check the return value.
 ; 0x80 is the flag that tells us to skip the cr3 reload.
@@ -407,8 +410,10 @@ irq0_release:
     ;IODELAY 
     ;mov CR3, RAX  
 
-; Wait TLB.
+; Wait TLB
+
     ;IODELAY 
+
 ;
 ; == Restore context ====================
 ;
@@ -498,7 +503,8 @@ irq0_release:
 ; ------------------------------------------------
 .stackframe_done:
 
-; EOI - Only the first PIC
+; EOI for timer - Only the first PIC
+
     mov al, 20h
     out 20h, al  
 

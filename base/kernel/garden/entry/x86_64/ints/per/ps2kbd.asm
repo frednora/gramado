@@ -61,7 +61,7 @@ PeripheralHall_irq1:
     ; We also need to be careful if the interrupted thread 
     ; is a ring 0 thread or a ring 3 thread, because the stack frame is different.
 
-    ;cli
+    cli
 
 ; No caso do dispatcher lançar uma nova thread,
 ; então ele deve acionar enviar um EIO.

@@ -1,5 +1,44 @@
 ; nicintel.asm
 
+;;
+;; == Context =============================================
+;;
+
+; See:
+; x64cont.c
+
+extern _contextSS        ; User Mode.
+extern _contextRSP       ; User Mode.
+extern _contextRFLAGS    ; User Mode.
+extern _contextCS        ; User Mode.
+extern _contextRIP       ; User Mode.
+
+extern _contextDS
+extern _contextES
+extern _contextFS  ;?
+extern _contextGS  ;?
+
+extern _contextRAX
+extern _contextRBX
+extern _contextRCX
+extern _contextRDX
+
+extern _contextRSI
+extern _contextRDI
+
+extern _contextRBP
+
+extern _contextR8
+extern _contextR9
+extern _contextR10
+extern _contextR11
+extern _contextR12
+extern _contextR13
+extern _contextR14
+extern _contextR15
+
+; ...
+
 
 
 ;;==========================================
@@ -23,6 +62,13 @@ PeripheralHall_irqX_nic_handler:
 
     ;cli
 
+    ; #todo:
+    ; This is because we need to know the
+    ; information about the current core.
+    ; gs is the segment and the base address contain structured data.
+
+    ; swapgs
+
 ; No caso do dispatcher lançar uma nova thread,
 ; então ele deve acionar enviar um EIO.
 
@@ -30,16 +76,51 @@ PeripheralHall_irqX_nic_handler:
 
 ;; == Save context ====================
     
-    ; #bugbug
-    ; This is good only for the case where the interrupted thread was
-    ; running in ring 3.
-
     ; Stack frame. (all double)
     pop qword [_contextRIP]     ; rip
     pop qword [_contextCS]      ; cs  (R3)
     pop qword [_contextRFLAGS]  ; rflags
+
+.TestCPL:
+
+    push rax
+    mov rax, qword [_contextCS]  ; Get CPL
+    and rax, 3                   ; Select 2 bits
+
+    ; This is a ring 0 thread
+    cmp rax, 0
+    je .R0Thread
+
+    ; This is a ring 3 thread
+    cmp rax, 3
+    je .R3Thread 
+
+; Fail: Fatal error
+; .InvalidCPL:
+    pop rax
+    jmp .InvalidThread
+    
+; ------------------------------------------------
+; Stackframe for ring 0 has only 3 elements
+.R0Thread:
+    mov qword [_contextRSP], rsp   ; save current kernel stack pointer
+    xor rax, rax 
+    mov ax, ss
+    mov qword [_contextSS], rax     ; save kernel stack segment
+    pop rax
+    jmp .AfterStackFrame
+
+; ------------------------------------------------
+; Stack frame for ring 3 has 5 elements
+.R3Thread:
+    pop rax
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
+    jmp .AfterStackFrame
+
+; ------------------------------------------------
+; Capture the context
+.AfterStackFrame:
 
     mov qword [_contextRDX], rdx 
     mov qword [_contextRCX], rcx 
@@ -60,8 +141,7 @@ PeripheralHall_irqX_nic_handler:
     mov qword [_contextR14], r14
     mov qword [_contextR15], r15
 
-; Data segments
-; gs,fs,es,ds
+; Data segments: gs,fs,es,ds
     xor rax, rax
     mov ax, gs
     mov word [_contextGS], ax
@@ -110,12 +190,6 @@ PeripheralHall_irqX_nic_handler:
     call r10
     pop r10
 
-
-; FPU
-    fxrstor [_context_fpu_buffer]
-
-; Release a bandit.
-
 ; 64bit
 ; This is a 64bit pointer to the pml4 table.
 
@@ -127,8 +201,15 @@ PeripheralHall_irqX_nic_handler:
     IODELAY 
     mov CR3, RAX  
 
-; Wait TLB.
+; Wait TLB
+
     ;IODELAY 
+
+; FPU
+    fxrstor [_context_fpu_buffer]
+
+; Release a bandit
+
 ;
 ; == Restore context ====================
 ;
@@ -163,14 +244,59 @@ PeripheralHall_irqX_nic_handler:
     mov rcx, qword [_contextRCX] 
     mov rdx, qword [_contextRDX] 
 
+
+; --------------------------------------------
+; Stack frame saga
+
+    ;----------------------------------------
+    ; Now rebuild the hardware-saved stack frame.
+    ; The appropriate frame is chosen based on _contextCPL.
+    ;----------------------------------------
+
+    mov rax, qword [_contextCS]   ; Get CPL
+    and rax, 3                    ; Select 2 bits
+
+    ; Compare
+    cmp rax, 0
+    je .restore_kernel_mode    ; It is a ring 0 thread
+    cmp rax, 3
+    je .restore_user_mode      ; It is a ring 3 thread
+
+    ; #bugbug: We need a panic here
+    jmp .InvalidThread
+
+; ------------------------------------------------
 ; Stack frame. (all double)
+; Stackframe for ring 0 has only 3 elements.
+.restore_kernel_mode:
+
+    ; Stack frame for ring 0 with 3 elements, 
+    ; because the last thread was ring 0.
+    push qword [_contextRFLAGS]  ; rflags
+    push qword [_contextCS]      ; cs
+    push qword [_contextRIP]     ; rip
+    jmp .stackframe_done
+
+; ------------------------------------------------
+; Stack frame. (all double)
+; Stack frame for ring 3 has 5 elements.
+.restore_user_mode:
+
+    ; Stack frame for ring 3 has 5 elements.
     push qword [_contextSS]      ; ss
     push qword [_contextRSP]     ; rsp
     push qword [_contextRFLAGS]  ; rflags
     push qword [_contextCS]      ; cs
     push qword [_contextRIP]     ; rip
 
-; EOI: Order: Second, first.
+
+; ------------------------------------------------
+.stackframe_done:
+
+
+; EOI for NIC: 
+; Order: Second --> first.
+
     mov al, 0x20
     out 0xA0, al
     IODELAY
@@ -181,16 +307,31 @@ PeripheralHall_irqX_nic_handler:
     ;; variável usada pelo dispatcher.
     ;mov dword [_irq0PendingEOI], 0
 
-    ; Acumulator.
+; Acumulator
     mov rax, qword [_contextRAX]
 
 ; #bugbug
 ; We do NOT need the 'sti'. 
 ; The flags in the 'eflags' will reenable it.
 
+    ; swapgs
+
     ;sti
     iretq
 ;===========================
+
+; --------------------------------------
+; #todo: Call a fancy worker instead
+.InvalidThread:
+    cli
+    hlt
+    jmp .InvalidThread
+; --------------------------------------
+.debugBreakpoint:
+    int 3
+
+align 4
+
 
 
 
