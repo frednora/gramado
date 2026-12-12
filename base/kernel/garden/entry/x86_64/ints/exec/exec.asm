@@ -117,6 +117,13 @@ x86_64_exception_handler:
     pop rax
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
+
+    ; #todo:
+    ; This is because we need to know the
+    ; information about the current core.
+    ; gs is the segment and the base address contain structured data.
+    ; swapgs
+
     jmp .AfterStackFrame
 
 
@@ -269,6 +276,9 @@ x86_64_exception_handler:
     push qword [_contextCS]      ; cs
     push qword [_contextRIP]     ; rip
 
+    ; Restore gs for usermode threads
+    ; swapgs
+
 ; ------------------------------------------------
 .stackframe_done:
 
@@ -293,7 +303,6 @@ x86_64_exception_handler:
 
     ; Acumulator
     mov rax, qword [_contextRAX]
-
 
 ; #bugbug
 ; We do NOT need the 'sti'. 

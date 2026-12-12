@@ -199,12 +199,6 @@ PeripheralHall_irq0:
 
     cli
 
-    ; #todo:
-    ; This is because we need to know the
-    ; information about the current core.
-    ; gs is the segment and the base address contain structured data.
-
-    ; swapgs
 
 ; No caso do dispatcher lançar uma nova thread,
 ; então ele deve acionar enviar um EIO.
@@ -252,6 +246,13 @@ PeripheralHall_irq0:
     pop rax
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
+
+    ; #todo:
+    ; This is because we need to know the
+    ; information about the current core.
+    ; gs is the segment and the base address contain structured data.
+    ; swapgs
+
     jmp .AfterStackFrame
 
 ; ------------------------------------------------
@@ -500,6 +501,9 @@ irq0_release:
     push qword [_contextCS]      ; cs
     push qword [_contextRIP]     ; rip
 
+    ; Restore gs for usermode threads
+    ; swapgs
+
 ; ------------------------------------------------
 .stackframe_done:
 
@@ -522,12 +526,6 @@ irq0_release:
     ; #test: We are testing it with nout the sti.
     ; Avoiding extra timer interrupt.
     ;sti
-
-    ; At this point we need to update the gs segment 
-    ; for the one that belongs to the current thread in user mode.
-    ; #ps: How to handle this situation if we had a thread switching?
-
-    ; swapgs
 
     iretq
 

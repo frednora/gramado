@@ -62,13 +62,6 @@ PeripheralHall_irqX_nic_handler:
 
     ;cli
 
-    ; #todo:
-    ; This is because we need to know the
-    ; information about the current core.
-    ; gs is the segment and the base address contain structured data.
-
-    ; swapgs
-
 ; No caso do dispatcher lançar uma nova thread,
 ; então ele deve acionar enviar um EIO.
 
@@ -116,6 +109,13 @@ PeripheralHall_irqX_nic_handler:
     pop rax
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
+
+    ; #todo:
+    ; This is because we need to know the
+    ; information about the current core.
+    ; gs is the segment and the base address contain structured data.
+    ; swapgs
+
     jmp .AfterStackFrame
 
 ; ------------------------------------------------
@@ -289,6 +289,8 @@ PeripheralHall_irqX_nic_handler:
     push qword [_contextCS]      ; cs
     push qword [_contextRIP]     ; rip
 
+    ; Restore gs for usermode threads
+    ; swapgs
 
 ; ------------------------------------------------
 .stackframe_done:
@@ -313,8 +315,6 @@ PeripheralHall_irqX_nic_handler:
 ; #bugbug
 ; We do NOT need the 'sti'. 
 ; The flags in the 'eflags' will reenable it.
-
-    ; swapgs
 
     ;sti
     iretq
