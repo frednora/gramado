@@ -4,6 +4,26 @@ This directory contains the code for the base kernel. It builds the image KERNEL
 
 # Folders
 
+
+That's a workflow-oriented view of the kernel. Not a subsystem-oriented view.
+
+```
+garden/
+    Entrances to the castle.
+    The outside world reaches the kernel through the garden.
+
+gthouse/
+    Gatekeepers and coordinators
+    The gatehouse doesn't do the heavy lifting, The gatehouse is acting as a mediator.
+    Wrappers and higher-level routines that invoke workers inside halls/
+
+
+halls/
+    Workers and machinery
+    Works directly with the devices, inclusive memory and cpu devices.
+```
+
+
 ```
 garden/  - entrypoint
 gthouse/ - top level wrappers (Interfaces)

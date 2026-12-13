@@ -1,6 +1,24 @@
 // ke.c
+// Top-level kernel initialization routine.
 // ke subsystem.
 // Created by Fred Nora.
+
+// ke for execution unit?
+// The code already contains that core, but it also currently owns a non-trivial amount 
+// of display and graphics bootstrap work. That extra work is the main reason KE feels 
+// a bit broader than a pure execution unit right now.
+
+// hummm now i got it ... the execution engine lives in the ke/ folder ... 
+// but the keInitialize() routine is calling workers outside the ke/ folder.
+
+// The execution engine (the real KE core) lives inside the ke/ folder: 
+// processes, threads, dispatcher, scheduler, task-switch, etc.
+
+// The clean entry point for that core is keInitializeIntake().
+// The keInitialize() routine, however, is currently acting as a broader orchestration function. 
+// In phases 0 and 2 it is calling workers that live outside the pure execution-engine territory 
+// (display initialization, graphics infrastructure/gre, windowing/wink, font, background, display-server registration, etc.).
+
 
 #include <kernel.h>
 
@@ -689,7 +707,7 @@ int keInitialize(int phase)
 
         // Initialize the current architecture.
         // Change name to I_arch_initialize();
-        // See: ke/x86_64/x64init.c
+        // See: ke/x64init.c
         Status = (int) I_x64_initialize();
         if (Status != TRUE){
             goto fail;

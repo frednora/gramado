@@ -1416,6 +1416,11 @@ static int I_initialize_kernel(int arch_type, int processor_number)
     // BSP initialization (ke)
     if (processor_number == 0){
 
+        // Top-level kernel initialization routine.
+        // It is the place that orchestrates the early phases of the whole kernel.
+        // + Initialize core kernel components
+        // + Initialize the execution unit. (processes and threads).
+
         // -------------------------------
         // Initialize ke phase 0.
         // See: ke.c
