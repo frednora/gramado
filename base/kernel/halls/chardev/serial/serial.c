@@ -50,7 +50,8 @@ void DUMMY_SERIAL_HANDLER(void)
 /*
 // #test: This is a work in progress.
 // We need a way for testing the serial input.
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_DUMMY_SERIAL == 1)
+
+    if (CONFIG_NO_SMP != 1)
         local_apic_eoi(0);  // BSP
 */
 
