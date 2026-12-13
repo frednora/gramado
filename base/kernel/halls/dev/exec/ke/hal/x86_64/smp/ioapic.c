@@ -388,13 +388,14 @@ void ioapic_initialize(void)
 
 // -------------
 // pa
-// #warning: Hard coded.
 // see: ioapic.h
-    IOAPIC.ioapic_pa = (unsigned long) (IO_APIC_BASE & 0xFFFFFFFF);
+
+    IOAPIC.ioapic_pa = (unsigned long) (IOAPIC_BASE_PA & 0xFFFFFFFF);
 
 // -------------
 // va
 // see: x64gva.h
+
     IOAPIC.ioapic_va = (unsigned long) IOAPIC_VA;
 
 // -------------------------------------

@@ -4,6 +4,7 @@
 #ifndef __SMP_IOAPIC_H
 #define __SMP_IOAPIC_H    1
 
+
 #define IOAPIC_NULL  0
 
 
@@ -19,8 +20,10 @@
 #define IOREDTAB		0x10
 */
 
-// #warning: Hard coded.
-#define IO_APIC_BASE    0xFEC00000
+// 0xFEC00000
+#define IOAPIC_DEFAULT_PHYS_BASE	__IOAPIC_PA
+#define IOAPIC_BASE_PA    __IOAPIC_PA
+
 
 #define IO_APIC_IND  0
 #define IO_APIC_DAT   (IO_APIC_IND +0x10)

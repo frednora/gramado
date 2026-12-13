@@ -117,9 +117,9 @@ int mptable_probe(void)
         }
     };
 
-// Signature not found.
+// Signature not found
     if (mp_found != TRUE){
-        printk("MPS: table wasn't found\n");
+        printk("MPS: Table wasn't found\n");
         goto fail;
     }
 
@@ -170,25 +170,27 @@ int mptable_probe(void)
         (unsigned long) (MPTable->configuration_table & 0xFFFFFFFF);
 
 // Pointer for the configuration table
-    printk("MPS: address={%x} ",
-        configurationtable_address );
+    printk("MPS: address={%x} ", configurationtable_address);
+
 // Lenght: n*16 bytes
 // The length of the floating point structure table, 
 // in 16 byte units. 
 // This field *should* contain 0x01, meaning 16-bytes.
     printk("Lenght={%d} ", MPTable->length);
+
 // Revision: 1.x
 // The version number of the MP Specification. 
 // A value of 1 indicates 1.1, 4 indicates 1.4, and so on.
     printk("revision={%d} ", MPTable->mp_specification_revision);
+
 // Checksum
 // The checksum of the Floating Point Structure. 
     printk("checksum={%d} ", MPTable->checksum);
+
 // Default configuration flag.
 // If this is not zero then configuration_table should be 
 // ignored and a default configuration should be loaded instead.
-    printk("flag={%d}\n",
-        MPTable->default_configuration );
+    printk("flag={%d}\n", MPTable->default_configuration);
 
     if ( MPTable->default_configuration != 0 ){
         printk("MPS: #todo The configuration table should be ignored\n");
@@ -200,12 +202,14 @@ int mptable_probe(void)
 // then the IMCR is present and PIC mode is being used, 
 // otherwise virtual wire mode is. 
 // All other bits are reserved.
+
     printk("MPS: features={%d}\n", MPTable->features);
-// Se o bit 7 está ligado.
+
+    // If the bit 7 is ON
     if ( MPTable->features & (1 << 7) ){
         printk("MPS: IMCR is present and PIC mode being used\n");
     }
-// Se o bit 7 está desligado.
+    // If the bit 7 is OFF
     if ( (MPTable->features & (1 << 7)) == 0 ){
         printk("MPS: virtual wire mode\n");
     }
@@ -247,7 +251,7 @@ int mptable_probe(void)
         oemid_string[i] = MPConfigurationTable->oem_id[i];
     };
     oemid_string[8]=0;  // finish
-    printk("MPS: OEM={%s} \n",oemid_string);
+    printk("MPS: OEM={%s} \n", oemid_string);
 
 // PRODUCT ID STRING
     char productid_string[12+1];
@@ -255,19 +259,17 @@ int mptable_probe(void)
         productid_string[i] = MPConfigurationTable->product_id[i];
     };
     productid_string[12]=0;  // finish
-    printk("MPS: product={%s}\n",productid_string);
+    printk("MPS: product={%s}\n", productid_string);
 
 // Lapic address
-    printk("MPS: lapic_address={%x}\n",
-        MPConfigurationTable->lapic_address );
+    printk("MPS: lapic_address={%x}\n", MPConfigurationTable->lapic_address);
 
 // Is this the standard lapic address?
-    if ( MPConfigurationTable->lapic_address != LAPIC_BASE )
+    if ( MPConfigurationTable->lapic_address != LAPIC_BASE_PA )
     {
-        printk("MPS: [FAIL] Bad address ");
-        printk("Found={%x} Standard{%x}\n",
+        printk("MPS: Bad address. Found={%x} Standard{%x}\n",
             MPConfigurationTable->lapic_address,
-            LAPIC_BASE );
+            LAPIC_BASE_PA );
     }
 
 //
@@ -382,7 +384,7 @@ Assignment  |    4 |      8 | One entry per system interrupt source.
             //printk("\n");
             //printk("------------------\n");
             //printk(">>>>> PROCESSOR found! in entry %d\n",i);
-            printk("Entry %d: Type %d [PROCESSOR]\n", i, e->type );
+            printk("Entry %d: Type %d [PROCESSOR]\n", i, e->type);
 
             // Save the pointer
             smp_info.mptable_pointer_for_processor_entry[NumberOfProcessors] = 
@@ -426,19 +428,19 @@ Assignment  |    4 |      8 | One entry per system interrupt source.
             // [ IOAPIC ]
             // This is the type for i/o apic entries.
             if (e->type == ENTRY_IS_BUS){
-                printk("Entry %d: Type %d [BUS]\n", i, e->type );
+                printk("Entry %d: Type %d [BUS]\n", i, e->type);
             }else if (e->type == ENTRY_IS_IOAPIC){
-                printk("Entry %d: Type %d [IOAPIC]\n", i, e->type );
+                printk("Entry %d: Type %d [IOAPIC]\n", i, e->type);
             }else if (e->type == 3){
-                printk("Entry %d: Type %d [IO INTERRUPT]\n", i, e->type );
+                printk("Entry %d: Type %d [IO INTERRUPT]\n", i, e->type);
             }else if (e->type == 4){
-                printk("Entry %d: Type %d [LOCAL INTERRUPT]\n", i, e->type );
+                printk("Entry %d: Type %d [LOCAL INTERRUPT]\n", i, e->type);
             }else{
-                printk("Entry %d: Type %d [?]\n", i, e->type );
+                printk("Entry %d: Type %d [?]\n", i, e->type);
             }
-            
+
             //...
-            
+
             entry_base = (unsigned long) (entry_base + 8);
         };
     };
@@ -449,7 +451,7 @@ Assignment  |    4 |      8 | One entry per system interrupt source.
     g_processor_count = (unsigned int) NumberOfProcessors;
 // smp number of processors.
     smp_info.mptable_number_of_processors = (unsigned int) NumberOfProcessors;
-    printk("MPS: Processor count: {%d}\n", smp_info.mptable_number_of_processors );
+    printk("MPS: Processor count: {%d}\n", smp_info.mptable_number_of_processors);
 
 // smp done
     smp_info.initialized = TRUE;
@@ -457,7 +459,7 @@ Assignment  |    4 |      8 | One entry per system interrupt source.
 
     // #debug
     // printk("mptable_probe: done\n");
-    //while(1){};
+    // while(1){};
 
     return TRUE;
 
@@ -466,6 +468,4 @@ fail:
     smp_info.initialized = FALSE;
     return FALSE;
 }
-
-
 

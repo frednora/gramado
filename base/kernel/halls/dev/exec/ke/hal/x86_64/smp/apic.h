@@ -16,6 +16,7 @@
 #ifndef __SMP_APIC_H
 #define __SMP_APIC_H    1
 
+
 #define APIC_NULL  0
 
 /*
@@ -41,8 +42,11 @@ losethos os - Adam1a.HPP.
 #define BDA_BASE  0x040E
 // MP signature. "_MP_".
 #define MP_SIG  0x5F504D5F
+
 // Base physical address
-#define LAPIC_BASE  0xFEE00000
+// 0xFEE00000
+#define	APIC_DEFAULT_PHYS_BASE		__LAPIC_PA
+#define LAPIC_BASE_PA    __LAPIC_PA
 
 // Offsets:
 #define LAPIC_APIC_ID                0x020
