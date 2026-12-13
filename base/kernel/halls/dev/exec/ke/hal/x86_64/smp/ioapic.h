@@ -66,8 +66,8 @@ struct __IOAPIC_REDIR_TBL
 // == Prototypes =======================
 //
 
-int ioapic_masked(int n);
-int ioapic_umasked(int n);
+int ioapic_mask(int n);
+int ioapic_umask(int n);
 
 void ioapic_initialize(void);
 

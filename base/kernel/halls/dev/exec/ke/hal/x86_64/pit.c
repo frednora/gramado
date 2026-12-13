@@ -262,7 +262,7 @@ unsigned long irq0_TIMER(void)
 // #todo #bugbug
 // We gotta send it to the right core
 
-    if (CONFIG_USE_LAPIC_TIMER_FOR_TS == 1)
+    if (CONFIG_NO_SMP != 1)
     {
         local_apic_eoi_00();  // This one is valid for all the cores.
         //local_apic_eoi(0);  // BSP

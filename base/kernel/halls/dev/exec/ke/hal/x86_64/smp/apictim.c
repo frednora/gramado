@@ -381,13 +381,13 @@ int apictim_initialize(int lapic_info_id)
 // QEMU        ~109 MHz          1000 Hz
 
 
-// #test
 // Unmask the apic timer.
 // It still needs the sti instruction
 // #bugbug: maybe its unsafe to do this here 
 // it needs to be at the end of the kernel initialization.
-    if (CONFIG_UNMASK_APICTIMER == 1)
-        apic_timer_unmask(lapic_info_id);
+
+    apic_timer_unmask(lapic_info_id);
+
     apic_SPINLOCK = FALSE;  // Unlocked
 
     return 0;

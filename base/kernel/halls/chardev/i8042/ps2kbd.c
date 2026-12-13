@@ -115,9 +115,10 @@ irq1_KEYBOARD (void)
 */
 
 // ExitIRQ:
-    // #test
+
     // apic eoi
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_KBD == 1)
+
+    if (CONFIG_NO_SMP != 1)
         local_apic_eoi(0);  // BSP
 
 }

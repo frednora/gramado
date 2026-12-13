@@ -63,14 +63,14 @@ static void write_ioapic_register(int reg, unsigned int val)
 }
 
 
-int ioapic_masked(int n)
+int ioapic_mask(int n)
 {
     // This pointer is defined into this document
     unsigned long pointer = (unsigned long) &ioapic_redir_table;
 
 // Chech the range
     if (n<0 || n >= 24)
-        panic("ioapic_masked: n\n");
+        panic("ioapic_mask: n\n");
 
     ioapic_redir_table[n].mask = 1;
 
@@ -85,14 +85,14 @@ int ioapic_masked(int n)
     return 0;
 }
 
-int ioapic_umasked(int n)
+int ioapic_umask(int n)
 {
    // This pointer is define into this document
     unsigned long pointer = (unsigned long) &ioapic_redir_table;
 
 // Check the range
     if (n<0 || n >= 24)
-        panic("ioapic_umasked: n\n");
+        panic("ioapic_umask: n\n");
 
     ioapic_redir_table[n].mask = 0;
 
@@ -319,54 +319,41 @@ static int __setup_ioapic(void)
 // IRQ14 → vector 46 (Primary IDE)
 // IRQ15 → vector 47 (Secondary IDE)
 
-    // 1 - Keyboard
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_KBD == 1)
-        ioapic_umasked(1);
+
+    ioapic_umask(1);  // 1 - Keyboard
 
 /*
-// #test: This is a work in progress.
+// #todo: 
+// (Serial port)
+// This is a work in progress.
 // We need a way for testing the serial input.
-    // 3 and 4 - Serial ports. (All the four serial ports)
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_DUMMY_SERIAL == 1)
-    {
-        ioapic_umasked(3);
-        ioapic_umasked(4);
-    }
+// 3 and 4 - Serial ports. (All the four serial ports)
+
+    ioapic_umask(3);
+    ioapic_umask(4);
+
 */
 
 
 // NIC
 // (Probably 9)
-// #test: If the NIC device is already initialized
+// #test: 
+// If the NIC device is already initialized
 
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_NIC == 1)
+    if ((void*) currentNIC != NULL)
     {
-        if ((void*) currentNIC != NULL)
+        if (currentNIC->magic == 1234)
         {
-            if (currentNIC->magic == 1234)
-            {
-                printk("IOAPIC: Unmasking NIC IRQ line %d\n", 
-                    currentNIC->irq_line );
-                ioapic_umasked(currentNIC->irq_line);
-            }
+            printk("IOAPIC: Unmasking NIC IRQ line %d\n", 
+                currentNIC->irq_line );
+            ioapic_umask(currentNIC->irq_line);
         }
     }
 
-
-    // 12 - Mouse
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_MOUSE == 1)
-        ioapic_umasked(12);
-    // 14 - Primary IDE
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_PRIMARY_IDE == 1)
-        ioapic_umasked(14);
-    // 15 - Secondary IDE
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_SECONDARY_IDE == 1)
-        ioapic_umasked(15);
-
+    ioapic_umask(12);  // 12 - Mouse
+    ioapic_umask(14);  // 14 - Primary IDE
+    ioapic_umask(15);  // 15 - Secondary IDE
     // ... 
-
-// ---------------------------
-
 
 // #todo:
 // Do we need to redirect the NIC device too?

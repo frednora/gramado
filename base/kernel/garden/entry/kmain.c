@@ -858,7 +858,8 @@ static int __test_initialize_ap_processor(int target_hw_apic_id)
 
     // No APs processors yet
     // smp_info.nr_ap_running = 0;
-    if (CONFIG_INITIALIZE_SECOND_PROCESSOR == 1)
+
+    if (CONFIG_NO_SMP != 1)
     {
         // (Step 1) Load AP image into memory.
         // Address 0x8000, vector 0x08
@@ -981,7 +982,7 @@ static int __test_initialize_ap_processor(int target_hw_apic_id)
 
         return 0;
 
-    } // End of CONFIG_INITIALIZE_SECOND_PROCESSOR
+    } 
 
     return 0;
 }
@@ -1035,13 +1036,11 @@ static int archinit(void)
     if (ValidProcessorType != TRUE)
         goto fail;
 
-    if (CONFIG_NO_SMP == 1){
 
-        // UP mode
-        // No SMP support at all
-        // #todo
+    if (CONFIG_NO_SMP != 1)
+    {
 
-    } else {
+        serial_printk("SMP: Initialize with no SMP support\n");
 
         // SMP support
         // But, we are still in the development phase and 
@@ -1062,58 +1061,32 @@ static int archinit(void)
         // #warning
         // This routine is gonna disable the legacy PIC.
         // see: apic.c
-        if (CONFIG_INITIALIZE_APIC == 1)
-        {
-            // Enable apic and timer
-            // Target: BSP cpu
-            if (lapic_info[ lapic_info_id ].initialized == TRUE)
-                apic_setup_registers( lapic_info_id );  // #todo: id in parameter.
-            //printk("kmain: breakpoint on apic_setup_registers()\n");
-            //while(1){}
-        }
+
+        // Enable apic and timer
+        // Target: BSP cpu
+        if (lapic_info[ lapic_info_id ].initialized == TRUE)
+            apic_setup_registers( lapic_info_id );  // #todo: id in parameter.
+        //printk("kmain: breakpoint on apic_setup_registers()\n");
+        //while(1){}
 
         // 4) - Enable IOAPIC
-        // #todo
         // Setup ioapic.
         // see: ioapic.c
-        if (CONFIG_INITIALIZE_IOAPIC == 1)
-        {
-            // #todo
-            // Isso configura o timer ...
-            // e o timer precisa mudar o vetor 
-            // pois 32 ja esta sendo usado pela redirection table.
+
+        // #todo
+        // Isso configura o timer ...
+        // e o timer precisa mudar o vetor 
+        // pois 32 ja esta sendo usado pela redirection table.
                 
-            // This setup a redirection table ...
-            // But we need to unmask the devices we wanna use.
-            ioapic_initialize();
-        }
+        // This setup a redirection table ...
+        // But we need to unmask the devices we wanna use.
+        ioapic_initialize();
 
         // #debug
         // Show cpu info.
         // see: x64info.c
-        //x64_info();
+        // x64_info();
 
-        /*
-        // 5) - AP startup
-        if (CONFIG_INITIALIZE_SECOND_PROCESSOR == 1)
-        {
-            // Initialize AP processor.
-            // #bugbug: g_processor_count if faling
-            //if (g_processor_count >= 2)
-            if (smp_info.mptable_number_of_processors >= 2)
-            {
-                smp_info.nr_ap_running = 0;
-                __test_initialize_ap_processor(1);  
-                //__test_initialize_ap_processor(2); 
-                // ...
-            }
-
-            // #debug
-            //printk(">>>> breakpoint\n");
-            //while(1){asm ("cli"); asm ("hlt");}
-
-        } // End of CONFIG_INITIALIZE_SECOND_PROCESSOR
-        */
     };
 
     return TRUE;
@@ -1706,7 +1679,7 @@ void I_kmain(int arch_type)
 
 
 //
-// #test
+// AP startup
 //
 
 // AFTER the creation of the first process
@@ -1714,9 +1687,9 @@ void I_kmain(int arch_type)
 // kernel process structure
 
     // 5) - AP startup
-    if (CONFIG_INITIALIZE_SECOND_PROCESSOR == 1)
-    {
 
+    if (CONFIG_NO_SMP != 1)
+    {
         PROGRESS("\n");
         PROGRESS("I_kmain: Initializize second processor\n");
 
@@ -1756,7 +1729,7 @@ void I_kmain(int arch_type)
         //printk(">>>> breakpoint\n");
         //while(1){asm ("cli"); asm ("hlt");}
 
-    } // End of CONFIG_INITIALIZE_SECOND_PROCESSOR
+    } 
 
 // ======================================================================
 

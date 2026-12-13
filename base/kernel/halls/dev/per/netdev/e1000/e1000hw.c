@@ -1502,9 +1502,9 @@ irq_E1000(void)
 
 ExitIRQ:
 
-    // #test
     // apic eoi
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_NIC == 1)
+
+    if (CONFIG_NO_SMP != 1)
         local_apic_eoi(0);  // BSP
 }
 

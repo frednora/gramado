@@ -81,9 +81,9 @@ irq14_PRIMARY_IDE (void)
     //debug_print("irq14_PRIMARY_IDE:\n");
     DeviceInterface_PrimaryIDE();
 
-    // #test
     // apic eoi
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_PRIMARY_IDE == 1)
+
+    if (CONFIG_NO_SMP != 1)
     {
         local_apic_eoi(0);  // BSP
         printk ("IDE 14: EOI\n");
@@ -97,9 +97,9 @@ irq15_SECONDARY_IDE (void)
     //debug_print("irq15_SECONDARY_IDE:\n");
     DeviceInterface_SecondaryIDE();
 
-    // #test
     // apic eoi
-    if (CONFIG_INITIALIZE_IOAPIC_UNMASK_SECONDARY_IDE == 1)
+
+    if (CONFIG_NO_SMP != 1)
     {
         //printk ("IDE 15: EOI\n");
         local_apic_eoi(0);  // BSP

@@ -93,10 +93,12 @@ __spawn_enter_kernelmode(
 
     if (eoi == TRUE)
     {
+        // PIC EOI
         asm volatile ("movb $0x20, %al \n");
         asm volatile ("outb %al, $0x20 \n");
 
-        if (CONFIG_USE_LAPIC_TIMER_FOR_TS == 1)
+        // APIC EOI
+        if (CONFIG_NO_SMP != 1)
         {
             local_apic_eoi_00();  // This one is valid for all the cores.
             //local_apic_eoi(0);  // BSP
@@ -202,11 +204,12 @@ __spawn_enter_usermode(
 // Necessary
     if (eoi == TRUE)
     {
-        // PIC
+        // PIC EOI
         asm ("movb $0x20, %al \n");
         asm ("outb %al, $0x20 \n");
 
-        if (CONFIG_USE_LAPIC_TIMER_FOR_TS == 1)
+        // APIC EOI
+        if (CONFIG_NO_SMP != 1)
         {
             local_apic_eoi_00();  // This one is valid for all the cores.
             //local_apic_eoi(0);  // BSP
