@@ -111,8 +111,8 @@ void x64smp_show_info(void)
 // lapic timer info
 //
 
-    printk("LAPIC TIMER [core 0]: Ticks per ms = %d\n", 
-        lapic_info[0].ticks_per_ms );
+    printk("LAPIC TIMER [core 0]: apic_counts_per_ms = %d\n", 
+        lapic_info[0].apic_counts_per_ms );
 
 //
 // GDT (BSP only)

@@ -7,10 +7,10 @@
 
 void apic_timer_setup_periodic(unsigned int vector, int masked, int lapic_info_id);
 
-void apic_initial_count_timer(int value, int lapic_info_id);
+void apic_timer_set_initial_count(int value, int lapic_info_id);
 
-void apic_timer_umasked(int lapic_info_id);
-void apic_timer_masked(int lapic_info_id);
+void apic_timer_unmask(int lapic_info_id);
+void apic_timer_mask(int lapic_info_id);
 
 int apictim_initialize(int lapic_info_id);
 

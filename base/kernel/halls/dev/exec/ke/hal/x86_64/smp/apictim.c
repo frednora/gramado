@@ -7,7 +7,9 @@
 
 #include <kernel.h>
 
-#define APIC_TIMER_DIVIDE_VALUE    0x3
+
+// The value 0x3 is an APIC register encoding, not the actual divisor 16.
+#define APIC_TIMER_DIVISOR_ENCODING    0x3
 
 
 #define APIC_TIMER_NULL  0
@@ -23,14 +25,18 @@
 )
 
 
-static unsigned int apic_timer_ticks=0;
+
+// This variable stores the number of LAPIC counter decrements 
+// observed during calibration, not OS timer ticks.
+static unsigned int apic_elapsed_counts=0;
+
 
 static unsigned int __apictim_read_command(unsigned short addr, int lapic_info_id);
 static void __apictim_write_command(unsigned short addr,unsigned int val, int lapic_info_id);
 
 // #todo: Move from this document.
-static void __pit_prepare_sleep(int hz);
-static void __pit_perform_sleep(void);
+static void __pit_prepare_oneshot_delay(int hz);
+static void __pit_wait_for_timeout(void);
 
 //---------------------------------
 
@@ -75,7 +81,8 @@ the input signal to channel 2 of the PIT2.
 These functions are crucial for generating sounds and managing timing operations in a PC.
 */
 
-static void __pit_prepare_sleep(int hz)
+// The function doesn't sleep; it only programs the PIT.
+static void __pit_prepare_oneshot_delay(int hz)
 {
     int val = 0;
     unsigned int divisor = 1193182/hz;
@@ -97,7 +104,8 @@ static void __pit_prepare_sleep(int hz)
     out8(0x42,(unsigned char)(divisor >> 8) & 0xFF);  // MSB
 }
 
-static void __pit_perform_sleep(void)
+// This one actually waits until the PIT expires.
+static void __pit_wait_for_timeout(void)
 {
     int val = 0;
 
@@ -113,7 +121,7 @@ static void __pit_perform_sleep(void)
     };
 }
 
-void apic_initial_count_timer(int value, int lapic_info_id)
+void apic_timer_set_initial_count(int value, int lapic_info_id)
 {
     __apictim_write_command( 
         LAPIC_INITIAL_COUNT_TIMER, 
@@ -142,7 +150,7 @@ static void __apictim_write_command(unsigned short addr,unsigned int val, int la
     *( (volatile unsigned int *)(lapic_info[lapic_info_id].lapic_va + addr)) = val;
 }
 
-void apic_timer_umasked(int lapic_info_id)
+void apic_timer_unmask(int lapic_info_id)
 {
     unsigned int data = 
         __apictim_read_command(LAPIC_LVT_TIMER, lapic_info_id);
@@ -160,7 +168,7 @@ void apic_timer_umasked(int lapic_info_id)
 	
 }
 
-void apic_timer_masked(int lapic_info_id)
+void apic_timer_mask(int lapic_info_id)
 {
 	unsigned int data = __apictim_read_command(LAPIC_LVT_TIMER, lapic_info_id);
 	__apictim_write_command( 
@@ -211,7 +219,7 @@ int apictim_initialize(int lapic_info_id)
 
     __apictim_write_command(
         LAPIC_DIVIDE_TIMER, 
-        APIC_TIMER_DIVIDE_VALUE,  // 0x3 
+        APIC_TIMER_DIVISOR_ENCODING,  // 0x3 
         lapic_info_id
     );
 
@@ -221,8 +229,8 @@ int apictim_initialize(int lapic_info_id)
 // Programs PIT channel 2 to generate a short delay (here, 1/100 sec).
 // Prepare the PIT to sleep for 10ms (10000µs)
 // 1193180/100 Hz
-    __pit_prepare_sleep(100);
-    //__pit_prepare_sleep(1000);
+    __pit_prepare_oneshot_delay(100);
+    //__pit_prepare_oneshot_delay(1000);
 
 // == RESET ======================================================
 // 4 - Reset LAPIC timer (Initial Count = 0xFFFFFFFF):
@@ -235,19 +243,20 @@ int apictim_initialize(int lapic_info_id)
 // That’s the calibration step.
 // Right after the RESET
 // Get current counter value.
-    apic_timer_ticks = 
+    apic_elapsed_counts = 
         __apictim_read_command(LAPIC_CURRENT_COUNT_TIMER, lapic_info_id);
 // It is counted down from -1, make it positive
-    apic_timer_ticks = (0xFFFFFFFF - apic_timer_ticks);
-    apic_timer_ticks++;
-    printk("Current count: {%d}\n", apic_timer_ticks);
+    apic_elapsed_counts = (0xFFFFFFFF - apic_elapsed_counts);
+    apic_elapsed_counts++;
+    printk("Current count: {%d}\n", apic_elapsed_counts);
 
 
 // -- SLEEP ------------------------------------------------
 // 6 - Perform PIT sleep:
 // Actually waits for the PIT one‑shot to expire.
 // Perform PIT-supported sleep
-    __pit_perform_sleep();
+
+    __pit_wait_for_timeout();
 
 
 // == STOP ======================================================
@@ -259,12 +268,12 @@ int apictim_initialize(int lapic_info_id)
 // Another calibration sample, printed out.
 // Right after the STOP
 // Get current counter value.
-    apic_timer_ticks = 
+    apic_elapsed_counts = 
         __apictim_read_command(LAPIC_CURRENT_COUNT_TIMER, lapic_info_id);
 // It is counted down from -1, make it positive
-    apic_timer_ticks = (0xFFFFFFFF - apic_timer_ticks);
-    apic_timer_ticks++;
-    printk("Current count: {%d}\n", apic_timer_ticks);
+    apic_elapsed_counts = (0xFFFFFFFF - apic_elapsed_counts);
+    apic_elapsed_counts++;
+    printk("Current count: {%d}\n", apic_elapsed_counts);
 
 // ========================================================
 
@@ -306,7 +315,7 @@ int apictim_initialize(int lapic_info_id)
 
     __apictim_write_command(
         LAPIC_DIVIDE_TIMER, 
-        APIC_TIMER_DIVIDE_VALUE,  // 0x3 
+        APIC_TIMER_DIVISOR_ENCODING,  // 0x3 
         lapic_info_id 
     );
 
@@ -317,18 +326,59 @@ int apictim_initialize(int lapic_info_id)
 // Now eax holds appropriate number of ticks, 
 // use it as APIC timer counter initializer.
 
-    unsigned int ticks_per_ms = apic_timer_ticks / 10;
+// LAPIC counts consumed per millisecond.
+    unsigned int apic_counts_per_ms = apic_elapsed_counts / 10;
     __apictim_write_command(
         LAPIC_INITIAL_COUNT_TIMER, 
-        ticks_per_ms,    // #important
+        apic_counts_per_ms,    // #important
         lapic_info_id 
     );
 
-    //apic_timer_ticks = 1000;
-    //__apictim_write_command(LAPIC_INITIAL_COUNT_TIMER, apic_timer_ticks, lapic_info_id);
+    //apic_elapsed_counts = 1000;
+    //__apictim_write_command(LAPIC_INITIAL_COUNT_TIMER, apic_elapsed_counts, lapic_info_id);
 
     // #test: Save it
-    lapic_info[lapic_info_id].ticks_per_ms = ticks_per_ms;
+    lapic_info[lapic_info_id].apic_counts_per_ms = apic_counts_per_ms;
+    //lapic_info[lapic_info_id].apic_timer_frequency_hz = apic_counts_per_ms * 1000;
+    // reload_count = lapic_info[id].apic_timer_frequency_hz / 1000;
+
+// APIC frequency after division ≈ 238,034,000 Hz
+// reload_count = 238,034
+// 238,034,000 / 238,034
+// = 1000 Hz
+
+// Example in Virtualbox
+// 238034 × 1000
+// = 238,034,000 ticks/s
+// ≈ 238 MHz
+// 238,034 timer counts
+// 238,034 counts/interrupt
+// 238,034,000 counts/sec
+// 1000 interrupts/sec
+// which is exactly a 1 ms periodic timer.
+// APIC frequency = 238 MHz
+// Timer reload = 238034
+// Interrupt rate =
+// 238,034,000 / 238,034
+// = 1000 Hz
+// 1000 timer IRQs/sec
+
+// Example in Qemu
+//108,724 * 1000
+//≈ 109 MHz
+
+
+//VirtualBox:
+//238,034 * 1000
+//≈ 238 MHz
+
+//QEMU:
+//108,724 * 1000
+//≈ 109 MHz
+
+// Platform    APIC Timer Clock  Interrupt Rate
+// VirtualBox  ~238 MHz          1000 Hz
+// QEMU        ~109 MHz          1000 Hz
 
 
 // #test
@@ -337,7 +387,7 @@ int apictim_initialize(int lapic_info_id)
 // #bugbug: maybe its unsafe to do this here 
 // it needs to be at the end of the kernel initialization.
     if (CONFIG_UNMASK_APICTIMER == 1)
-        apic_timer_umasked(lapic_info_id);
+        apic_timer_unmask(lapic_info_id);
     apic_SPINLOCK = FALSE;  // Unlocked
 
     return 0;

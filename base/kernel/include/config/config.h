@@ -169,25 +169,40 @@
 // Normally to have the SMP working we need to set
 // all the flags bellow.
 
-#define CONFIG_INITIALIZE_SECOND_PROCESSOR  0
+// We can make SMP + APIC the default path now, 
+// but keep a PIC fallback for a while longer.
+
+// ====================================================================
+// #important:
+// To return to the old PIC all we need to to is set all these flags to 0.
+// ====================================================================
+
+// There is a classic trap in OS development:
+// "I'll switch to the new architecture after it's optimized."
+// Right now, every time you boot with PIC by default, you're effectively telling yourself:
+// "The SMP path can wait."
+// So the performance issues only become visible during occasional tests.
+// 
+
+#define CONFIG_INITIALIZE_SECOND_PROCESSOR  1
 // APIC and APICTIMER
-#define CONFIG_INITIALIZE_APIC  0  // Enable apic and timer
-#define CONFIG_UNMASK_APICTIMER  0
+#define CONFIG_INITIALIZE_APIC  1  // Enable apic and timer
+#define CONFIG_UNMASK_APICTIMER  1
 // IOAPIC and unmask devices
 // #see: ioapic.c
-#define CONFIG_INITIALIZE_IOAPIC  0
-#define CONFIG_INITIALIZE_IOAPIC_UNMASK_KBD  0
-#define CONFIG_INITIALIZE_IOAPIC_UNMASK_MOUSE  0
-#define CONFIG_INITIALIZE_IOAPIC_UNMASK_PRIMARY_IDE  0
-#define CONFIG_INITIALIZE_IOAPIC_UNMASK_SECONDARY_IDE  0
-#define CONFIG_INITIALIZE_IOAPIC_UNMASK_NIC  0
+#define CONFIG_INITIALIZE_IOAPIC  1
+#define CONFIG_INITIALIZE_IOAPIC_UNMASK_KBD  1
+#define CONFIG_INITIALIZE_IOAPIC_UNMASK_MOUSE  1
+#define CONFIG_INITIALIZE_IOAPIC_UNMASK_PRIMARY_IDE  1
+#define CONFIG_INITIALIZE_IOAPIC_UNMASK_SECONDARY_IDE  1
+#define CONFIG_INITIALIZE_IOAPIC_UNMASK_NIC  1
 // #test: For all the serial ports (provisory)
 // #test: This is a work in progress.
 // We need a way for testing the serial input.
 // #define CONFIG_INITIALIZE_IOAPIC_UNMASK_DUMMY_SERIAL  0
 // ...
 // Using LAPIC TIMER for Task Switching
-#define CONFIG_USE_LAPIC_TIMER_FOR_TS  0  // BSP's LAPIC
+#define CONFIG_USE_LAPIC_TIMER_FOR_TS  1  // BSP's LAPIC
 // ...
 
 // ------------------------------------------------------

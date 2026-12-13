@@ -93,6 +93,11 @@ startup_64:
 	; Jump to the end of this document
     jmp START
 
+; #test
+;align 4
+;initial_code:
+;    dq _I_kmain
+
 ; =======================================================
 ; Function table.
 ; Exported by the kernel.
@@ -2696,10 +2701,8 @@ START:
     mov r9d, edx  ; upper 32 bits of r9 are zeroed automatically
 
 ; --------------------------------------
-; #test
 ; Clear .bss
-; Imported from link.ld
-
+; The addresses were imported from link.ld
 ; #important <<<<< 
 ; We need to do it early here, 
 ; Because we dont wanna erease these variables 

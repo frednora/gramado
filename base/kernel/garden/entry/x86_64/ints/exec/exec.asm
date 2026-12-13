@@ -176,12 +176,21 @@ x86_64_exception_handler:
     mov rax, qword [_save_exception_number]
     mov rdi, rax 
 
+;
+; Dispatcher
+;
+
+; x86_64_exception_dispacher:
+
 
     push r10
     mov r10, _x64excep_all_exceptions
     call r10 
     pop r10
 
+;
+; Exeception restorer
+;
 
 ; FPU
     fxrstor [_context_fpu_buffer]

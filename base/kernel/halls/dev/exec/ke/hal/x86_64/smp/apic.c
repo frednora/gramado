@@ -233,6 +233,11 @@ unsigned int apic_get_version_00(void)
 // Write to the register with offset 0xB0 using the value 0 
 // to signal an end of interrupt. 
 // A non-zero value may cause a general protection fault.
+
+// #ps:
+// Some hypervisors are much more sensitive to APIC EOI timing.
+// A delayed EOI can reduce interrupt throughput dramatically.
+
 void local_apic_eoi(int lapic_info_id)
 {
     local_apic_write_command( 

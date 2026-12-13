@@ -64,7 +64,7 @@ static void
 __spawn_enter_kernelmode( 
     int eoi,                 // do we need eoi ? TRUE or FALSE. 
     unsigned long entry_va,  // Entry point
-    unsigned long rsp0_va )  // Stack pointer.
+    unsigned long rsp0_va )  // Stack pointer
 {
 // #todo: This feature is suspended.
 

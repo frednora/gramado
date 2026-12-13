@@ -200,6 +200,14 @@ PeripheralHall_irq0:
     cli
 
 
+; Interrupções usam a pilha current no rsp quando o cpl = 0 e 
+; usam a pilha do rsp0 quando cpl = 3
+
+; #ps:
+; When CPL=0 we use the regular kernel stack.
+; When CPL=3 we use the rsp0 from TSS.
+; Ring 0 threads don't need rsp0 in TSS.
+
 ; No caso do dispatcher lançar uma nova thread,
 ; então ele deve acionar enviar um EIO.
     ; mov dword [_irq0PendingEOI], 1
