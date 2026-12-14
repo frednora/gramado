@@ -200,11 +200,14 @@ static int __kill_faulty_current_process(void)
 
     if (t != InitThread)
     {
+        show_reg(tid);
+        show_slot(tid);
+
         // #ps: Necessary for GUI applications
-        destroy_thread_structure(t);
-        
+        // destroy_thread_structure(t);       
+
         // #test
-        // t->state = DEAD;
+        t->state = DEAD;
     }
 
     if (isKernel != TRUE && isInit != TRUE)

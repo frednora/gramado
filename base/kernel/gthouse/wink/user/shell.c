@@ -78,8 +78,8 @@ static void __EarlyRing0IdleThread(void)
     //refresh_screen();
 
     asm (" cli ");
-    printk("ring 0 thread\n");
-    asm (" sti ");
+    printk("ring 0 thread <<<< \n");
+    // asm (" sti ");
 
 // #test
 // The thread run the whole quantum
@@ -111,7 +111,7 @@ static void __setup_minimal_ring0_thread(void)
     unsigned long stack_base = (unsigned long) kmalloc(4096);
     unsigned long entry_point = (unsigned long) &__EarlyRing0IdleThread;
 
-    printk("__setup_minimal_ring0_thread:\n");
+    printk("__setup_minimal_ring0_thread: entrypoint %x\n", entry_point);
 
 // #ps
 // Maybe it's mandatory to use the current PID,
@@ -120,6 +120,7 @@ static void __setup_minimal_ring0_thread(void)
     if (current_pid < 0 || current_pid >= PROCESS_COUNT_MAX) {
         panic("Failed to get current PID");
     }
+
 
     struct thread_d *t = 
         create_thread (

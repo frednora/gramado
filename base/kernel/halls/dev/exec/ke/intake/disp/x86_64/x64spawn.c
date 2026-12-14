@@ -72,7 +72,7 @@ __spawn_enter_kernelmode(
     unsigned long EntryPoint = (unsigned long) entry_va;
     unsigned long RING0_RSP  = (unsigned long) rsp0_va;
 
-    printk("__spawn_enter_kernelmode:\n");
+    printk("__spawn_enter_kernelmode: entry point %x\n", EntryPoint);
 
     // #debug
     //printk("EntryPoint:  %x \n",EntryPoint);
@@ -163,6 +163,7 @@ Dump GDT entries for 0x8 and 0x10. Confirm:
 // Error code: The #GP error code will tell you 
 // which selector caused the fault (0x08, 0x10, etc.).
 
+/*
     asm volatile ( 
         " movq $0, %%rax   \n" 
         " mov $0x10, %%ax  \n"
@@ -178,6 +179,51 @@ Dump GDT entries for 0x8 and 0x10. Confirm:
         " pushq $0x8       \n"  // Stack frame: CS
         " pushq %%rax      \n"  // Stack frame: RIP
         " iretq            \n" :: "D"(EntryPoint), "S"(RING0_RSP) );
+*/
+
+// Entry point of the thread, and the RSP it will have right after iretq.
+// For a normal C function, make RSP 16n+8 at entry (as if a call had pushed
+// a return address). The caller can pass: ((top & ~0xFUL) - 8)
+
+/*
+asm volatile (
+    " cli                  \n"
+    " movw $0x10, %%ax     \n"   // kernel data selector
+    " movw %%ax, %%ds      \n"
+    " movw %%ax, %%es      \n"
+    " movw %%ax, %%fs      \n"
+    " movw %%ax, %%gs      \n"
+    " movq %1, %%rsp       \n"   // switch to the thread's stack (rsi)
+    " pushq $0x10          \n"   // SS
+    " pushq %1             \n"   // RSP after iretq (rsi)
+    " pushq $0x202         \n"   // RFLAGS (IF=1, bit 1 reserved=1)
+    " pushq $0x08          \n"   // CS (64-bit ring 0 code, L=1)
+    " pushq %0             \n"   // RIP (rdi)
+    " xorq  %%rbp, %%rbp   \n"
+    " iretq                \n"
+    :
+    : "D"(EntryPoint), "S"(RING0_RSP)
+    : "rax", "memory" );
+*/
+
+    asm volatile ( 
+        " movq $0, %%rax  \n" 
+        " mov $0x10, %%ax  \n"
+        " mov %%ax, %%ds  \n" 
+        " mov %%ax, %%es  \n" 
+        " mov %%ax, %%fs  \n" 
+        " mov %%ax, %%gs  \n"
+        " mov %%ax, %%ss  \n"  // kernel data selector
+        " movq %0, %%rax  \n"  // entry
+        " movq %1, %%rsp  \n"  // rsp0
+        " movq $0, %%rbp  \n" 
+        " pushq $0x10     \n"  // Stack frame: SS ring 0
+        " pushq %%rsp     \n"  // Stack frame: RSP ring 0
+        " pushq $0x0202   \n"  // Stack frame: RFLAGS
+        " pushq $0x8      \n"  // Stack frame: CS
+        " pushq %%rax     \n"  // Stack frame: RIP
+        " iretq           \n" :: "D"(EntryPoint), "S"(RING0_RSP) );
+
 
 // Paranoia
     PROGRESS("__spawn_enter_kernelmode: -- iretq fail ----\n");

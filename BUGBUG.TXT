@@ -1,11 +1,5 @@
 
-
-When launching a ring 0 thread using the command "r0-thread" 
-in the kernel console, the thread has been created with a wrong 
-entry point. Pointing to the address that belongs to ring 3 threads.
-
-
-
+ 
 
 
 
