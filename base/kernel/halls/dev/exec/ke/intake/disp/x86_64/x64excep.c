@@ -105,24 +105,29 @@ static int __kill_faulty_current_process(void)
 // Get current thread for this core
     tid = (tid_t) lapic_info[0].current_tid;
 
-    printk("killing tid=%d\n",tid);
+    printk("Killing tid = %d\n", tid);
 
 
 // Process validation
     if (pid<0 || pid >= PROCESS_COUNT_MAX)
     {
+        printk("invalid pid\n");
         goto fail;
     }
 
-// We can't close the Kernel process or the Init process.
+// We can't close the Kernel process or the Init process
     switch (pid){
+
         case GRAMADO_PID_KERNEL:
             isKernel = TRUE;
-            goto fail;
+            printk("GRAMADO_PID_KERNEL\n");
+            //goto fail;
             break;
+
         case GRAMADO_PID_INIT:
             isInit = TRUE;
-            goto fail;
+            printk("GRAMADO_PID_INIT\n");
+            //goto fail;
             break;
         // ...
         //default:
@@ -136,13 +141,18 @@ static int __kill_faulty_current_process(void)
     if (p->magic != 1234){ goto fail; }
 
 // The thread environment structure for the Kernel Process.
-    if (p == TEKernelProcess){
-        goto fail;
+    if (p == TEKernelProcess)
+    {
+        isKernel = TRUE;
+        printk("TEKernelProcess\n");
+        // goto fail;
     }
 // The thread environment structure for the Init Process.
     if (p == TEInitProcess)
     {
-        goto fail;
+        isInit = TRUE;
+        printk("TEInitProcess\n");
+        // goto fail;
     }
 
 // Thread validation
@@ -155,31 +165,53 @@ static int __kill_faulty_current_process(void)
 
     if (tid<0 || tid >= THREAD_COUNT_MAX)
     {
+        printk("invalid tid\n");
         goto fail;
     }
 // Init TID
     if (tid == INIT_TID)
     {
-        //printk("#fail killing INIT_TID\n");
+        printk("INIT_TID - Can't kill init tid\n");
         goto fail;
     }
 
 // Thread validation
 // We can't close the Init thread.
     t = (void*) threadList[tid];
-    if (t->used  != TRUE){ goto fail; }
-    if (t->magic != 1234){ goto fail; }
+    if (t->used  != TRUE){ 
+        printk("invalid used\n");
+        goto fail; 
+    }
+    if (t->magic != 1234){ 
+        printk("invalid magic\n");
+        goto fail; 
+    }
 
     // printk("killing %s\n",t->__threadname);
 
 // Init thread
-    if (t == InitThread){
+    if (t == InitThread)
+    {
+        printk("InitThread - Can't kill init thread\n");
         goto fail;
     }
 
 // Destroy the thread structure and the process structure
-    destroy_thread_structure(t);
-    destroy_process_structure(p);
+
+    if (t != InitThread)
+    {
+        // #ps: Necessary for GUI applications
+        destroy_thread_structure(t);
+        
+        // #test
+        // t->state = DEAD;
+    }
+
+    if (isKernel != TRUE && isInit != TRUE)
+    {
+        destroy_process_structure(p);
+    }
+
     return 0;
 
 fail:
@@ -209,6 +241,10 @@ void x64excep_all_exceptions(unsigned long number)
     tid_t target_tid = INIT_TID;
     pid_t target_pid = GRAMADO_PID_INIT;
 
+
+    // #debug
+    printk("\n");
+    printk("x64excep_all_exceptions:\n");
 
 //
 // Save context
@@ -294,7 +330,7 @@ void x64excep_all_exceptions(unsigned long number)
     }
 
     // irql
-    printk("irql: %d\n", lapic_info[0].irql);
+    printk("irql = %d (for core 0)\n", lapic_info[0].irql);
 
 // Get the pagefault address.
 // #todo: Not tested.

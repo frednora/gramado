@@ -1,7 +1,11 @@
 
-In ring 3 libc, function like creat() or open() are not using the 
-modern POSIX standard in parameters. 
 
-We need to review it all over the OS.
+When launching a ring 0 thread using the command "r0-thread" 
+in the kernel console, the thread has been created with a wrong 
+entry point. Pointing to the address that belongs to ring 3 threads.
+
+
+
+
 
 
