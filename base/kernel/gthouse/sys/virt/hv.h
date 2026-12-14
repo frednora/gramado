@@ -8,64 +8,15 @@
 #ifndef __VIRT_HV_H
 #define __VIRT_HV_H    1
 
+// Vendor and max fnctions
+#define HV_CPUID_IDENTIFICATION  0x40000000
 
-// #todo: Explain it better
-struct vmx_info_d
-{
-// The structure is fully initialized
-    int struct_initialized;
-
-    int support_confirmed_via_cpuid; // CPUID.01h:ECX[5]
-    int support_confirmed_via_msr;   // IA32_FEATURE_CONTROL MSR (0x3A)
-
-    // Final verdict: usable or not
-    // Enabled (both CPUID and MSR say yes).
-    int enabled;
-
-
-// If cpuid=0 → unsupported.
-// If cpuid=1 and msr=0 → disabled by BIOS.
-// If cpuid=1 and msr=1 → enabled.
-
-    // ...
-};
-
-// #todo: Explain it better
-struct svm_info_d
-{
-// The structure is fully initialized
-    int struct_initialized;
-
-    int support_confirmed_via_cpuid; // CPUID.80000001h:ECX[2]
-    int support_confirmed_via_msr;   // IA32_EFER MSR (0xC0000080), bit 12
-
-    // Final verdict: usable or not
-    // Enabled (both CPUID and MSR say yes).
-    int enabled;
-
-// If cpuid=0 → unsupported.
-// If cpuid=1 and msr=0 → disabled by BIOS.
-// If cpuid=1 and msr=1 → enabled.
-
-    // ...
-};
-
-
-/*
-struct hv_partition_d 
-{
-    // #todo
-    // For // VMX/SVM resources.
-    // It will contain the tables needed to handle the 
-    // partitions via hw virtualization.
-    // Each table will have a pointer here.
-
-    // Maybe this ones
-    // struct ept_d *ept;
-    // struct vmcs_d *vmcs;
-    // struct vcpu_d *vcpu;
-};
-*/
+// #todo
+// #define HV_CPUID_INTERFACE         0x40000001
+// #define HV_CPUID_VERSION           0x40000002
+// #define HV_CPUID_FEATURES          0x40000003
+// #define HV_CPUID_ENLIGHTMENT_INFO  0x40000004
+// #define HV_CPUID_IMPLEMENT_LIMITS  0x40000005
 
 
 // ----------------------------
@@ -144,6 +95,67 @@ struct hv_partition_d
 #define HV_TYPE_QNX        1003
 #define HV_TYPE_ACRN       1004
 // ...
+
+
+
+// #todo: Explain it better
+struct vmx_info_d
+{
+// The structure is fully initialized
+    int struct_initialized;
+
+    int support_confirmed_via_cpuid; // CPUID.01h:ECX[5]
+    int support_confirmed_via_msr;   // IA32_FEATURE_CONTROL MSR (0x3A)
+
+    // Final verdict: usable or not
+    // Enabled (both CPUID and MSR say yes).
+    int enabled;
+
+
+// If cpuid=0 → unsupported.
+// If cpuid=1 and msr=0 → disabled by BIOS.
+// If cpuid=1 and msr=1 → enabled.
+
+    // ...
+};
+
+// #todo: Explain it better
+struct svm_info_d
+{
+// The structure is fully initialized
+    int struct_initialized;
+
+    int support_confirmed_via_cpuid; // CPUID.80000001h:ECX[2]
+    int support_confirmed_via_msr;   // IA32_EFER MSR (0xC0000080), bit 12
+
+    // Final verdict: usable or not
+    // Enabled (both CPUID and MSR say yes).
+    int enabled;
+
+// If cpuid=0 → unsupported.
+// If cpuid=1 and msr=0 → disabled by BIOS.
+// If cpuid=1 and msr=1 → enabled.
+
+    // ...
+};
+
+
+/*
+struct hv_partition_d 
+{
+    // #todo
+    // For // VMX/SVM resources.
+    // It will contain the tables needed to handle the 
+    // partitions via hw virtualization.
+    // Each table will have a pointer here.
+
+    // Maybe this ones
+    // struct ept_d *ept;
+    // struct vmcs_d *vmcs;
+    // struct vcpu_d *vcpu;
+};
+*/
+
 
 struct hv_d
 {

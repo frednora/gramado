@@ -787,7 +787,7 @@ static void __get_cpu_intel_parameters(void)
 // The CPUID.01h:EDX[bit 0] flag.
 // Specifies whether a CPU has a built-in local x87 FPU. 
     processor->hasX87FPU = 
-        (unsigned long)( edx & 0x0001);
+        (unsigned long)(edx & 0x0001);
 
 // PSE - bit 3.
     processor->hasPSE = 
@@ -872,21 +872,26 @@ static void __get_cpu_intel_parameters(void)
     // EAX=7, ECX=1: Extended Features
 
 // ============================================
+// hv
+// See: hv.h
+
 // hypervisor vendor identification
 // hypervisor level 4000_0000h
-    cpuid ( 0x40000000, eax, ebx, ecx, edx );
+    cpuid(HV_CPUID_IDENTIFICATION, eax, ebx, ecx, edx);
     processor->hvName[0] = ebx;
     processor->hvName[1] = ecx;
     processor->hvName[2] = edx;
     processor->hvName[3] = 0;
 
+// #todo
 // Some hypervisor provides more information in 0x40000001 and 0x40000002.
+
 
 //========================================
 // EAX=80000000h: Get Highest Extended Function Implemented
-
 // Max feature id.
-    cpuid ( 0x80000000, eax, ebx, ecx, edx);
+
+    cpuid(0x80000000, eax, ebx, ecx, edx);
     buffer[0] = eax;  //Maximum meaningful value of InfoType for extended function CPUID information.
     buffer[1] = ebx;  //reserved
     buffer[2] = ecx;  //reserved
@@ -910,7 +915,8 @@ static void __get_cpu_intel_parameters(void)
         (unsigned long)((ecx >> 2) & 0x0001);
 
 //========================================
-// EAX=80000002h,80000003h,80000004h: Processor Brand String
+// EAX=80000002h, 80000003h, 80000004h: 
+// Processor Brand String
 
 /*name part 1*/
     cpuid ( 0x80000002, eax, ebx, ecx, edx);

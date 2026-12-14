@@ -112,9 +112,10 @@ extern int system_state;
 
 
 // BSP processor initialization
-#include "../garden/entry/kmain.h"
+#include "../garden/init/kmain.h"
+
 // AP processor initialization
-#include "../garden/entry/apmain.h"
+#include "../garden/init/apmain.h"
 
 
 // ===============================

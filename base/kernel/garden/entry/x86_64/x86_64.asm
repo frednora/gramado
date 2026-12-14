@@ -870,13 +870,17 @@ x86_64_setup_exceptions:
 ;=====================================
 ; x86_64_setup_vectors:
 ; Setup some hw and sw IDT vectors.
-; see: hw1.asm
+; see: hw.asm
 
 ; Exceptions (0–31): untouched, reserved by the CPU.
 ; IOAPIC legacy IRQs (32–47): your timer, keyboard, RTC, mouse, IDE.
 ; Syscalls (128–199): your INT 0x80–0x83, plus 198/199 for callbacks and enabling interrupts.
 ; LAPIC LVT block (220–225): Timer, Perf, LINT0, LINT1, Error, Thermal.
 ; Spurious (255): safe handler with no EOI.
+
+; + Handlers for IRQs
+; + Handlers for sw interrupts like syscalls
+; + Handlers for LVT (LAPIC)
 
 x86_64_setup_vectors:
 
@@ -889,7 +893,7 @@ x86_64_setup_vectors:
 ; 32 - Timer
 ; This is a provisory handler.
 ; We're gonna recreate the handler at the end of the kernel initialization 
-; by calling the worker _turn_task_switch_on in hw2.asm
+; by calling the worker _turn_task_switch_on in hw.asm
 
     mov rax,  qword unhandled_irq
     mov rbx,  qword 32

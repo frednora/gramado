@@ -2862,9 +2862,13 @@ START:
     call x86_64_setup_early_idt
 
 ; Setup vectors for x86_64 exceptions.  (0xEE00) 
+; + Handlers for the execptions
     call x86_64_setup_exceptions
 
 ; Some new vectors. (sw=0xEE00 hw=0x8E00)
+; + Handlers for IRQs
+; + Handlers for sw interrupts like syscalls
+; + Handlers for LVT (LAPIC)
     call x86_64_setup_vectors
 
 ; Loading an early IDT for the BSP core

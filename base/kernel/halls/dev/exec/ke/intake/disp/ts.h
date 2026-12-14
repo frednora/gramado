@@ -5,23 +5,27 @@
 #ifndef __DISP_TS_H
 #define __DISP_TS_H    1
 
-extern unsigned long task_switch_status;
 
 
 struct taskswitch_info_d 
 {
     int initialized;
+
+// Preemption disabled or not
+    int task_switch_status;
     // ...
 };
-extern struct taskswitch_info_d  TaskSwitchInfo;
 
 // ------------------------
 
-unsigned long get_taskswitch_status (void);
-void set_taskswitch_status(unsigned long status);
+int get_taskswitch_status(void);
+void set_taskswitch_status(int status);
 
 void taskswitch_lock(void);
 void taskswitch_unlock(void);
+
+void preempt_disable(void);
+void preempt_enable(void);
 
 void tsCallExtraRoutines(void);
 

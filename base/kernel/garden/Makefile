@@ -26,8 +26,17 @@ all:
 
 	$(Q)make -C entry/
 
+# Init: 
+# BSP main routine
+# APs main routine
+
+	$(Q)make -C init/
+
 clean:
 	-rm entry/*.o
+	-rm init/*.o
+
 clean-all:
 	-rm entry/*.o
+	-rm init/*.o
 

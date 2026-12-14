@@ -7,13 +7,8 @@
 
 #include <kernel.h>
 
-
-struct taskswitch_info_d  TaskSwitchInfo;
-
-//Status do mecanismo de task switch. 
-unsigned long task_switch_status=0; // locked
-
-static unsigned int __pitWhatToDoNow = 1000;  // Regular timer interrupt
+static struct taskswitch_info_d  TaskSwitchInfo;
+static unsigned int __tsWhatToDoNow = 1000;  // Regular timer interrupt
 
 //
 // =============================================
@@ -33,22 +28,36 @@ static unsigned long __thread_switch(int lapic_info_id);
 
 
 // Get the taskswitch status
-unsigned long get_taskswitch_status(void){
-    return (unsigned long) task_switch_status;
+int get_taskswitch_status(void)
+{
+    return (int) TaskSwitchInfo.task_switch_status;
 }
 
 // Set taskswitch status.
 // No thread switching if its locked.
-void set_taskswitch_status(unsigned long status){
-    task_switch_status = (unsigned long) status;
+void set_taskswitch_status(int status)
+{
+    TaskSwitchInfo.task_switch_status = (int) status;
 }
 
-void taskswitch_lock(void){
-    task_switch_status = (unsigned long) LOCKED;
+void taskswitch_lock(void)
+{
+    TaskSwitchInfo.task_switch_status = (int) LOCKED;
 }
 
-void taskswitch_unlock(void){
-    task_switch_status = (unsigned long) UNLOCKED;
+void taskswitch_unlock(void)
+{
+    TaskSwitchInfo.task_switch_status = (int) UNLOCKED;
+}
+
+void preempt_disable(void)
+{
+    taskswitch_lock();
+}
+
+void preempt_enable(void)
+{
+    taskswitch_unlock();
 }
 
 // Call extra routines scheduled to this moment.
@@ -536,7 +545,7 @@ static unsigned long __thread_switch(int lapic_info_id)
 // The ts needs to be in an UNLOCKED state.
 
 // Locked? Return without saving the context.
-    if (task_switch_status == LOCKED)
+    if (TaskSwitchInfo.task_switch_status == LOCKED)
     {
         IncrementDispatcherCount (SELECT_CURRENT_COUNT);
         debug_print ("ts: Locked\n");
@@ -547,7 +556,7 @@ static unsigned long __thread_switch(int lapic_info_id)
     }
 
 // Not Unlocked?
-    if (task_switch_status != UNLOCKED){
+    if (TaskSwitchInfo.task_switch_status != UNLOCKED){
         panic ("ts: task_switch_status != UNLOCKED\n");
     }
 
@@ -1113,7 +1122,7 @@ unsigned long tsThreadSwitch(void)
 
     // rv = (unsigned long) __thread_switch( __lapic_info_id );
 
-    unsigned int What = (unsigned int) __pitWhatToDoNow;
+    unsigned int What = (unsigned int) __tsWhatToDoNow;
     switch (What)
     {
         // INTERRUPT: Regular timer interrupt
@@ -1226,14 +1235,15 @@ so you don’t get duplicate deliveries. The thread can re‑arm later if it wan
 // INITIALIZATION
 //
 
-// CAlled in ke.c
+// Called in ke.c
 int init_ts(void)
 {
     TaskSwitchInfo.initialized = FALSE;
 
+// Lock - Disable preemption
     taskswitch_lock();
 
-    __pitWhatToDoNow = 1000;  // Regular timer interrupt
+    __tsWhatToDoNow = 1000;  // Regular timer interrupt
 
     TaskSwitchInfo.initialized = TRUE;
     return 0;

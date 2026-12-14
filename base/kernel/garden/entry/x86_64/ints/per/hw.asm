@@ -468,9 +468,9 @@ _irq13:
 ; Imports
 ;
 
-
 ; ts
-extern _task_switch_status
+extern _taskswitch_lock
+extern _taskswitch_unlock
 
 ;----------------------------------------------
 ; _turn_task_switch_on:
@@ -492,8 +492,9 @@ _turn_task_switch_on:
     ;recarrega a nova idt (talvez seja necessario)
     ;lidt [IDT_register]
 
-    ;status do mecanismo de taskswitch.
-    mov qword [_task_switch_status], qword 1    ;UNLOCKED.
+; See: ts.c
+    call _taskswitch_unlock
+
     ret
 
 
@@ -510,10 +511,10 @@ _turn_task_switch_off:
     ;call _setup_system_interrupt
     call _setup_system_interrupt_hw  ;#testing 0x8E00
 
-    ;status do mecanismo de taskswitch.
-    mov qword [_task_switch_status], qword 0    ;LOCKED.
+; See: ts.c
+    call _taskswitch_lock
+
     ret
 
 align 4
-
 
