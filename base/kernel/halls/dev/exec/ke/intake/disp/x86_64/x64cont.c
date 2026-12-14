@@ -285,8 +285,8 @@ void arch_save_context(int lapic_info_id)
     {
         if (CONFIG_ALLOW_RING0_CONTEXT_SAVE == 1)
         {
-            //panic("arch_save_context: cpl 0 #test\n");
-            printk("arch_save_context: step %d\n", t->step);
+            // panic("arch_save_context: cpl 0 #test\n");
+            // printk("arch_save_context: [0] step %d\n", t->step);
         }
         if (CONFIG_ALLOW_RING0_CONTEXT_SAVE != 1){
             panic("arch_save_context: t->previous_cpl 0\n");
@@ -314,6 +314,7 @@ void arch_save_context(int lapic_info_id)
 
     if (t->previous_cpl == 3)
     {
+        // printk("arch_save_context: [3] step %d\n", t->step);
 
         // #bugbug: Not accurate
         // If a Ring 3 thread is interrupted by IRQ0, the CPU switches 
@@ -482,8 +483,8 @@ void arch_restore_context(int lapic_info_id)
     {
         if (CONFIG_ALLOW_RING0_CONTEXT_RESTORE == 1)
         {
-            //panic("arch_restore_context: cpl 0 #test\n");
-            printk("arch_restore_context: step %d\n", t->step);
+            // panic("arch_restore_context: cpl 0 #test\n");
+            // printk("arch_restore_context: [0] step %d\n", t->step);
         }
 
         if (CONFIG_ALLOW_RING0_CONTEXT_RESTORE != 1){
@@ -508,6 +509,9 @@ void arch_restore_context(int lapic_info_id)
 // -- ring 3 threads ----
 // Transition counter
     if (t->cpl == 3){
+
+        // printk("arch_restore_context: [3] step %d\n", t->step);
+
         // #todo: Maybe here we need to introduce the idea of previous mode.
         t->transition_counter.to_user++;  // (restore path)  
     }

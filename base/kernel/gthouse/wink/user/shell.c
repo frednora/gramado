@@ -79,7 +79,7 @@ static void __EarlyRing0IdleThread(void)
 
     asm (" cli ");
     printk("ring 0 thread <<<< \n");
-    // asm (" sti ");
+    asm (" sti ");
 
 // #test
 // The thread run the whole quantum
