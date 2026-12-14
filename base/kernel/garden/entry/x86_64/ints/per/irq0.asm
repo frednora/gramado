@@ -199,13 +199,6 @@ PeripheralHall_irq0:
 
     cli
 
-; Interrupções usam a pilha current no rsp quando o cpl = 0 e 
-; usam a pilha do rsp0 quando cpl = 3
-
-; #ps:
-; When CPL=0 we use the regular kernel stack.
-; When CPL=3 we use the rsp0 from TSS.
-; Ring 0 threads don't need rsp0 in TSS.
 
 ; No caso do dispatcher lançar uma nova thread,
 ; então ele deve acionar enviar um EIO.
@@ -217,51 +210,21 @@ PeripheralHall_irq0:
     pop qword [_contextRIP]     ; rip
     pop qword [_contextCS]      ; cs  (R3)
     pop qword [_contextRFLAGS]  ; rflags
-
-;.TestCPL:
-
-    ;push rax
-    ;mov rax, qword [_contextCS]  ; Get CPL
-    ;and rax, 3                   ; Select 2 bits
-
-    ; This is a ring 0 thread
-    ;cmp rax, 0
-    ;je .R0Thread
-
-    ; This is a ring 3 thread
-    ;cmp rax, 3
-    ;je .R3Thread 
-
-; Fail: Fatal error
-; .InvalidCPL:
-    ;pop rax
-    ;jmp .InvalidThread
-
-; ------------------------------------------------
-; Stackframe for ring 0 has only 3 elements
-;.R0Thread:
-    ;mov qword [_contextRSP], rsp   ; save current kernel stack pointer
-    ;xor rax, rax 
-    ;mov ax, ss
-    ;mov qword [_contextSS], rax     ; save kernel stack segment
-    ;pop rax
-    ;jmp .AfterStackFrame
-
-; ------------------------------------------------
-; Stack frame for ring 3 has 5 elements
-;.R3Thread:
-    ;pop rax
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
 
-    ; #todo:
-    ; This is because we need to know the
-    ; information about the current core.
-    ; gs is the segment and the base address contain structured data.
+; gs stuff
+
+    push rax
+    mov rax, qword [_contextCS]  ; Get CPL
+    and rax, 3                   ; Select 2 bits
+    cmp rax, 0    ; ring 0
+    je .SkipSwapGS
+
     ; swapgs
 
-    ;jmp .AfterStackFrame
-
+.SkipSwapGS:
+    pop rax
 ; ------------------------------------------------
 ; Capture the context
 ;.AfterStackFrame:
@@ -467,55 +430,31 @@ irq0_release:
 ; --------------------------------------------
 ; Stack frame saga
 
-    ;----------------------------------------
-    ; Now rebuild the hardware-saved stack frame.
-    ; The appropriate frame is chosen based on _contextCPL.
-    ;----------------------------------------
-
-    ;mov rax, qword [_contextCS]   ; Get CPL
-    ;and rax, 3                    ; Select 2 bits
-
-    ; Compare
-    ;cmp rax, 0
-    ;je .restore_kernel_mode    ; It is a ring 0 thread
-    ;cmp rax, 3
-    ;je .restore_user_mode      ; It is a ring 3 thread
-
-    ; #bugbug: We need a panic here
-    ;jmp .InvalidThread
-
 ; ------------------------------------------------
 ; Stack frame. (all double)
-; Stackframe for ring 0 has only 3 elements.
-;.restore_kernel_mode:
 
-    ; Stack frame for ring 0 with 3 elements, 
-    ; because the last thread was ring 0.
-    ;push qword [_contextRFLAGS]  ; rflags
-    ;push qword [_contextCS]      ; cs
-    ;push qword [_contextRIP]     ; rip
-    ;jmp .stackframe_done
-
-; ------------------------------------------------
-; Stack frame. (all double)
-; Stack frame for ring 3 has 5 elements.
-;.restore_user_mode:
-
-    ; Stack frame for ring 3 has 5 elements.
     push qword [_contextSS]      ; ss
     push qword [_contextRSP]     ; rsp
     push qword [_contextRFLAGS]  ; rflags
     push qword [_contextCS]      ; cs
     push qword [_contextRIP]     ; rip
 
-    ; Restore gs for usermode threads
+
+    mov rax, qword [_contextCS]   ; Get CPL
+    and rax, 3                    ; Select 2 bits
+
+    cmp rax, 0
+    je .ExitSkipSwapGS
+
     ; swapgs
 
+.ExitSkipSwapGS:
+    
 ; ------------------------------------------------
 ;.stackframe_done:
 
 ; EOI for timer - Only the first PIC
-
+    xor rax, rax 
     mov al, 20h
     out 20h, al  
 
