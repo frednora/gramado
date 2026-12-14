@@ -41,11 +41,9 @@ all:
 # Compile SDK commands
 	make -C gramcnf/
 	make -C js/
-#	make -C miniyacc/
 #	make -C n9/
 #	make -C n10/
 #	make -C n11/
-
 
 	make -C reboot/
 	make -C pubsh/
