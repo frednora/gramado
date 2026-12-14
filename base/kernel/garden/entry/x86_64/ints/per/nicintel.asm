@@ -74,39 +74,39 @@ PeripheralHall_irqX_nic_handler:
     pop qword [_contextCS]      ; cs  (R3)
     pop qword [_contextRFLAGS]  ; rflags
 
-.TestCPL:
+;.TestCPL:
 
-    push rax
-    mov rax, qword [_contextCS]  ; Get CPL
-    and rax, 3                   ; Select 2 bits
+    ;push rax
+    ;mov rax, qword [_contextCS]  ; Get CPL
+    ;and rax, 3                   ; Select 2 bits
 
     ; This is a ring 0 thread
-    cmp rax, 0
-    je .R0Thread
+    ;cmp rax, 0
+    ;je .R0Thread
 
     ; This is a ring 3 thread
-    cmp rax, 3
-    je .R3Thread 
+    ;cmp rax, 3
+    ;je .R3Thread 
 
 ; Fail: Fatal error
 ; .InvalidCPL:
-    pop rax
-    jmp .InvalidThread
+    ;pop rax
+    ;jmp .InvalidThread
     
 ; ------------------------------------------------
 ; Stackframe for ring 0 has only 3 elements
-.R0Thread:
-    mov qword [_contextRSP], rsp   ; save current kernel stack pointer
-    xor rax, rax 
-    mov ax, ss
-    mov qword [_contextSS], rax     ; save kernel stack segment
-    pop rax
-    jmp .AfterStackFrame
+;.R0Thread:
+    ;mov qword [_contextRSP], rsp   ; save current kernel stack pointer
+    ;xor rax, rax 
+    ;mov ax, ss
+    ;mov qword [_contextSS], rax     ; save kernel stack segment
+    ;pop rax
+    ;jmp .AfterStackFrame
 
 ; ------------------------------------------------
 ; Stack frame for ring 3 has 5 elements
-.R3Thread:
-    pop rax
+;.R3Thread:
+    ;pop rax
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
 
@@ -116,11 +116,11 @@ PeripheralHall_irqX_nic_handler:
     ; gs is the segment and the base address contain structured data.
     ; swapgs
 
-    jmp .AfterStackFrame
+    ;jmp .AfterStackFrame
 
 ; ------------------------------------------------
 ; Capture the context
-.AfterStackFrame:
+;.AfterStackFrame:
 
     mov qword [_contextRDX], rdx 
     mov qword [_contextRCX], rcx 
@@ -253,34 +253,34 @@ PeripheralHall_irqX_nic_handler:
     ; The appropriate frame is chosen based on _contextCPL.
     ;----------------------------------------
 
-    mov rax, qword [_contextCS]   ; Get CPL
-    and rax, 3                    ; Select 2 bits
+    ;mov rax, qword [_contextCS]   ; Get CPL
+    ;and rax, 3                    ; Select 2 bits
 
     ; Compare
-    cmp rax, 0
-    je .restore_kernel_mode    ; It is a ring 0 thread
-    cmp rax, 3
-    je .restore_user_mode      ; It is a ring 3 thread
+    ;cmp rax, 0
+    ;je .restore_kernel_mode    ; It is a ring 0 thread
+    ;cmp rax, 3
+    ;je .restore_user_mode      ; It is a ring 3 thread
 
     ; #bugbug: We need a panic here
-    jmp .InvalidThread
+    ;jmp .InvalidThread
 
 ; ------------------------------------------------
 ; Stack frame. (all double)
 ; Stackframe for ring 0 has only 3 elements.
-.restore_kernel_mode:
+;.restore_kernel_mode:
 
     ; Stack frame for ring 0 with 3 elements, 
     ; because the last thread was ring 0.
-    push qword [_contextRFLAGS]  ; rflags
-    push qword [_contextCS]      ; cs
-    push qword [_contextRIP]     ; rip
-    jmp .stackframe_done
+    ;push qword [_contextRFLAGS]  ; rflags
+    ;push qword [_contextCS]      ; cs
+    ;push qword [_contextRIP]     ; rip
+    ;jmp .stackframe_done
 
 ; ------------------------------------------------
 ; Stack frame. (all double)
 ; Stack frame for ring 3 has 5 elements.
-.restore_user_mode:
+;.restore_user_mode:
 
     ; Stack frame for ring 3 has 5 elements.
     push qword [_contextSS]      ; ss
@@ -293,7 +293,7 @@ PeripheralHall_irqX_nic_handler:
     ; swapgs
 
 ; ------------------------------------------------
-.stackframe_done:
+;.stackframe_done:
 
 
 ; EOI for NIC: 

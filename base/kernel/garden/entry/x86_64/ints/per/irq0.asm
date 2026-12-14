@@ -218,7 +218,7 @@ PeripheralHall_irq0:
     pop qword [_contextCS]      ; cs  (R3)
     pop qword [_contextRFLAGS]  ; rflags
 
-.TestCPL:
+;.TestCPL:
 
     ;push rax
     ;mov rax, qword [_contextCS]  ; Get CPL
@@ -249,7 +249,7 @@ PeripheralHall_irq0:
 
 ; ------------------------------------------------
 ; Stack frame for ring 3 has 5 elements
-.R3Thread:
+;.R3Thread:
     ;pop rax
     pop qword [_contextRSP]     ; rsp
     pop qword [_contextSS]      ; ss
