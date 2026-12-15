@@ -29,9 +29,9 @@ their responsibilities.
 // + [1:1]   earlyinit()
 // + [1:2:0] mmInitialize(0)
 // + [1:2:1] mmInitialize(1)
-// + [1:3:0] keInitialize(0)
-// + [1:3:1] keInitialize(1)
-// + [1:3:2] keInitialize(2)
+// + [1:3:0] sinitInitialize(0)
+// + [1:3:1] sinitInitialize(1)
+// + [1:3:2] sinitInitialize(2)
 // + [1:4]   archinit()
 // + [1:5]   deviceinit()
 // + [1:6]   lateinit()
@@ -84,7 +84,7 @@ their responsibilities.
 
 ---
 
-### [1:3:0] `keInitialize(0)` – Debug and Display Support (ke.c)
+### [1:3:0] `sinitInitialize(0)` – Debug and Display Support (ke.c)
 - **Functions called:**
   - `wink_initialize_default_kernel_font()`  
   - `wink_initialize_background()`  
@@ -98,7 +98,7 @@ their responsibilities.
 
 ---
 
-### [1:3:1] `keInitialize(1)` – Process and Thread Support (ke.c)
+### [1:3:1] `sinitInitialize(1)` – Process and Thread Support (ke.c)
 - **Functions called:**
   - `init_dispatch()`  
   - `init_scheduler(0)`  
@@ -110,7 +110,7 @@ their responsibilities.
 
 ---
 
-### [1:3:2] `keInitialize(2)` – Graphics and GUI Support (ke.c)
+### [1:3:2] `sinitInitialize(2)` – Graphics and GUI Support (ke.c)
 - **Functions called:**
   - `gre_initialize()` (graphics engine)  
   - Allocate `gui_d` structure  

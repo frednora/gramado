@@ -351,7 +351,7 @@ struct thread_d *create_init_thread(void)
     t->used = TRUE;
     t->magic = 1234;
 
-    KEInfo.threads_created++;
+    SInitInfo.threads_created++;
 
 // == Execution ===============================
 // #todo

@@ -38,12 +38,15 @@ extern struct admin_utsname_d  kernel_utsname;
 #define Error120_mmPhase0     0x120  // Memory manager phase 0 failure (heap/stack/memory sizing)
 // [1:2:1] mmInitialize(1)
 #define Error121_mmPhase1     0x121  // Memory manager phase 1 failure (frame pools/paging)
-// [1:3:0] keInitialize(0)
-#define Error130_kePhase0     0x130  // Executive phase 0 failure (font/background/display/linker data)
-// [1:3:1] keInitialize(1)
-#define Error131_kePhase1     0x131  // Executive phase 1 failure (scheduler/dispatcher/process/thread setup)
-// [1:3:2] keInitialize(2)
-#define Error132_kePhase2     0x132  // Executive phase 2 failure (graphics engine/GUI structures/callbacks)
+
+// [1:3:0] sinitInitialize(0)
+#define Error130_sinitPhase0     0x130  // Executive phase 0 failure (font/background/display/linker data)
+// [1:3:1] sinitInitialize(1)
+#define Error131_sinitPhase1     0x131  // Executive phase 1 failure (scheduler/dispatcher/process/thread setup)
+// [1:3:2] sinitInitialize(2)
+#define Error132_sinitPhase2     0x132  // Executive phase 2 failure (graphics engine/GUI structures/callbacks)
+
+
 // [1:4] archinit()
 #define Error14_archinit      0x14  // Architecture initialization failure (processor probe/SMP/APIC)
 // [1:5] deviceinit()

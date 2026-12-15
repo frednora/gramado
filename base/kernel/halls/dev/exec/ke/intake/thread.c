@@ -2025,7 +2025,7 @@ struct thread_d *create_thread (
         cpl
     );
 
-    KEInfo.threads_created++;
+    SInitInfo.threads_created++;
 
     return (struct thread_d *) thread;
 }

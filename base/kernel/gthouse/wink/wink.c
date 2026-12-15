@@ -87,7 +87,7 @@ void wink_x_panic(const char *final_string)
 // see: tty/console.c
 void wink_show_banner(int clear_console)
 {
-// Called by keInitialize() in ke.c.
+// Called by sinitInitialize() in ke.c.
 
     char product_string[256];
     char build_string[256];

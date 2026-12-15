@@ -17,14 +17,14 @@ void I_x64ExecuteInitialProcess(int cpu_id);
 
 
 
-struct ke_info_d 
+struct sinit_info_d 
 {
     int initialized;
     unsigned long processes_created;
     unsigned long threads_created;
     // ...
 };
-extern struct ke_info_d KEInfo;
+extern struct sinit_info_d SInitInfo;
 
 
 extern unsigned long KernelImage_Size;

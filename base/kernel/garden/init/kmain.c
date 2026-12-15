@@ -37,7 +37,7 @@ typedef enum {
     KERNEL_SUBSYSTEM_KMAIN,  // Main routine
     KERNEL_SUBSYSTEM_DEV,    // Device drivers
     KERNEL_SUBSYSTEM_FS,     // File systems
-    KERNEL_SUBSYSTEM_KE,     // Kernel executive
+    KERNEL_SUBSYSTEM_SINIT,  // kernel initialization
     KERNEL_SUBSYSTEM_MM,     // Memory manager
     KERNEL_SUBSYSTEM_NET,    // Network
     KERNEL_SUBSYSTEM_USER    // User manager. (um)
@@ -239,7 +239,7 @@ void welcome_ap_pause(void)
  * Purpose:
  *   Specialized panic routine for system initialization failures.
  *   It is called when a critical error occurs during one of the
- *   initialization levels (earlyinit, mmInitialize, keInitialize, etc.).
+ *   initialization levels (earlyinit, mmInitialize, sinitInitialize, etc.).
  *
  * Behavior:
  *   - Formats the error code into a short string: "INIT PANIC 0x000000NN".
@@ -293,20 +293,22 @@ static void panic_at_init(int error_code, kernel_subsystem_t subsystem_id)
         funcname = "earlyinit";
         break;
     case Error120_mmPhase0:
-        funcname = "mmInitialize0";
+        funcname = "mmInitialize-0";
         break;
     case Error121_mmPhase1:
-        funcname = "mmInitialize1";
+        funcname = "mmInitialize-1";
         break;
-    case Error130_kePhase0:
-        funcname = "keInitialize0";
+
+    case Error130_sinitPhase0:
+        funcname = "sinitInitialize-0";
         break;
-    case Error131_kePhase1:
-        funcname = "keInitialize1";
+    case Error131_sinitPhase1:
+        funcname = "sinitInitialize-1";
         break;
-    case Error132_kePhase2:
-        funcname = "keInitialize2";
+    case Error132_sinitPhase2:
+        funcname = "sinitInitialize-2";
         break;
+
     case Error14_archinit:
         funcname = "archinit";
         break;
@@ -990,7 +992,7 @@ static int __test_initialize_ap_processor(int target_hw_apic_id)
 
 // #bugbug
 // If we are initializing SMP here, maybe
-// keInitialize is using some structure before 
+// sinitInitialize is using some structure before 
 // it has been initialized.
 
 // Level:
@@ -1310,9 +1312,9 @@ fail:
 // + [1:1]   earlyinit()
 // + [1:2:0] mmInitialize(0)
 // + [1:2:1] mmInitialize(1)
-// + [1:3:0] keInitialize(0)
-// + [1:3:1] keInitialize(1)
-// + [1:3:2] keInitialize(2)
+// + [1:3:0] sinitInitialize(0)
+// + [1:3:1] sinitInitialize(1)
+// + [1:3:2] sinitInitialize(2)
 // + [1:4]   archinit()
 // + [1:5]   deviceinit()
 // + [1:6]   lateinit()
@@ -1431,11 +1433,11 @@ static int I_initialize_kernel(int arch_type, int processor_number)
         // + Check gramado mode and grab data from linker.
         // + Initialize bootloader display device.
 
-        PROGRESS("[1:3:0] KE PHASE 0 (BSP)\n");
+        PROGRESS("[1:3:0] SINIT PHASE 0 (BSP)\n");
         // [1:3:0]
         Status = (int) sinitInitialize(0);
         if (Status != TRUE)
-            panic_at_init(Error130_kePhase0, KERNEL_SUBSYSTEM_KE);
+            panic_at_init(Error130_sinitPhase0, KERNEL_SUBSYSTEM_SINIT);
         Initialization.ke_phase0 = TRUE;
         wink_update_progress_bar(50);
 
@@ -1446,11 +1448,11 @@ static int I_initialize_kernel(int arch_type, int processor_number)
         //   current architecture.
         // + PS2 early initialization.
 
-        PROGRESS("[1:3:1] KE PHASE 1 (BSP)\n");
+        PROGRESS("[1:3:1] SINIT PHASE 1 (BSP)\n");
         // [1:3:1]
         Status = (int) sinitInitialize(1);
         if (Status != TRUE)
-            panic_at_init(Error131_kePhase1, KERNEL_SUBSYSTEM_KE);
+            panic_at_init(Error131_sinitPhase1, KERNEL_SUBSYSTEM_SINIT);
         Initialization.ke_phase1 = TRUE;
         wink_update_progress_bar(60);
 
@@ -1458,11 +1460,11 @@ static int I_initialize_kernel(int arch_type, int processor_number)
         // Initialize ke phase 2
         // + Initialize background
 
-        PROGRESS("[1:3:2] KE PHASE 2 (BSP)\n");
+        PROGRESS("[1:3:2] SINIT PHASE 2 (BSP)\n");
         // [1:3:2]
         Status = (int) sinitInitialize(2);
         if (Status != TRUE)
-            panic_at_init(Error132_kePhase2, KERNEL_SUBSYSTEM_KE);
+            panic_at_init(Error132_sinitPhase2, KERNEL_SUBSYSTEM_SINIT);
         Initialization.ke_phase2 = TRUE;
         wink_update_progress_bar(70);
 
@@ -1479,7 +1481,7 @@ static int I_initialize_kernel(int arch_type, int processor_number)
         // [1:4]
         Status = archinit();
         if (Status != TRUE)
-            panic_at_init(Error14_archinit, KERNEL_SUBSYSTEM_KE);
+            panic_at_init(Error14_archinit, KERNEL_SUBSYSTEM_SINIT);
         wink_update_progress_bar(75);
 
     // AP initialization (archinit)

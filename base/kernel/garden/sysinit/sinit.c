@@ -1270,7 +1270,7 @@ fail0:
 // ::(2)(?)
 int I_x64_initialize(void)
 {
-// Called by keInitialize().
+// Called by sinitInitialize().
 
     int Status = FALSE;
 
@@ -1470,19 +1470,19 @@ void I_x64InitializeKernel(int arch_type)
 // a bit broader than a pure execution unit right now.
 
 // hummm now i got it ... the execution engine lives in the ke/ folder ... 
-// but the keInitialize() routine is calling workers outside the ke/ folder.
+// but the sinitInitialize() routine is calling workers outside the ke/ folder.
 
 // The execution engine (the real KE core) lives inside the ke/ folder: 
 // processes, threads, dispatcher, scheduler, task-switch, etc.
 
 // The clean entry point for that core is keInitializeIntake().
-// The keInitialize() routine, however, is currently acting as a broader orchestration function. 
+// The sinitInitialize() routine, however, is currently acting as a broader orchestration function. 
 // In phases 0 and 2 it is calling workers that live outside the pure execution-engine territory 
 // (display initialization, graphics infrastructure/gre, windowing/wink, font, background, display-server registration, etc.).
 
 
 
-struct ke_info_d KEInfo;
+struct sinit_info_d SInitInfo;
 
 
 // ============================
@@ -2111,9 +2111,9 @@ int sinitInitialize(int phase)
 
         // serial_printk("phase %d\n",phase);
 
-        KEInfo.initialized = FALSE;
-        KEInfo.processes_created = 0;
-        KEInfo.threads_created = 0;
+        SInitInfo.initialized = FALSE;
+        SInitInfo.processes_created = 0;
+        SInitInfo.threads_created = 0;
 
         // kernel font
         wink_initialize_default_kernel_font();
@@ -2247,7 +2247,7 @@ int sinitInitialize(int phase)
         // See: network.c
         // networkInit();
 
-        KEInfo.initialized = TRUE;
+        SInitInfo.initialized = TRUE;
 
         goto InitializeEnd;
 
