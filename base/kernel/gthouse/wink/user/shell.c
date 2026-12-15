@@ -50,8 +50,6 @@ static void __do_user(void)
 static void __EarlyRing0IdleThread(void);
 static void __EarlyRing0IdleThread(void)
 {
-// #danger: Do NOT change this function.
-// #bugbug: This thread can't execute complex routine for now.
 
     //asm (" int $3 ");
 
@@ -108,8 +106,13 @@ Loop:
 static void __setup_minimal_ring0_thread(void)
 {
     pid_t current_pid = 0;
-    unsigned long stack_base = (unsigned long) kmalloc(4096);
     unsigned long entry_point = (unsigned long) &__EarlyRing0IdleThread;
+    unsigned long stack_base = (unsigned long) kmalloc(4096);
+    if (stack_base == 0){
+        panic("stack_base");
+    }
+    unsigned long stack_start = (stack_base + 4096);
+
 
     printk("__setup_minimal_ring0_thread: entrypoint %x\n", entry_point);
 
@@ -127,7 +130,7 @@ static void __setup_minimal_ring0_thread(void)
             THREAD_TYPE_SYSTEM,  // type
             NULL,                // cgroup
             entry_point,         // initial RIP
-            stack_base + 4096,   // initial RSP (top of stack)
+            stack_start,         // initial RSP (top of stack)
             current_pid,         // owner PID (0 for kernel)
             "ring0-worker",      // thread name
             RING0                // CPL = 0 (kernel mode)

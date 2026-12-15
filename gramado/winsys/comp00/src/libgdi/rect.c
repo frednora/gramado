@@ -8,6 +8,11 @@
 // == private functions: prototypes ====================
 //
 
+static void *__rect_memcpy_sse2(
+    void *v_dst,
+    const void *v_src,
+    unsigned long nbytes );
+
 static void *__rect_memcpy32( 
     void *v_dst, 
     const void *v_src, 
@@ -54,6 +59,58 @@ __refresh_rectangle0 (
     unsigned long buffer_src );
 
 // ====================
+
+
+// SSE2-optimized rectangle line copy.
+// Copies `nbytes` bytes. Prefers 16-byte moves (movdqu).
+// Safe for unaligned addresses (framebuffer offsets are rarely 16-byte aligned).
+// Falls back to 8/4/1-byte moves for the tail.
+// Replaces the old memcpy64 path when rectangle_pitch is a multiple of 8.
+static void *__rect_memcpy_sse2(
+    void *v_dst,
+    const void *v_src,
+    unsigned long nbytes )
+{
+    unsigned char *dst = (unsigned char *) v_dst;
+    const unsigned char *src = (const unsigned char *) v_src;
+
+    // Main loop – 16 bytes at a time (SSE2)
+    while (nbytes >= 16) {
+        __asm__ __volatile__ (
+            "movdqu  (%1), %%xmm0\n\t"
+            "movdqu  %%xmm0, (%0)\n\t"
+            :
+            : "r" (dst), "r" (src)
+            : "xmm0", "memory"
+        );
+        dst   += 16;
+        src   += 16;
+        nbytes -= 16;
+    }
+
+    // Tail – 8 bytes
+    if (nbytes >= 8) {
+        *(unsigned long long *)dst = *(const unsigned long long *)src;
+        dst   += 8;
+        src   += 8;
+        nbytes -= 8;
+    }
+
+    // Tail – 4 bytes
+    if (nbytes >= 4) {
+        *(unsigned int *)dst = *(const unsigned int *)src;
+        dst   += 4;
+        src   += 4;
+        nbytes -= 4;
+    }
+
+    // Final bytes
+    while (nbytes--) {
+        *dst++ = *src++;
+    }
+
+    return v_dst;
+}
 
 
 // #todo
@@ -703,6 +760,7 @@ __refresh_rectangle0 (
 // Não copiamos a parte que está fora da janela do dispositivo.
 // memcpy64: 8 bytes per time.
 
+/*
     if ((rectangle_pitch % 8) == 0)
     {
         count = (rectangle_pitch >> 3);
@@ -714,6 +772,38 @@ __refresh_rectangle0 (
             dest += screen_pitch;
             src  += screen_pitch;
         };
+        return;
+    }
+*/
+
+// ================================
+// Se for divisível por 8.
+// Copy lines using the SSE2 worker.
+// See:'strength reduction'
+// Clipping?
+// Não copiamos a parte que está fora da janela do dispositivo.
+
+    if ((rectangle_pitch % 8) == 0)
+    {
+        for (i = 0; i < lines; i++)
+        {
+            if (UseClipping == TRUE)
+            {
+                if ((FirstLine + i) > deviceHeight)
+                {
+                    break;
+                }
+            }
+
+            // SSE2 optimized copy (nbytes = rectangle_pitch)
+            __rect_memcpy_sse2(
+                (void *) dest,
+                (const void *) src,
+                (unsigned long) rectangle_pitch );
+
+            dest += screen_pitch;
+            src  += screen_pitch;
+        }
         return;
     }
 
@@ -901,6 +991,7 @@ __refresh_rectangle1 (
 // Não copiamos a parte que está fora da janela do dispositivo.
 // memcpy64: 8 bytes per time.
 
+/*
     if ((rectangle_pitch % 8) == 0)
     {
         count = (rectangle_pitch >> 3);
@@ -921,6 +1012,41 @@ __refresh_rectangle1 (
             dest += screen_pitch;
             src  += screen_pitch;
         };
+        return;
+    }
+*/
+
+// ================================
+// Se for divisível por 8.
+// Copy lines using the SSE2 worker.
+// Clipping?
+// Não copiamos a parte que está fora da janela do dispositivo.
+
+    if ((rectangle_pitch % 8) == 0)
+    {
+        for (i = 0; i < lines; i++)
+        {
+            if (UseClipping == TRUE)
+            {
+                if ((dstFirstLine + i) > deviceHeight)
+                {
+                    break;
+                }
+                if ((srcFirstLine + i) > deviceHeight)
+                {
+                    break;
+                }
+            }
+
+            // SSE2 optimized copy (nbytes = rectangle_pitch)
+            __rect_memcpy_sse2(
+                (void *) dest,
+                (const void *) src,
+                (unsigned long) rectangle_pitch );
+
+            dest += screen_pitch;
+            src  += screen_pitch;
+        }
         return;
     }
 

@@ -1508,8 +1508,7 @@ static struct te_d *__create_process_imp (
 // Paravirtualization support
     Process->runtime = NULL;
 
-// Personality
-    Process->personality = (int) Personality;
+    Process->personality = (personality_t) Personality;
 
 // ------------
 // cpl
