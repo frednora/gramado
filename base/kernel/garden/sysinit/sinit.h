@@ -1,8 +1,20 @@
-// ke.h
-// Created by Fred Nora.
+// sinit.h
+// Created by Fred Nora
 
-#ifndef __KE_KE_H
-#define __KE_KE_H    1
+#ifndef __HALLS_X64INIT_H
+#define __HALLS_X64INIT_H    1
+
+// x86_64 Initialization. (Main routine)
+// see: x64init.c
+int I_x64_initialize(void);
+
+// ::(3)
+// see: x64init.c
+
+int I_x64CreateKernelProcess(void);
+int I_x64CreateInitialProcess(void);
+void I_x64ExecuteInitialProcess(int cpu_id);
+
 
 
 struct ke_info_d 
@@ -58,7 +70,9 @@ struct thread_d *keCreateThread (
 // Called by main to execute the first process
 int ke_x64ExecuteInitialProcess(int cpu_id);
 
-int keInitialize(int phase);
+int sinitInitialize(int phase);
 
-#endif  
+
+
+#endif   
 

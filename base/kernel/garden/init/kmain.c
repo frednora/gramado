@@ -1433,7 +1433,7 @@ static int I_initialize_kernel(int arch_type, int processor_number)
 
         PROGRESS("[1:3:0] KE PHASE 0 (BSP)\n");
         // [1:3:0]
-        Status = (int) keInitialize(0);
+        Status = (int) sinitInitialize(0);
         if (Status != TRUE)
             panic_at_init(Error130_kePhase0, KERNEL_SUBSYSTEM_KE);
         Initialization.ke_phase0 = TRUE;
@@ -1448,7 +1448,7 @@ static int I_initialize_kernel(int arch_type, int processor_number)
 
         PROGRESS("[1:3:1] KE PHASE 1 (BSP)\n");
         // [1:3:1]
-        Status = (int) keInitialize(1);
+        Status = (int) sinitInitialize(1);
         if (Status != TRUE)
             panic_at_init(Error131_kePhase1, KERNEL_SUBSYSTEM_KE);
         Initialization.ke_phase1 = TRUE;
@@ -1460,7 +1460,7 @@ static int I_initialize_kernel(int arch_type, int processor_number)
 
         PROGRESS("[1:3:2] KE PHASE 2 (BSP)\n");
         // [1:3:2]
-        Status = (int) keInitialize(2);
+        Status = (int) sinitInitialize(2);
         if (Status != TRUE)
             panic_at_init(Error132_kePhase2, KERNEL_SUBSYSTEM_KE);
         Initialization.ke_phase2 = TRUE;

@@ -2,6 +2,16 @@
 
 Fred Nora: gramado
 
+
+# How to test it?
+
+```
+qemu       - Easy to install.
+virtualbox - Easy to install.
+vmware     - Hard to download. (Failing on VESA initialization)
+baremetal  - 64 bit with BIOS and IDE support. (AHCI is a work in progress)
+```
+
 # Main folders
 
 ```

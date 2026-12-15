@@ -27,8 +27,10 @@ all:
 # Devices (exec, per, req)
 	$(Q)make -C dev/
 
+
 # BUSes
 	$(Q)make -C platform/
+
 
 clean-all:
 	-rm chardev/*.o

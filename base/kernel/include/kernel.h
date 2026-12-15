@@ -108,9 +108,6 @@ extern int system_state;
 #include "../halls/dev/exec/ke/hal/pints.h"       // profiler
 
 // ===============================
-#include "../halls/dev/exec/ke/x64init.h"  // x64 kernel initialization
-
-
 // BSP processor initialization
 #include "../garden/init/kmain.h"
 
@@ -483,8 +480,8 @@ extern int system_state;
 // Top level header for sched/
 #include "../halls/dev/exec/ke/intake/sched/sched.h"
 
-// Top level header for ke/
-#include "../halls/dev/exec/ke/ke.h"
+// Top level header
+#include "../garden/sysinit/sinit.h"
 
 // ==================================
 // The user interactions

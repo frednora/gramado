@@ -469,6 +469,16 @@ clean-all: clean
 
 	@echo "~clean-all"
 
+
+run-qemu:
+	qemu-system-x86_64 \
+	-m 1024 \
+	-smp 2 \
+	-drive file=GRAMHV.VHD,format=raw,bus=0 \
+	-serial stdio   
+
+
+
 # --------------------------------------
 # Usage instructions.
 usage:

@@ -97,20 +97,25 @@ MYTEST_CONFIG=n
 # ========================
 # Gramado objects:
 # Heat control.
-
 # I will not change the order for now.
 # I want, but i will not.
 
 
 #
-# -- Kernel layer --
+# -- Kernel layer -- (hot)
 #
+
+# important: 
+# This is the HOT area of the system.
+# Keep them together
 
 # Kernel Execution Environment
 objects-y := head_64.o 
-objects-y += kee.o 
 objects-y += kmain.o 
 objects-y += apmain.o 
+objects-y += sysinit.o 
+objects-y += ke.o 
+
 
 #
 # -- Executive layer --

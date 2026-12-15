@@ -32,11 +32,15 @@ all:
 
 	$(Q)make -C init/
 
+	$(Q)make -C sysinit/
+
 clean:
 	-rm entry/*.o
 	-rm init/*.o
+	-rm sysinit/*.o
 
 clean-all:
 	-rm entry/*.o
 	-rm init/*.o
+	-rm sysinit/*.o
 

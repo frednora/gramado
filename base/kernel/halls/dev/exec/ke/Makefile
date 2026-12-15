@@ -93,8 +93,9 @@ ports64.o rtc.o \
 sync.o \
 archhal.o \
 hal.o \
-x64.o x64info.o x64init.o \
-ke.o    
+x64.o x64info.o    
+
+
 
 all:
 
@@ -143,11 +144,6 @@ all:
 	$(CC) -c intake/sched/idle.c    $(KERNEL_INCLUDE)  $(CFLAGS) -o idle.o  
 	$(CC) -c intake/sched/queue.c   $(KERNEL_INCLUDE)  $(CFLAGS) -o queue.o
 
-# Initialization
-
-	$(CC) -c x64init.c  $(KERNEL_INCLUDE) $(CFLAGS) -o x64init.o
-
-
 # ---------------------
 # hal/arm/ (HAL)
 
@@ -186,16 +182,14 @@ all:
 # Architecture-independent HAL interface
 	$(CC) -c hal/hal.c  $(KERNEL_INCLUDE) $(CFLAGS) -o hal.o
 
-#--------
-	$(CC) -c ke.c  $(KERNEL_INCLUDE) $(CFLAGS) -o ke.o
 
 #--------
 # Link it
 # Kernel Execution Environment
 # ps: (Ugly path)
 
-	$(LD) -r -o kee.o  $(OBJS)
-	cp kee.o ../../../../
+	$(LD) -r -o ke.o  $(OBJS)
+	cp ke.o  ../../../../
 	rm *.o
 
 clean:
