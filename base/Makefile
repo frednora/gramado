@@ -475,8 +475,8 @@ run-qemu:
 	-m 1024 \
 	-smp 2 \
 	-drive file=GRAMHV.VHD,format=raw,bus=0 \
-	-serial stdio   
-
+	-serial stdio \
+	-nic user,model=e1000 
 
 
 # --------------------------------------

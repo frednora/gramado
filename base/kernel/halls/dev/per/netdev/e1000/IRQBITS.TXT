@@ -1,0 +1,169 @@
+
+================================================================================
+INTEL E1000 NETWORK INTERFACE CONTROLLER (8254x SERIES)
+INTERRUPT CAUSE READ (ICR) REGISTER REFERENCE & DRIVER DOCUMENTATION
+================================================================================
+
+Register Name : Interrupt Cause Read (ICR)
+MMIO Offset   : 0x000C0
+Access Type   : Read / Clear-on-Write (or Read-to-Clear depending on CTRL_EXT)
+Width         : 32-bit
+
+1. OVERVIEW
+--------------------------------------------------------------------------------
+The Interrupt Cause Read (ICR) register indicates the exact hardware event(s)
+that triggered an interrupt on the Intel e1000 NIC. Multiple bits can be set
+simultaneously if several events occur before the Interrupt Service Routine
+(ISR) reads the register.
+
+Note on Clearing Interrupts:
+- On standard 8254x controllers, reading ICR clears all its bits automatically
+  (unless IAME / Interrupt Acknowledge Auto Mask is configured).
+- Always store the read value in a local variable (e.g., `uint32_t icr = read_reg(0xC0);`)
+  and test all relevant flags against that single snapshot. Do NOT read ICR
+  multiple times inside the same ISR pass, or you will lose pending events.
+
+Related Interrupt Registers:
+- ICS (0x000C8) : Interrupt Cause Set (software can write bits here to test ISRs)
+- IMS (0x000D0) : Interrupt Mask Set/Read (write 1 to enable specific interrupts)
+- IMC (0x000D8) : Interrupt Mask Clear (write 1 to disable specific interrupts)
+
+
+2. COMPLETE ICR BITMAP SUMMARY (BITS 0 - 31)
+--------------------------------------------------------------------------------
+Bit | Hex Mask   | Flag Name | Summary
+----+------------+-----------+--------------------------------------------------
+ 0  | 0x00000001 | TXDW      | Transmit Descriptor Written Back
+ 1  | 0x00000002 | TXQE      | Transmit Queue Empty
+ 2  | 0x00000004 | LSC       | Link Status Change
+ 3  | 0x00000008 | RXSEQ     | Receive Sequence Error
+ 4  | 0x00000010 | RXDMT0    | Receive Descriptor Minimum Threshold Reached
+ 5  | 0x00000020 | Reserved  | Reserved (Always 0)
+ 6  | 0x00000040 | RXO       | Receiver Overrun (RX Ring Full / Packet Drop)
+ 7  | 0x00000080 | RXT0      | Receiver Timer Interrupt (Packet Received)
+ 8  | 0x00000100 | Reserved  | Reserved
+ 9  | 0x00000200 | MDAC      | MDI/O Access Complete (PHY Register Read/Write)
+10  | 0x00000400 | RXCFG     | Receiving /C/ Ordered Sets (Auto-Negotiation)
+11  | 0x00000800 | Reserved  | Reserved
+12  | 0x00001000 | PHYINT    | PHY Interrupt (External PHY Event)
+13  | 0x00002000 | GPI_SDP6  | General Purpose Interrupt on SDP6
+14  | 0x00004000 | GPI_SDP7  | General Purpose Interrupt on SDP7
+15  | 0x00008000 | TXD_LOW   | Transmit Descriptor Low Threshold Reached
+16  | 0x00010000 | SRPD      | Small Receive Packet Detected
+31:17| 0xFFFE0000| Reserved  | Reserved (Read as 0; write 0 for compatibility)
+
+
+3. DETAILED BIT DESCRIPTIONS & DRIVER ACTIONS
+--------------------------------------------------------------------------------
+
+[Bit 0] 0x00000001 - TXDW (Transmit Descriptor Written Back)
+  Meaning : The NIC has finished transmitting one or more packets and written
+            the status (such as the DD / Descriptor Done bit) back to the
+            Transmit Descriptor in host memory.
+  Action  : Walk the TX ring starting from your driver's clean pointer, check
+            for descriptors with the DD bit set, free/reclaim their associated
+            packet buffers, and advance your clean index.
+
+[Bit 1] 0x00000002 - TXQE (Transmit Queue Empty)
+  Meaning : The NIC has transmitted every queued packet in the TX ring, and
+            Transmit Descriptor Head (TDH) now equals Transmit Descriptor Tail
+            (TDT). The transmit hardware is now idle.
+  Action  : Reclaim any remaining sent TX buffers. If the OS network stack has
+            more packets waiting in a software queue, load them into the TX ring
+            and update TDT.
+
+[Bit 2] 0x00000004 - LSC (Link Status Change)
+  Meaning : Physical link state changed (e.g., Ethernet cable plugged in or
+            unplugged, or auto-negotiation completed with a new speed/duplex).
+  Action  : Read the Device Status Register (STATUS, offset 0x00008) to check
+            bit 1 (LU - Link Up) and speed/duplex bits. Update your OS link
+            state and notify the network stack.
+
+[Bit 3] 0x00000008 - RXSEQ (Receive Sequence Error)
+  Meaning : A framing, symbol, or sequence error occurred on the physical wire
+            while receiving data (more common on fiber/SerDes interfaces).
+  Action  : Log an interface error counter. Usually no ring recovery is needed
+            unless accompanied by link loss.
+
+[Bit 4] 0x00000010 - RXDMT0 (Receive Descriptor Minimum Threshold Reached)
+  Meaning : Often labeled "Good Threshold" in hobby OS tutorials. This fires
+            when the number of free, ready-to-use Receive Descriptors available
+            to the hardware drops below the minimum threshold configured in
+            RCTL.RDMTS (bits 9:8 of Receive Control register 0x00100: 1/2, 1/4,
+            or 1/8 of the total RX ring size).
+  Action  : Prevent RX ring starvation before packets are dropped! Immediately
+            process incoming received packets, allocate fresh memory buffers
+            for used descriptors, clear their status fields, and advance the
+            Receive Descriptor Tail (RDT) register.
+
+[Bit 6] 0x00000040 - RXO (Receiver Overrun)
+  Meaning : Critical warning. The NIC's internal receive FIFO overflowed because
+            the RX descriptor ring had zero free descriptors left (RDH caught up
+            to RDT). Incoming packets were dropped by the hardware.
+  Action  : Immediately drain all pending packets from the RX ring, replenish
+            buffers, and update RDT. Increment your dropped-packet counter. If
+            this happens frequently, increase RX ring size or enable RXDMT0.
+
+[Bit 7] 0x00000080 - RXT0 (Receiver Timer Interrupt)
+  Meaning : One or more Ethernet frames have been received into host memory and
+            the receive interrupt delay timer (RDTR / RADV) expired. This is
+            the primary "packet arrived" interrupt.
+  Action  : Loop through the RX ring starting at your current RX index while the
+            descriptor's DD (Descriptor Done) bit is set. Pass valid frames up
+            to your network stack, re-arm the descriptors with clean buffers,
+            and update RDT.
+
+[Bit 9] 0x00000200 - MDAC (MDI/O Access Complete)
+  Meaning : A read or write operation to an external PHY register via the MDIC
+            (MDI Control, offset 0x00020) register has completed.
+  Action  : Read the result from MDIC if your driver uses interrupt-driven PHY
+            management instead of polling MDIC.Ready.
+
+[Bit 10] 0x00000400 - RXCFG (Receiving /C/ Ordered Sets)
+  Meaning : The NIC is receiving /C/ configuration ordered sets used during link
+            auto-negotiation (primarily relevant on 1000BASE-X fiber/SerDes links).
+  Action  : Typically masked out (ignored) in standard copper/QEMU drivers.
+
+[Bit 12] 0x00001000 - PHYINT (PHY Interrupt)
+  Meaning : The integrated or external PHY signaled an interrupt (such as speed
+            change, energy detect, or jabber condition).
+  Action  : Read the PHY's internal interrupt status register via MDIC to clear
+            the PHY interrupt source, and check link status.
+
+[Bits 13-14] 0x00002000 / 0x00004000 - GPI_SDP6 / GPI_SDP7
+  Meaning : General-purpose interrupts triggered by external hardware pins
+            (Software Definable Pins 6 and 7) if configured as inputs.
+  Action  : Board-specific; leave masked in IMS for standard PC/QEMU drivers.
+
+[Bit 15] 0x00008000 - TXD_LOW (Transmit Descriptor Low Threshold Reached)
+  Meaning : The number of remaining un-transmitted descriptors in the TX ring
+            has fallen below the threshold set in TXDCTL.LWTHRESH (bits 31:25
+            of Transmit Descriptor Control register 0x03828). Unlike RXDMT0
+            (which warns that free RX space is low), TXD_LOW signals that the
+            outbound queue is nearly empty and ready for more work.
+  Action  : Reclaim completed TX descriptors (DD bit set) and feed new outbound
+            packets into the TX ring before the NIC runs dry and stalls the
+            wire. Note: Available on 82544GC/EI and newer (e.g., 82540EM in
+            QEMU); reserved on early 82542/82543 chips.
+
+[Bit 16] 0x00010000 - SRPD (Small Receive Packet Detected)
+  Meaning : A received packet smaller than or equal to the threshold defined in
+            the RSRPD (Receive Small Packet Detect, 0x02C00) register arrived.
+  Action  : Used for low-latency handling of tiny control packets (like TCP ACKs).
+            Can be handled identically to RXT0 or left masked in IMS.
+
+
+4. RECOMMENDED IMS (INTERRUPT MASK) SETUP FOR A HOBBY OS
+--------------------------------------------------------------------------------
+To start with a clean, reliable driver (e.g., on QEMU's default 82540EM):
+
+Minimum Essential Mask (IMS = 0x00000095):
+  0x01 (TXDW)   | 0x04 (LSC) | 0x10 (RXDMT0) | 0x80 (RXT0)
+  - Covers packet arrival (RXT0), low RX buffer warning (RXDMT0), packet sent
+    confirmation (TXDW), and link up/down detection (LSC).
+
+High-Throughput / Full Mask (IMS = 0x000080D7):
+  0x01 (TXDW) | 0x02 (TXQE) | 0x04 (LSC) | 0x10 (RXDMT0) | 0x40 (RXO) |
+  0x80 (RXT0) | 0x8000 (TXD_LOW)
+  - Adds overrun detection (RXO) and proactive TX queue refilling (TXD_LOW).
+================================================================================

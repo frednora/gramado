@@ -55,7 +55,7 @@ static void __e1000_on_transmit(void);
 static void __e1000_on_receive(void);
 
 static int
-__e1000hw_ISR_imp (
+__e1000hw_IRQ_imp (
     struct intel_nic_info_d *dev );
 
 // NIC device handler
@@ -1167,14 +1167,14 @@ static void __e1000_on_receive(void)
     };
 }
 
-// __e1000hw_ISR_imp:
+// __e1000hw_IRQ_imp:
 // Interrupt handler
 // Procedure called by the DeviceInterface_e1000() 
 // + Reads the ICR (Interrupt Cause Register) at offset 0xC0.
 // 
 
 static int
-__e1000hw_ISR_imp(
+__e1000hw_IRQ_imp(
     struct intel_nic_info_d *dev )
 {
     struct intel_nic_info_d *target_dev;
@@ -1190,19 +1190,34 @@ __e1000hw_ISR_imp(
 
 // Validate pointer
     if ((void*) dev == NULL)
-        panic("__e1000hw_ISR_imp: dev\n");
+        panic("__e1000hw_IRQ_imp: dev\n");
     if (dev->magic != 1234){
-        panic("__e1000hw_ISR_imp: dev validation\n");
+        panic("__e1000hw_IRQ_imp: dev validation\n");
     }
     target_dev = dev;
 
     target_dev->busy = TRUE;
 
 
+// #bugbug:
+// We're doing this before reading ICR. That is not good.
+
+// Writing 1 to IMS (0xD0) at the top of the ISR does two unintended things:
+// + Unnecessary MMIO write: IMS is a set-only mask 
+//   register (1 enables bit 0 TXDW, 0 leaves other bits unchanged). 
+//   It does not need to be written inside the ISR—only once during device initialization.
+// + Race window: Modifying IMS right before reading ICR can 
+//   trigger an immediate spurious interrupt cycle on some 
+//   emulated controllers (like QEMU). 
+//
+// #fix: (We are still testing it)
+// Remove this line from the ISR and set your full mask once in your init routine.
+
 // 0xD0 - IMS - Interrupt Mask Set/Read register.
 // Without this, the card may spam interrupts.
 // bit 0 - TXDW - Sets mask for Transmit Descriptor Written Back.
-    __E1000WriteCommand( target_dev, 0xD0, 1 );
+
+    __E1000WriteCommand(target_dev, 0xD0, 1);
 
 
 //
@@ -1213,6 +1228,7 @@ __e1000hw_ISR_imp(
 // ICR - Interrupt Cause Read register
 // #important: This is really necessary. 
 // Without this the controller can stop generating interrupts.
+
     InterruptCause = (uint32_t) __E1000ReadCommand(target_dev, 0xC0);
 
 // Status
@@ -1300,7 +1316,7 @@ The receive descriptor count has fallen below a configured low threshold
         goto fail;
     }
 
-    // 0x01 - Transmit completed.
+    // 0x01 - Transmit completed
     // INTERRUPT_TXDW
     if (InterruptCause & 0x01){
         fTXDW = TRUE;
@@ -1324,18 +1340,41 @@ The receive descriptor count has fallen below a configured low threshold
         fLSC = TRUE;
     } 
 
-    // 0x80 - Reveive.
+    // 0x80 - Packege received
     // INTERRUPT_RXT0
     if (InterruptCause & 0x80){
         fRXT0 = TRUE;
     } 
 
+
+// What 0x10 (RXDMT0) Actually Means
+//
+// + Low Descriptor Warning. The NIC triggers this interrupt when 
+//   the number of free, ready-to-use Receive Descriptors (RDs) remaining 
+//   in the hardware ring buffer drops below a configured 
+//   minimum threshold (set via the RCTL.RDMTS bits).
+//
+// + Ring Starvation Prevention. It acts as an early warning to your 
+//   device driver that the hardware is running out of empty buffers 
+//   to place incoming Ethernet frames into.
+//
+// + Driver Action. When your interrupt handler sees status & 0x10, 
+//   your driver should process received packets, replenish the 
+//   receive descriptor ring with fresh buffers, and update the 
+//   Receive Descriptor Tail (RDT) register so the NIC 
+//   does not drop incoming packets.
+
+    // 0x10 - Good threshold
     // INTERRUPT_RXDMT0
+    // RXDMT0 (Receive Descriptor Minimum Threshold hit)
     if (InterruptCause & 0x10){
         fRXDMT0 = TRUE;
     } 
 
     // TXD_LOW
+    // Bit 15 (0x8000) corresponds to TXD_LOW (Transmit Descriptor Low).
+    // The NIC has finished sending almost all queued packets and 
+    // the transmit ring is nearly empty.
     if (InterruptCause & 0x8000){
         fTXD_LOW = TRUE;
     } 
@@ -1346,6 +1385,15 @@ The receive descriptor count has fallen below a configured low threshold
 //
 
 
+// #bugbug:
+// Using goto done; for all the cases is wrong.
+// The bug: The e1000 frequently sets multiple bits in ICR 
+// at the exact same time. 
+// #test: (Not teste yet)
+// The fix: 
+// Remove goto done; from every if block so all set flags 
+// are serviced in a single ISR pass.
+
 // ---------------------------
     if (fTXDW == TRUE){
         __e1000_on_transmit();
@@ -1354,7 +1402,7 @@ The receive descriptor count has fallen below a configured low threshold
 
 // ---------------------------
     if (fTXQE == TRUE){
-        printk("__e1000hw_ISR_imp: Transmit queue empty\n");
+        printk("__e1000hw_IRQ_imp: Transmit queue empty\n");
         goto done;
     }
 
@@ -1370,7 +1418,7 @@ The receive descriptor count has fallen below a configured low threshold
 
     if (fLSC == TRUE)
     {
-        printk("__e1000hw_ISR_imp: Link status change\n");
+        printk("__e1000hw_IRQ_imp: Link status change\n");
 
         // Get link state
         __e1000_detect_link_info(target_dev);
@@ -1407,13 +1455,13 @@ The receive descriptor count has fallen below a configured low threshold
 
 // ---------------------------
     if (fRXDMT0 == TRUE){
-        printk("__e1000hw_ISR_imp: low threshold\n");
+        printk("__e1000hw_IRQ_imp: low threshold\n");
         goto done;
     }
 
 // ---------------------------
     if (fTXD_LOW == TRUE){
-        printk ("__e1000hw_ISR_imp: status = 0x8000\n");
+        printk ("__e1000hw_IRQ_imp: status = 0x8000\n");
         goto done;
     }
 
@@ -1460,7 +1508,7 @@ static int DeviceInterface_e1000(void)
         goto fail;
     target_dev->input_time = (unsigned long) gE1000InputTime;
 
-    rv = (int) __e1000hw_ISR_imp(target_dev);
+    rv = (int) __e1000hw_IRQ_imp(target_dev);
 
     // #todo
     // Maybe we can handle the rv here.
@@ -1931,6 +1979,14 @@ DDINIT_e1000 (
 
 // Actually we are only initializing with our preferences
     __e1000_reset_controller(intel_nic);
+
+
+// #test
+// Moving it from the handler to the initialization routine.
+// We need to do it one here and not in every interrupt.
+
+    // __E1000WriteCommand( intel_nic, 0xD0, 1 );
+
 
 // This structure is initialized
     intel_nic->initialized = TRUE;
