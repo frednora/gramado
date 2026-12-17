@@ -93,7 +93,8 @@ ports64.o rtc.o \
 sync.o \
 archhal.o \
 hal.o \
-x64.o x64info.o    
+x64.o x64info.o \
+ke.o    
 
 
 
@@ -183,13 +184,16 @@ all:
 	$(CC) -c hal/hal.c  $(KERNEL_INCLUDE) $(CFLAGS) -o hal.o
 
 
+#
+	$(CC) -c ke.c $(KERNEL_INCLUDE) $(CFLAGS) -o ke.o 
+
 #--------
 # Link it
 # Kernel Execution Environment
 # ps: (Ugly path)
 
-	$(LD) -r -o ke.o  $(OBJS)
-	cp ke.o  ../../../../
+	$(LD) -r -o ke_mod.o  $(OBJS)
+	cp ke_mod.o  ../../../../
 	rm *.o
 
 clean:

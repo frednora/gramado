@@ -23,7 +23,5 @@
 // == prototypes =========================
 //
 
-int keInitializeIntake (void);
-
 #endif   
 

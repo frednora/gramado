@@ -114,7 +114,7 @@ objects-y := head_64.o
 objects-y += kmain.o 
 objects-y += apmain.o 
 objects-y += sysinit.o 
-objects-y += ke.o 
+objects-y += ke_mod.o 
 
 
 #

@@ -470,6 +470,8 @@ extern int system_state;
 // Thread
 #include "../halls/dev/exec/ke/intake/ipc/ipc.h"
 
+#include "../halls/dev/exec/ke/ke.h"
+
 
 //
 // sched/
