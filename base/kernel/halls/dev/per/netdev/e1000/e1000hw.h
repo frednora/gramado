@@ -9,6 +9,11 @@
 
 extern int e1000_irq_count;
 
+// PIC limits
+#define E1000_IRQ_MIN  2
+#define E1000_IRQ_MAX  15
+
+
 
 // =====================================================================
 

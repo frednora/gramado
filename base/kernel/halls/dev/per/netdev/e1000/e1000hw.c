@@ -1962,10 +1962,16 @@ DDINIT_e1000 (
     //printk("irqline %d\n", irq_line);   
     //printk("pci_device->irq_line %d\n", pci_device->irq_line);   
 
-    // #ps
-    // We are using a worker in assembly
-    // to create a new entry in the IDT for the Intel NIC.
-    // But maybe we can use a worker in C to do the same thing.
+    if (irq_line < E1000_IRQ_MIN || irq_line > E1000_IRQ_MAX)
+    {
+        panic("e1000: Invalid irq line\n");
+    }
+
+
+// #ps
+// We are using a worker in assembly
+// to create a new entry in the IDT for the Intel NIC.
+// But maybe we can use a worker in C to do the same thing.
 
     __e1000_setup_irq(irq_line);
 
