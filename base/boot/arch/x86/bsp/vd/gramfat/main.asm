@@ -89,7 +89,7 @@ MBR_main:
 ; ----------------------------------
 ; >> Stage 1. The MBR.
 ;-----------------------------------
-    %include "stage1.asm"
+    %include "bootcode/mbrfat16.asm"
 
 eof: 
 

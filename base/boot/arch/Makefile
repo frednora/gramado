@@ -13,16 +13,16 @@ all:
 
 # MBR (backup version)
 # Create backup for MBR 0.
-	@echo "Building MBR0.BIN"
-	@$(NASM) x86/bsp/vd/gramfat/stage1.asm \
+	@echo "Building MBRFAT16.BIN"
+	@$(NASM) x86/bsp/vd/gramfat/bootcode/mbrfat16.asm \
 	-I x86/bsp/vd/gramfat/ \
-	-o MBR0.BIN
-	@echo "Copying MBR0.BIN"
-	@-cp MBR0.BIN  x86/bin/
+	-o MBRFAT16.BIN
+	@echo "Copying MBRFAT16.BIN"
+	@-cp MBRFAT16.BIN  x86/bin/
 
 # MBR (backup version)
 # Create backup for MBR 0.
-	@echo "Building MBR0.BIN"
+	@echo "Building APX86.BIN"
 	@$(NASM) x86/ap/ap_x86.asm -o APX86.BIN
 # ...
 	@echo "Copying APX86.BIN"
@@ -62,7 +62,7 @@ clean-all:
 	-rm *.BIN 
 #	-rm -rf arm/bsp/bin/*.BIN
 	-rm -rf x86/bsp/bin/*.BIN
-	-rm -rf MBR0.BIN 
+	-rm -rf MBRFAT16.BIN 
 	-rm -rf GRAMHV.VHD 
  
 

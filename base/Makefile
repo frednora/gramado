@@ -157,17 +157,17 @@ build-base:
 	@cp $(BOOT_DIR)/arch/GRAMHV.VHD  .
 
 # Copy the bootloader into the rootdir
-	@cp $(BOOT_DIR)/arch/x86/bin/MIAMI.BIN   $(BUILD)/
-	@cp $(BOOT_DIR)/arch/x86/bin/BMGRAM.BIN  $(BUILD)/
-	@cp $(BOOT_DIR)/arch/x86/bin/BLGRAM.BIN  $(BUILD)/
-	@cp $(BOOT_DIR)/arch/x86/bin/MBR0.BIN    $(BUILD)/
-	@cp $(BOOT_DIR)/arch/x86/bin/APX86.BIN   $(BUILD)/
+	@cp $(BOOT_DIR)/arch/x86/bin/MIAMI.BIN     $(BUILD)/
+	@cp $(BOOT_DIR)/arch/x86/bin/BMGRAM.BIN    $(BUILD)/
+	@cp $(BOOT_DIR)/arch/x86/bin/BLGRAM.BIN    $(BUILD)/
+	@cp $(BOOT_DIR)/arch/x86/bin/MBRFAT16.BIN  $(BUILD)/
+	@cp $(BOOT_DIR)/arch/x86/bin/APX86.BIN     $(BUILD)/
 
 # Copy the bootloader into the GRAMADO/ directory
-	@cp $(BOOT_DIR)/arch/x86/bin/MIAMI.BIN   $(BUILD)/
-	@cp $(BOOT_DIR)/arch/x86/bin/BMGRAM.BIN  $(BUILD)/GRAMADO
-	@cp $(BOOT_DIR)/arch/x86/bin/BLGRAM.BIN  $(BUILD)/GRAMADO
-	@cp $(BOOT_DIR)/arch/x86/bin/MBR0.BIN    $(BUILD)/GRAMADO
+	@cp $(BOOT_DIR)/arch/x86/bin/MIAMI.BIN     $(BUILD)/
+	@cp $(BOOT_DIR)/arch/x86/bin/BMGRAM.BIN    $(BUILD)/GRAMADO
+	@cp $(BOOT_DIR)/arch/x86/bin/BLGRAM.BIN    $(BUILD)/GRAMADO
+	@cp $(BOOT_DIR)/arch/x86/bin/MBRFAT16.BIN  $(BUILD)/GRAMADO
 
 # Copy the bootloader into the DE/ directory.
 #	@cp $(BOOT_DIR)/arch/x86/bin/APX86.BIN   $(BUILD)/DE   
