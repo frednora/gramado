@@ -115,9 +115,6 @@ struct cpu_local_d cpu_locals[NR_CPUS];
 // == prototypes ============================================
 //
 
-// Setup fast privilege transition user <--> kernel
-void x64_setup_syscall64(unsigned long handler_address);
-
 // Setup the GS base for a given core
 // Call this once for every core (BSP + APs)
 void x64_setup_cpu_local(int cpu_id);

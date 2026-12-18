@@ -557,7 +557,9 @@ static int input_compare_string(void)
     }
 
     // Testing syscall instruction
-    if ( gramado_strncmp(prompt,"syscall",7) == 0 )
+    // #ps: We are reaching the kernel,
+    // but the return is not working yet.
+    if ( gramado_strncmp(prompt, "syscall", 7) == 0 )
     {
         printf ("syscall: BEFORE\n");
         asm ("syscall \n");

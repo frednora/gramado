@@ -61,6 +61,8 @@ align 16
 ; RSI → arg2
 ; RDX → arg3
 
+;extern _hal_reboot
+
 align 4
 global _systemcall64
 _systemcall64:
@@ -71,7 +73,8 @@ _systemcall64:
 
     mov rax, 0xCAFEBABE        ; test return value
 
-    int 3
+    ;int 3
+    ;call _hal_reboot
 
     mov rcx, qword [.save_rcx]
     mov r11, qword [.save_r11]
@@ -80,6 +83,7 @@ _systemcall64:
     o64 sysret
     ; Hardcoded sysretq (48 0F 07)
     ; db 0x48, 0x0F, 0x07
+    
 
 .save_rcx: dq 0
 .save_r11: dq 0

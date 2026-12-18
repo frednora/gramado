@@ -221,11 +221,6 @@ static void __ap_kmain_imp(void)
 
     x64_setup_cpu_local(lapic_id);
 
-// Setup the usage of syscall in long mode for this AP core
-// #todo: Pick an address for the syscall handler for this AP core.
-
-    // x64_setup_syscall64( (unsigned long) &systemcall64 );
-
 // =================================================================
 
 // Initialize the GDT and the proper TSS for this core

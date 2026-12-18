@@ -62,8 +62,23 @@ int probe_if_cpu_has_support_to_syscall(void)
 }
 
 // ------------------
+#define __IA32_EFER         0xC0000080
+#define __SYSCALL_REG_STAR  0xC0000081
+#define __SYSCALL_REG_LSTAR 0xC0000082
+#define __SYSCALL_REG_FMASK 0xC0000084
 
-#define __IA32_EFER 0xC0000080  // MSR for enabling SYSCALL/SYSRET
+void syscall_set_star(void)
+{
+    uint16_t kernel_cs = (GCODE_SEL * 8);          // 0x08 (Kernel SS = 0x10)
+    uint16_t user_base = (GUCODE_SEL * 8) | 3;     // 0x1B (User SS = 0x23, User CS64 = 0x2B)
+
+    uint32_t lo = 0;                               // Bits [31:0]: Reserved in 64-bit mode
+    uint32_t hi = ((uint32_t)user_base << 16) | kernel_cs; // 0x001B0008
+
+    cpuSetMSR(__SYSCALL_REG_STAR, lo, hi);
+}
+
+// #define __IA32_EFER 0xC0000080  // MSR for enabling SYSCALL/SYSRET
 
 void syscall_enable(void) 
 {
@@ -80,8 +95,8 @@ void syscall_enable(void)
 }
 
 
-#define __SYSCALL_REG_LSTAR 0xC0000082  // MSR for syscall entry point
-#define __SYSCALL_REG_FMASK 0xC0000084  // MSR for syscall flag mask
+//#define __SYSCALL_REG_LSTAR 0xC0000082  // MSR for syscall entry point
+//#define __SYSCALL_REG_FMASK 0xC0000084  // MSR for syscall flag mask
 
 // Set the syscall entry point (correctly handling 64-bit addresses)
 void syscall_set_entry_point(uint64_t ent) 
@@ -90,6 +105,8 @@ void syscall_set_entry_point(uint64_t ent)
     uint32_t beta = (uint32_t)(ent >> 32);         // Upper 32 bits
     cpuSetMSR(__SYSCALL_REG_LSTAR, alpha, beta);
 }
+
+
 
 // Set the syscall mask (disables specific flags during syscall)
 void syscall_set_mask(uint32_t mask) 
@@ -100,7 +117,9 @@ void syscall_set_mask(uint32_t mask)
 }
 
 // See: sw2.asm
-extern unsigned long syscall_handler;
+extern void systemcall64(void);
+
+
 void initialize_syscall(void) 
 {
     // Step 1: Check if SYSCALL is supported
@@ -113,14 +132,18 @@ void initialize_syscall(void)
     // Step 2: Enable SYSCALL/SYSRET in IA32_EFER
     syscall_enable();
 
-    // Step 3: Set the syscall entry point (handler address)
-    syscall_set_entry_point((uint64_t)syscall_handler);
+    // Step 3: Set Ring 0 and Ring 3 base selectors in IA32_STAR (0x001B0008_00000000)
+    syscall_set_star();
 
-    // Step 4: Set the syscall mask (disable specific flags)
-    syscall_set_mask(0x3F);  // Example mask (disable interrupts)
+    // Step 4: Set the syscall entry point (handler address)
+    syscall_set_entry_point((uint64_t) systemcall64);
+
+    // Step 5: Mask TF (bit 8), IF (bit 9), and DF (bit 10)
+    syscall_set_mask(0x700);
 
     printk("SYSCALL setup complete!\n");
 }
+
 
 
 /*

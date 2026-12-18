@@ -1293,6 +1293,11 @@ static int lateinit(void)
     }
 */
 
+// Setup the handler for syscall/sysret.
+// see: detect.c
+
+    initialize_syscall();
+
     return TRUE;
 
 fail:

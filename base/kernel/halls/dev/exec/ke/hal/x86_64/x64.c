@@ -43,92 +43,6 @@ void x64_load_cr8(unsigned long value)
 }
 
 
-/*
-; Setup systemcall64:
-; Privilege transition: Moves execution from CPL=3 (user mode) to CPL=0 (kernel mode).
-; Entry point: Loads RIP from the IA32_LSTAR MSR (Model Specific Register), 
-; which must be set by the OS to point to the kernel’s syscall handler.
-; Stack handling: The kernel is responsible for setting up a 
-; separate stack for handling system calls, often using 
-; the IA32_STAR MSR to define the stack segment.
-; MSR setup: 
-; The OS must configure IA32_STAR, IA32_LSTAR, and IA32_FMASK 
-; before enabling SYSCALL/SYSRET.
-; Shadow stacks (CET): On modern CPUs, SYSCALL also interacts 
-; with shadow stack pointers (IA32_PL3_SSP MSR).
-
-; RCX and R11 are handled automatically by the CPU 
-; when you execute SYSCALL in long mode. 
-; The hardware does the save/restore work as part 
-; of the privilege transition.
-; RCX: The CPU saves the user‑mode RIP (the return address) into RCX.
-; R11: The CPU saves the user‑mode RFLAGS into R11.
-;      Then it masks those flags using the 
-;      IA32_FMASK MSR (to clear bits like interrupt enable).
-;      On SYSRET, R11 is used to restore the original RFLAGS back to user mode.
-
-; Flow summary:
-; 1) User executes SYSCALL.
-; 2) CPU:
-; + Saves RIP → RCX.
-; + Saves RFLAGS → R11.
-; + Loads kernel RIP from IA32_LSTAR.
-; + Loads CS/SS from IA32_STAR.
-; + Applies IA32_FMASK to RFLAGS.
-; 3) Kernel runs syscall handler.
-; 4) Kernel eventually executes SYSRET.
-; 5) CPU:
-; + Restores RIP from RCX.
-; + Restores RFLAGS from R11.
-; + Returns to CPL=3.
-
-*/
-
-extern void systemcall64(void);  // entry point from assembly
-
-
-// Segment selectors (from your GDT setup in x64.c)
-#define KERNEL_CS  0x08
-//#define KERNEL_SS 0x10
-#define USER_CS    0x18  // Base address, without the extra bits.
-//#define USER_SS  0x20  // Base address, without the extra bits.
-
-
-// IA32_EFER  → enable SCE
-// IA32_STAR  → which CS selectors to load
-// IA32_LSTAR → the kernel entry point (systemcall64)
-// IA32_FMASK → which flags to clear on entry
-
-// Setup fast privilege transition user <--> kernel
-void x64_setup_syscall64(unsigned long handler_address)
-{
-    unsigned int lo=0; 
-    unsigned int hi=0;
-
-    // 1. EFER:
-    // Enable SYSCALL/SYSRET in EFER. (set SCE bit)
-    cpuGetMSR(IA32_EFER, &lo, &hi);
-    lo |= 1;
-    cpuSetMSR(IA32_EFER, lo, hi);
-
-    // 2. STAR: 
-    // [63:48] = User CS (for sysret)
-    // [47:32] = Kernel CS
-    unsigned long star = ((unsigned long)USER_CS << 48) | ((unsigned long)KERNEL_CS << 32);
-    cpuSetMSR(IA32_STAR, (unsigned int)star, (unsigned int)(star >> 32));
-
-    // 3. LSTAR: 
-    // entry point RIP for SYSCALL
-    unsigned long lstar = (unsigned long) handler_address;
-    cpuSetMSR(IA32_LSTAR, (unsigned int)lstar, (unsigned int)(lstar >> 32));
-
-    // 4. FMASK: 
-    // clear TF|DF|IF on entry
-    unsigned long fmask = (1 << 8) | (1 << 9) | (1 << 10);
-    cpuSetMSR(IA32_FMASK, (unsigned int)fmask, (unsigned int)(fmask >> 32));
-}
-
-
 // Local worker
 // Helper to write the MSR
 static inline void x64_write_gsbase(uint64_t value)
@@ -429,6 +343,23 @@ __x64_init_gdt_imp(
         1       // g
     );
 
+
+
+// u code 64 (for sysretq: STAR[63:48] + 16 = selector 0x2B)
+    set_gdt_entry ( 
+        &gdt[GUCODE64_SEL], 
+        0,              // limit
+        0x0,            // base
+        SEG_CODE_EXRD,  // type = 0xA (Execute/Read)
+        1,              // s = 1 (Code/Data segment)
+        DPL_RING3,      // dpl = 3
+        1,              // p = 1
+        0,              // avl = 0
+        1,              // L = 1 (64-bit code segment)
+        0,              // DB = 0
+        1               // G = 1
+    );
+
 // ----------------
 
 //
@@ -535,7 +466,11 @@ __x64_init_gdt_imp(
 
     // 0x2B = (0x28+3).
     //x64_load_ltr(0x2B);  // Ring 3 DPL
-    x64_load_ltr(0x28);   // Ring 0 DPL
+    //x64_load_ltr(0x28);   // Ring 0 DPL
+// Load TR (GTSS_SEL is now index 6 -> 6 * 8 = 0x30)
+    // x64_load_ltr(GTSS_SEL * 8); // Evaluates to 6 * 8 = 0x30
+    x64_load_ltr(0x30);
+
 
 // #todo
 // print gdt entries.
@@ -1218,11 +1153,6 @@ int x64_init_intel (void)
 // Local worker
 // Get info from Intel CPU.
     __get_cpu_intel_parameters();
-
-
-// Setup the usage of syscall in long mode for BSP core only
-
-    x64_setup_syscall64( (unsigned long) &systemcall64 );
 
 
 // Clear cr8. Allowing all the 16 interrupts.

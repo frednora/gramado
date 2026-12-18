@@ -13,6 +13,7 @@
 //#define MAXGDTSIZ 65536
 //??
 
+/*
 // ========================
 // Índices na GDT.
 #define GNULL_SEL      0  // Null descriptor
@@ -24,6 +25,21 @@
 #define GTSS_CONT_SEL  6  // tss continuação
 #define GLDT_SEL       7  // Default LDT descriptor
 #define GLDT_CONT_SEL  8  // Default LDT descriptor
+*/
+
+// ========================
+// Índices na GDT.
+#define GNULL_SEL      0  // 0x00: Null descriptor
+#define GCODE_SEL      1  // 0x08: Kernel code descriptor (STAR[47:32])
+#define GDATA_SEL      2  // 0x10: Kernel data descriptor (STAR[47:32] + 8)
+#define GUCODE_SEL     3  // 0x18: User code descriptor (iretq CS / STAR[63:48] base)
+#define GUDATA_SEL     4  // 0x20: User data descriptor (iretq SS / STAR[63:48] + 8)
+#define GUCODE64_SEL   5  // 0x28: User code 64-bit for sysretq (STAR[63:48] + 16)
+#define GTSS_SEL       6  // 0x30: tss
+#define GTSS_CONT_SEL  7  // 0x38: tss continuação
+#define GLDT_SEL       8  // 0x40: Default LDT descriptor
+#define GLDT_CONT_SEL  9  // 0x48: Default LDT descriptor
+
 
 // ========================
 // DPL
