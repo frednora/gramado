@@ -54,6 +54,9 @@ static unsigned long e1000_rx_counter=0;
 static void __e1000_on_transmit(void);
 static void __e1000_on_receive(void);
 
+static void __e1000_on_receive_is_at_minimum(void);
+static void __e1000_on_transmit_is_low(void);
+
 static int
 __e1000hw_IRQ_imp (
     struct intel_nic_info_d *dev );
@@ -71,6 +74,12 @@ __E1000WriteCommand (
     struct intel_nic_info_d *d, 
     uint16_t addr, 
     uint32_t val );
+
+static uint16_t 
+__e1000_read_phy(struct intel_nic_info_d *d, uint32_t reg);
+
+static void 
+__e1000_write_phy(struct intel_nic_info_d *d, uint32_t reg, uint16_t val);
 
 static uint32_t 
 __E1000ReadEEPROM ( 
@@ -142,6 +151,8 @@ unsigned char *e1000hw_get_mac_address(struct intel_nic_info_d *dev)
     return (unsigned char *) dev->mac_address;
 }
 
+
+
 // Read from memory mapped register
 static uint32_t 
 __E1000ReadCommand ( 
@@ -165,6 +176,76 @@ __E1000WriteCommand (
     //if ( (void*) d == NULL ) { return; }
     unsigned long address = (d->registers_base_address + addr);
     *( (volatile unsigned int *) address ) = val;
+}
+
+// Read a 16-bit value from a PHY register via MDIC
+// reg = PHY register address (0-31)
+// Returns the 16-bit value, or 0 on timeout/error
+static uint16_t 
+__e1000_read_phy(struct intel_nic_info_d *d, uint32_t reg)
+{
+    uint32_t mdic;
+    volatile uint32_t timeout;
+
+    if ((void*) d == NULL)
+        return 0;
+    if (d->magic != 1234)
+        return 0;
+
+    // Build MDIC command:
+    // bits 20:16 = register address
+    // bit 21     = PHY address (usually 1)
+    // bits 27:26 = op-code (2 = read)
+    mdic = ((reg & 0x1F) << 16) |
+           (1 << 21) |
+           (2 << 26);
+
+    __E1000WriteCommand(d, 0x20, mdic);   // REG_MDIC = 0x20
+
+    // Wait for Ready bit (bit 28)
+    timeout = 1000;
+    while (!(__E1000ReadCommand(d, 0x20) & (1 << 28)))
+    {
+        if (--timeout == 0)
+            return 0;   // timeout
+    }
+
+    return (uint16_t)(__E1000ReadCommand(d, 0x20) & 0xFFFF);
+}
+
+// Write a 16-bit value to a PHY register via MDIC
+// reg  = PHY register address (0-31)
+// val  = 16-bit value to write
+static void 
+__e1000_write_phy(struct intel_nic_info_d *d, uint32_t reg, uint16_t val)
+{
+    uint32_t mdic;
+    volatile uint32_t timeout;
+
+    if ((void*) d == NULL)
+        return;
+    if (d->magic != 1234)
+        return;
+
+    // Build MDIC command:
+    // bits 15:0  = data
+    // bits 20:16 = register address
+    // bit 21     = PHY address (usually 1)
+    // bits 27:26 = op-code (1 = write)
+    mdic = (val & 0xFFFF) |
+           ((reg & 0x1F) << 16) |
+           (1 << 21) |
+           (1 << 26);
+
+    __E1000WriteCommand(d, 0x20, mdic);   // REG_MDIC = 0x20
+
+    // Wait for Ready bit (bit 28)
+    timeout = 1000;
+    while (!(__E1000ReadCommand(d, 0x20) & (1 << 28)))
+    {
+        if (--timeout == 0)
+            return;   // timeout
+    }
 }
 
 static uint32_t 
@@ -277,9 +358,6 @@ __E1000AllocCont (
 }
 
 // Enable interrupt
-// 0xD0 Message Control (0x0080) Next Pointer (0xE0) Capability ID (0x05)
-// 0000 0001  1111 0111  0000   0010  1101   0111
-// 0x1F6DC, 1f72d7
 static void __e1000_enable_interrupt(struct intel_nic_info_d *nic_info)
 {
     uint32_t value=0;
@@ -287,11 +365,12 @@ static void __e1000_enable_interrupt(struct intel_nic_info_d *nic_info)
     if ((void*) nic_info == NULL){
         panic("__e1000_enable_interrupt: nic_info\n");
     }
-// Enable interrupts
+
 // Set the IMS, Interrupt Mask Set/Read.
-    __E1000WriteCommand (nic_info, 0xD0, 0x1F6DC);
-    //__E1000WriteCommand(nic_info, 0xD0, 0xFB);
-    __E1000WriteCommand(nic_info, 0xD0, 0xFF & ~4);
+    __E1000WriteCommand(nic_info, REG_INTERRUPT_MASK_SET, 0x1F6DC);
+// Update the lower bits
+    __E1000WriteCommand(nic_info, REG_INTERRUPT_MASK_SET, 0xFF & ~4);
+
 // Drag the ICR, Interrupt Cause Read.
     value = (uint32_t) __E1000ReadCommand(nic_info, 0xC0);
 }
@@ -311,8 +390,7 @@ static void __e1000_detect_link_info(struct intel_nic_info_d *d)
 // -------------------------------
 // Bit 1 = Link Up
     val = status & (1 << 1);
-    // Bit 1 in STATUS = Link Up
-    // d->link_state = (status & (1 << 1)) ? 1 : 0; 
+
     if (val) {
         d->link_state = 1;
         //printk("Link state: UP\n");
@@ -324,6 +402,7 @@ static void __e1000_detect_link_info(struct intel_nic_info_d *d)
 // -------------------------------
 // Bits 6-7 = Speed
     val = (status >> 6) & 0x3;
+
     switch (val) 
     {
         case 0: d->speed = 10;    break;
@@ -337,7 +416,7 @@ static void __e1000_detect_link_info(struct intel_nic_info_d *d)
 // -------------------------------
 // Bit 8 = Duplex
     val = status & (1 << 8); 
-    // d->duplex = (status & (1 << 8)) ? 1 : 0;
+
     if (status & (1 << 8)){
         d->duplex = 1;
     } else {
@@ -364,22 +443,39 @@ static void __e1000_detect_link_info(struct intel_nic_info_d *d)
 
 static void __e1000_linkup(struct intel_nic_info_d *d)
 {
-    uint32_t val=0;
-
-    //printk("__e1000_linkup:\n");
+    uint32_t val;
+    uint16_t phy_ctrl;
+    unsigned short Device = 0;
 
     if ((void*) d == NULL)
         return;
     if (d->magic != 1234)
         return;
 
-// CTRL - Device Control Register
-// 0x40 = bit 6 = SLU
+    if (d->pci != NULL)
+    {
+        Device = (unsigned short) d->pci->Device;
+    }
 
-    val = (uint32_t) __E1000ReadCommand(d, REG_CTRL);
-    __E1000WriteCommand (d, REG_CTRL, (val | 0x40));
+    if (Device == 0x100E || Device == 0x1004)
+    {
+        // Classic force-link-up (SLU)
+        val = (uint32_t) __E1000ReadCommand(d, REG_CTRL);
+        __E1000WriteCommand(d, REG_CTRL, (val | 0x40));   // set SLU
+    } 
+    else 
+    {
+        // For newer chips: restart auto-negotiation on the PHY
+        // (skip for classic 82540EM / 82543GC if you prefer)
+        phy_ctrl = __e1000_read_phy(d, 0);          // BMCR
+        __e1000_write_phy(d, 0, phy_ctrl | 0x1200); // Auto-Neg Enable + Restart
 
-    //printk("__e1000_linkup: Done\n");
+        // Classic force-link-up (SLU)
+        val = (uint32_t) __E1000ReadCommand(d, REG_CTRL);
+        __E1000WriteCommand(d, REG_CTRL, (val | 0x40 | 0x20));   // set SLU    
+    }
+
+    // printk("__e1000_linkup: done\n");
 }
 
 // __e1000_linkdown:
@@ -960,11 +1056,15 @@ static void __e1000_on_transmit(void)
     networkUpdateCounter(1);
 }
 
+// #ps:
+// This is an old and well tested implementation.
+// But the loop hangs when testing it on qemu. Not in Virtualbox.
 // e1000hw_send:
 // Send a packet using the Intel e1000 NIC.
 // Prepares a transmit descriptor, copies the data into the NIC buffer,
 // and updates the hardware registers to trigger transmission.
 
+/*
 int 
 e1000hw_send(
     struct intel_nic_info_d *dev, 
@@ -1002,14 +1102,13 @@ e1000hw_send(
         panic("e1000:_send: data\n");
     }
 
-/*
+
 // #todo: This is a work in progress!
 // Let do not send if the adapter is busy.
-    if (target_dev->busy == TRUE) {
-        printk("e1000hw_send: Adapter busy, try later\n");
-        return -EBUSY;
-    }
-*/
+//    if (target_dev->busy == TRUE) {
+//        printk("e1000hw_send: Adapter busy, try later\n");
+//        return -EBUSY;
+//    }
 
     target_dev->busy = TRUE;
 
@@ -1060,6 +1159,10 @@ e1000hw_send(
 // Wait until hardware sets "Descriptor Done" in status.
 // Wait on the old descriptor, which is the one we just filled and sent.
 
+    printk("e1000hw_send: loop\n");
+
+// #bugbug
+// The polling loop isn't volatile (likely culprit)
     while (1){
         if ( (target_dev->legacy_tx_descs[old].status & 0xFF) != 0 ) 
         {
@@ -1067,6 +1170,8 @@ e1000hw_send(
         }
         // Optionally: add a small pause or yield here
     };
+
+    printk("e1000hw_send: loop done\n");
 
     target_dev->busy = FALSE;
     return 0;
@@ -1079,6 +1184,133 @@ fail:
     }
     return (int) -1;
 }
+*/
+
+// #test 
+// New implementation considering a volative structure pointer
+// e1000hw_send:
+// Send a packet using the Intel e1000 NIC.
+// Returns 0 on success, -1 on failure.
+int 
+e1000hw_send(
+    struct intel_nic_info_d *dev, 
+    size_t len, 
+    const char *data )
+{
+    struct intel_nic_info_d *target_dev = NULL;   // initialized for the fail path
+    volatile struct legacy_tx_desc *desc;         // volatile: the NIC writes to it via DMA
+    uint16_t old = 0;
+    unsigned long spin = 0;
+
+// Validate device pointer
+    if ((void*) dev == NULL){
+        printk("e1000hw_send: dev\n");
+        goto fail;
+    }
+    if (dev->magic != 1234){
+        printk("e1000hw_send: dev validation\n");
+        goto fail;
+    }
+    target_dev = dev;
+
+// Validate packet
+    if (len == 0 || len > E1000_DEFAULT_BUFFER_SIZE){
+        printk("e1000hw_send: invalid len=%d\n", (int) len);
+        goto fail;
+    }
+    if ((void*) data == NULL){
+        printk("e1000hw_send: data\n");
+        goto fail;
+    }
+
+// Time in ticks
+    gE1000OutputTime = (unsigned long) get_ticks();
+    target_dev->output_time = gE1000OutputTime;
+
+    target_dev->busy = TRUE;
+
+// Check the REAL link state (STATUS.LU), not a faked one.
+// If it's down, request link up once and check again.
+    __e1000_detect_link_info(target_dev);
+    if (target_dev->link_state == 0)
+    {
+        printk("e1000hw_send: link down (STATUS=%x), trying SLU\n",
+            __E1000ReadCommand(target_dev, REG_STATUS));
+
+        __e1000_linkup(target_dev);
+        __e1000_detect_link_info(target_dev);
+
+        if (target_dev->link_state == 0){
+            printk("e1000hw_send: link still down, aborting\n");
+            goto fail;
+        }
+    }
+
+// Current descriptor index
+    old = target_dev->tx_cur;
+    if (old >= E1000_NUM_TX_DESC){
+        printk("e1000hw_send: old\n");
+        goto fail;
+    }
+
+// #ps: Volatile
+
+    desc = (volatile struct legacy_tx_desc *) &target_dev->legacy_tx_descs[old];
+
+// Copy packet data into the NIC's transmit buffer (VA)
+    memcpy(
+        (void *) target_dev->tx_buffers_virt[old],
+        (const void *) data,
+        (size_t) len );
+
+// Fill in the descriptor.
+// cmd = EOP (0x01) | IFCS (0x02) | RS (0x08) = 0x0B
+// status = 0 (clear DD, so we can wait for the NIC to set it)
+    desc->length = (uint16_t) len;
+    desc->cmd    = (uint8_t) 0x0B;
+    desc->status = (uint8_t) 0;
+
+// Make sure the buffer and the descriptor are fully written
+// before we tell the NIC about them.
+    asm volatile ("mfence" ::: "memory");
+
+// Advance tx_cur (circular)
+    target_dev->tx_cur = (uint16_t) ((old + 1) % E1000_NUM_TX_DESC);
+
+// Write TDT: tells the NIC there's a new packet ready.
+    __E1000WriteCommand(target_dev, 0x3818, target_dev->tx_cur);
+
+// Wait for the DD (Descriptor Done) bit, bit 0 of status.
+// Reading through the volatile pointer forces a fresh load every iteration.
+    spin = 1000000;
+    while ((desc->status & 0x01) == 0)
+    {
+        if (--spin == 0)
+        {
+            // Fail
+            printk("e1000hw_send: TIMEOUT idx=%d TDH=%d TDT=%d STATUS=%x TCTL=%x\n",
+                old,
+                __E1000ReadCommand(target_dev, 0x3810),   // TDH
+                __E1000ReadCommand(target_dev, 0x3818),   // TDT
+                __E1000ReadCommand(target_dev, REG_STATUS),
+                __E1000ReadCommand(target_dev, 0x400));   // TCTL
+            goto fail;
+        }
+        asm volatile ("pause" ::: "memory");
+    }
+
+    target_dev->busy = FALSE;
+    return 0;
+
+fail:
+    if ((void*) target_dev != NULL)
+    {
+        if (target_dev->magic == 1234)
+            target_dev->busy = FALSE;
+    }
+    return (int) -1;
+}
+
 
 // Action after the receiving event
 // Drains RX descriptors, fetches frames, and 
@@ -1167,6 +1399,45 @@ static void __e1000_on_receive(void)
     };
 }
 
+// What 0x10 (RXDMT0) Actually Means
+//
+// + Low Descriptor Warning. The NIC triggers this interrupt when 
+//   the number of free, ready-to-use Receive Descriptors (RDs) remaining 
+//   in the hardware ring buffer drops below a configured 
+//   minimum threshold (set via the RCTL.RDMTS bits).
+//
+// + Ring Starvation Prevention. It acts as an early warning to your 
+//   device driver that the hardware is running out of empty buffers 
+//   to place incoming Ethernet frames into.
+//
+// + Driver Action. When your interrupt handler sees status & 0x10, 
+//   your driver should process received packets, replenish the 
+//   receive descriptor ring with fresh buffers, and update the 
+//   Receive Descriptor Tail (RDT) register so the NIC 
+//   does not drop incoming packets.
+// 0x10 - Still good threshold
+// Receive at minimum
+// INTERRUPT_RXDMT0
+// RXDMT0 (Receive Descriptor Minimum Threshold hit)
+
+static void __e1000_on_receive_is_at_minimum(void)
+{
+    // At minimum means, it is still good for receiving.
+    // #todo: Maybe we need to set this state into the structure
+}
+
+// TXD_LOW
+// Bit 15 (0x8000) corresponds to TXD_LOW (Transmit Descriptor Low).
+// The NIC has finished sending almost all queued packets and 
+// the transmit ring is nearly empty.
+
+static void __e1000_on_transmit_is_low(void)
+{
+    // Low means, we have good space to transmit.
+    // #todo: Maybe we need to set this state into the structure
+}
+
+
 // __e1000hw_IRQ_imp:
 // Interrupt handler
 // Procedure called by the DeviceInterface_e1000() 
@@ -1217,7 +1488,7 @@ __e1000hw_IRQ_imp(
 // Without this, the card may spam interrupts.
 // bit 0 - TXDW - Sets mask for Transmit Descriptor Written Back.
 
-    __E1000WriteCommand(target_dev, 0xD0, 1);
+    // __E1000WriteCommand(target_dev, REG_INTERRUPT_MASK_SET, 1);
 
 
 //
@@ -1364,7 +1635,8 @@ The receive descriptor count has fallen below a configured low threshold
 //   Receive Descriptor Tail (RDT) register so the NIC 
 //   does not drop incoming packets.
 
-    // 0x10 - Good threshold
+    // 0x10 - Still good threshold
+    // Receive at minimum
     // INTERRUPT_RXDMT0
     // RXDMT0 (Receive Descriptor Minimum Threshold hit)
     if (InterruptCause & 0x10){
@@ -1397,13 +1669,13 @@ The receive descriptor count has fallen below a configured low threshold
 // ---------------------------
     if (fTXDW == TRUE){
         __e1000_on_transmit();
-        goto done;
+        // goto done;
    }
 
 // ---------------------------
     if (fTXQE == TRUE){
         printk("__e1000hw_IRQ_imp: Transmit queue empty\n");
-        goto done;
+        // goto done;
     }
 
 // ---------------------------
@@ -1436,41 +1708,40 @@ The receive descriptor count has fallen below a configured low threshold
         if (target_dev->link_state == 1) {
             __e1000_handle_link_up(target_dev);
         } else {
+
+            printk("e1000: Link is Down\n");
             __e1000_handle_link_down(target_dev);
 
-            // #ps:
-            // Brute force for now
-            printk("e1000: Force link up\n");
+            // #ps: Brute force for now
+            printk("e1000: Force link up (bugbug)\n");
             __e1000_linkup(target_dev);
         }
 
-        goto done;
+        // goto done;
     }
 
 // --------------------------------
     if (fRXT0 == TRUE){
         __e1000_on_receive();
-        goto done;
+        // goto done;
     }
 
 // ---------------------------
     if (fRXDMT0 == TRUE){
-        printk("__e1000hw_IRQ_imp: low threshold\n");
-        goto done;
+        // printk("__e1000hw_IRQ_imp: low threshold\n");
+        __e1000_on_receive_is_at_minimum();
+        // goto done;
     }
 
 // ---------------------------
     if (fTXD_LOW == TRUE){
-        printk ("__e1000hw_IRQ_imp: status = 0x8000\n");
-        goto done;
+        __e1000_on_transmit_is_low();
+        // printk ("__e1000hw_IRQ_imp: status = 0x8000\n");
+        // goto done;
     }
 
 
 done:
-
-    // ??
-    // #maybe: Clear all the bits.( Write 1b, clear the bit.)
-    // __E1000WriteCommand( target_dev, 0xC0, 0xffffffff );
 
     target_dev->busy = FALSE;
     return 0;
@@ -1991,7 +2262,7 @@ DDINIT_e1000 (
 // Moving it from the handler to the initialization routine.
 // We need to do it one here and not in every interrupt.
 
-    // __E1000WriteCommand( intel_nic, 0xD0, 1 );
+    // __E1000WriteCommand( intel_nic, REG_INTERRUPT_MASK_SET, 1 );
 
 
 // This structure is initialized
