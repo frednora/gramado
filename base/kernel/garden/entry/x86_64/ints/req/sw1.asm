@@ -88,8 +88,24 @@ _systemcall64:
     push r14
     push r15
 
+    ;push ds
+    ;push es
+    push fs
+    push gs
+    push rsp
+    pushfq
+
 
 ; -----------------------------------
+
+; #test
+; We need to handle the CPL value
+
+    ; xor r15, r15
+    ; mov r15d, dword cs
+    ; mov qword [.save_cs], r15
+    ; and r15, 3
+    ; mov qword [_sc_sycall_cpl], rax
 
 ;
 ; Parameters
@@ -108,9 +124,22 @@ _systemcall64:
     mov rdx,  r9   ; RDX <-- arg3
     mov rcx,  r10  ; RCX <-- arg4
 
+    fxsave [__sw_local_fpu_buffer]
+
     call _sc_syscall
 
+    fxrstor [__sw_local_fpu_buffer]
+
 ; -----------------------------------
+
+    mov qword [.scSyscallRet], rax 
+
+    popfq
+    pop rsp
+    pop gs
+    pop fs
+    ;pop es
+    ;pop ds
 
     pop r15
     pop r14
@@ -134,7 +163,8 @@ _systemcall64:
     mov rsp, qword [.save_rsp]
 
 ; #test: Fake return value
-    mov rax, 0xCAFEBABE
+    ; mov rax, 0xCAFEBABE
+    mov rax, qword [.scSyscallRet]
 
     ; Hardcoded sysretq (48 0F 07)
     ; db 0x48, 0x0F, 0x07
@@ -143,6 +173,8 @@ _systemcall64:
 .save_rcx: dq 0
 .save_r11: dq 0
 .save_rsp: dq 0
+.save_CS:   dq 0
+.scSyscallRet: dq 0
 
 
 ;------------------------
@@ -204,7 +236,7 @@ RequestHall_int128:
     push r13
     push r14
     push r15
-    
+ 
     ;push ds
     ;push es
     push fs

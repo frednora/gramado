@@ -382,5 +382,6 @@ void *sc_syscall (
     // #todo:
     // Maybe we can smply call sc80h()
 
-    return NULL;
+    // return NULL;
+    return (void*) 0xCAFECAFE;
 }
