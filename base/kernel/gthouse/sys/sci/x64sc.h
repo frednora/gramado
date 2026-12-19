@@ -32,6 +32,13 @@ void *sc83h (
     unsigned long arg3, 
     unsigned long arg4 );
 
+// Same as 80h but using the syscall instruction.
+void *sc_syscall ( 
+    unsigned long number, 
+    unsigned long arg2, 
+    unsigned long arg3, 
+    unsigned long arg4 );
+
 #endif   
 
 

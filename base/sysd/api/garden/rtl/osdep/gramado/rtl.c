@@ -123,6 +123,30 @@ void *sc83 (
     return (void *) __Ret; 
 }
 
+// System call.
+// Fast syscall instruction (System V AMD64 ABI: RAX, RDI, RSI, RDX).
+// The System V AMD64 ABI & Register Mapping (RAX, RDI, RSI, RDX, R10, R8, R9)
+void *gramado_syscall (
+    unsigned long number,
+    unsigned long arg2,
+    unsigned long arg3,
+    unsigned long arg4 )
+{
+    unsigned long __Ret = 0;
+
+// Clobbers (things modified unexpectedly)
+
+    asm volatile (
+        "syscall \n"
+        : "=a" (__Ret)
+        : "a" (number), "D" (arg2), "S" (arg3), "d" (arg4)
+        : "rcx", "r11", "cc", "memory"  
+    );
+
+    return (void *) __Ret;
+}
+
+
 
 // #test
 // hvcall for paravirtualization 

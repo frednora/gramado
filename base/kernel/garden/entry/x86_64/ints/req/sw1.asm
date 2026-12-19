@@ -61,6 +61,7 @@ align 16
 ; RSI → arg2
 ; RDX → arg3
 
+extern _sc_syscall
 ;extern _hal_reboot
 
 align 4
@@ -71,19 +72,73 @@ _systemcall64:
     mov qword [.save_r11], r11
     mov qword [.save_rsp], rsp
 
-    mov rax, 0xCAFEBABE        ; test return value
+    push rax
+    push rbx
+    push rcx
+    push rdx
+    push rsi
+    push rdi
+    push rbp
+    push r8
+    push r9
+    push r10
+    push r11
+    push r12
+    push r13
+    push r14
+    push r15
 
-    ;int 3
-    ;call _hal_reboot
+
+; -----------------------------------
+
+;
+; Parameters
+;
+
+; They came from ring in the following order:
+; RAX, RDI, RSI, RDX ...
+
+    and rax, 0x00000000FFFFFFFF  ; Arg 1
+    mov r8,  rdi  ; save Arg 2          
+    mov r9,  rsi  ; save Arg 3
+    mov r10, rdx  ; save Arg 4
+
+    mov rdi,  rax  ; RDI <-- arg1 (service number)
+    mov rsi,  r8   ; RSI <-- arg2
+    mov rdx,  r9   ; RDX <-- arg3
+    mov rcx,  r10  ; RCX <-- arg4
+
+    call _sc_syscall
+
+; -----------------------------------
+
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop r11
+    pop r10
+    pop r9
+    pop r8
+    pop rbp
+    pop rdi
+    pop rsi
+    pop rdx
+    pop rcx
+    pop rbx
+    pop rax
+
 
     mov rcx, qword [.save_rcx]
     mov r11, qword [.save_r11]
     mov rsp, qword [.save_rsp]
 
-    o64 sysret
+; #test: Fake return value
+    mov rax, 0xCAFEBABE
+
     ; Hardcoded sysretq (48 0F 07)
     ; db 0x48, 0x0F, 0x07
-    
+    o64 sysret   
 
 .save_rcx: dq 0
 .save_r11: dq 0

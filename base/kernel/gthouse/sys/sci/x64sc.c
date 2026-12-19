@@ -366,3 +366,21 @@ void *sc83h (
     return (void*) sci3(number, arg2, arg3, arg4);
 }
 
+// Same as 80h but using the syscall instruction.
+void *sc_syscall ( 
+    unsigned long number, 
+    unsigned long arg2, 
+    unsigned long arg3, 
+    unsigned long arg4 )
+{
+    printk("sc_syscall: number=[%d]\n", number);
+    printk("a2=[%x] a3=[%x] a4=[%x]\n", 
+        arg2, arg3, arg4 
+    );
+
+
+    // #todo:
+    // Maybe we can smply call sc80h()
+
+    return NULL;
+}

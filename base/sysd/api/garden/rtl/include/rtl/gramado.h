@@ -43,8 +43,6 @@
 
 // #define RTL_ABS(X)    (((X) < 0) ? (-(X)) : (X))
 
-
-
 // #todo: create cool defines.
 //#define SC80_NR    0x80
 //#define SC81_NR    0x81
@@ -83,6 +81,16 @@ void *sc83 (
     unsigned long b, 
     unsigned long c, 
     unsigned long d );
+
+
+// System call.
+// Fast syscall instruction (System V AMD64 ABI: RAX, RDI, RSI, RDX).
+// The System V AMD64 ABI & Register Mapping (RAX, RDI, RSI, RDX, R10, R8, R9)
+void *gramado_syscall (
+    unsigned long number,
+    unsigned long arg2,
+    unsigned long arg3,
+    unsigned long arg4 );
 
 // =====================================================
 

@@ -562,8 +562,10 @@ static int input_compare_string(void)
     if ( gramado_strncmp(prompt, "syscall", 7) == 0 )
     {
         printf ("syscall: BEFORE\n");
-        asm ("syscall \n");
-        printf ("syscall: AFTER\n");
+        // asm ("syscall \n");
+        unsigned long rv = (unsigned long) gramado_syscall(1,2,3,4);
+        printf ("syscall: AFTER %x\n", rv);
+
         goto exit_cmp;
     }
 
