@@ -134,6 +134,10 @@ typedef enum {
 // Thread flags
 //
 
+// #todo
+// Who created this thing?
+// There is no order here
+
 // General system flags (t->flags)
 #define TF_BLOCKED_SENDING      0x00000001  // Thread blocked trying to send
 #define TF_BLOCKED_RECEIVING    0x00000002  // Thread blocked trying to receive
@@ -167,8 +171,7 @@ typedef enum {
 #define TF_RESUMED          0x20000000  // Thread resumed after suspension
 #define TF_TERMINATED       0x40000000  // Thread terminated (final cleanup pending)
 #define TF_REUSE            0x80000000  // Thread marked for reuse (THREAD_STOCK)
-// TF_DISPLAYSERVER_READY ?
-
+#define TF_IN_SYSCALL       0x100000000  // Running the ISR.
 
 
 // Input/UI flags (t->input_flags)
@@ -363,6 +366,7 @@ struct thread_d
 // TF_BLOCKED_SENDING - Blocked when trying to send.
 // TF_BLOCKED_RECEIVING - Blocked when trying to receive.
 // ...
+
     unsigned long flags;
 
     unsigned long input_flags;
@@ -630,12 +634,6 @@ struct thread_d
 // The current privilege level
     unsigned int rflags_current_iopl;
 
-
-// The thread is running in the ring0 phase
-// after the isr request.
-//    int in_syscall;
-
-
 // #remember: We compare this with the core's irql.
     int irql;
 
@@ -647,7 +645,6 @@ struct thread_d
 // goes to the end of the queue or not.
 
     int preempted;
-
 
 // ========================================================
 // ORDEM: 

@@ -59,6 +59,16 @@ void *sci2 (
     t->transition_counter.to_user++;
 // ---------------------------------
 
+// The thread is running in the ring0 phase
+// after the isr request.
+// #todo:
+// We need to work on the return value for all the 
+// calls in order toreset this flag.
+// (we're not using a syscall table for now)
+
+    // t->flags |= TF_IN_SYSCALL;
+
+
     // debug_print("sci2: [TODO]\n");
 
 // Profiling in the process structure.
@@ -1193,11 +1203,9 @@ void *sci2 (
 // Counter
     // __default_syscall_counter++;
 
-// #todo
-// Maybe kill the caller. 
-// Maybe return.
+// Cleaning the flag
+    // t->flags &= ~TF_IN_SYSCALL;
 
-    panic("sci2: [FIXME] default syscall\n");
     return NULL;
 }
 

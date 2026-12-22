@@ -271,6 +271,14 @@ void *sci0 (
     t->transition_counter.to_user++;
 // ---------------------------------
 
+// The thread is running in the ring0 phase
+// after the isr request.
+// #todo:
+// We need to work on the return value for all the 
+// calls in order toreset this flag.
+// (we're not using a syscall table for now)
+
+    // t->flags |= TF_IN_SYSCALL;
 
     // #debug
     //debug_print("sc0:\n");
@@ -313,7 +321,11 @@ void *sci0 (
 
 // 0
     if (number == SCI0_NULL)
+    {
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
         return NULL;
+    }
 
 // 1 (i/o) Essa rotina pode ser usada por 
 // um driver em user mode.
@@ -330,6 +342,10 @@ void *sci0 (
             (int) 0,               // fake disk id. #bugbug
             (unsigned long) arg2,   
             (unsigned long) arg3 ); 
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -347,7 +363,11 @@ void *sci0 (
         storage_write_sector(
             (int) 0,               // fake disk id. #bugbug 
             (unsigned long) arg2, 
-            (unsigned long) arg3 ); 
+            (unsigned long) arg3 );
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -377,6 +397,10 @@ void *sci0 (
             (unsigned long) message_address[2],
             (char *)        message_address[3],
             (char)          message_address[4] );
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -385,6 +409,10 @@ void *sci0 (
     if (number == SCI0_SYS_VSYNC)
     {
         sys_vsync();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -400,6 +428,10 @@ void *sci0 (
             (unsigned long) a3,  // x
             (unsigned long) a4,  // y
             0 );                 // rop_flags
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -416,6 +448,10 @@ void *sci0 (
             (unsigned long) a4, 
             COLOR_WHITE,
             0 );   // rop_flags
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -439,6 +475,10 @@ void *sci0 (
             (unsigned long) message_address[3],
             (unsigned int)  message_address[4],
             (unsigned long) message_address[5] );
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -453,6 +493,9 @@ void *sci0 (
             (unsigned long) message_address[1],
             (unsigned long) message_address[2],
             (unsigned long) message_address[3] ); 
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
         return NULL;
     }
 
@@ -464,6 +507,10 @@ void *sci0 (
     {
         //invalidate_screen();
         refresh_screen();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -471,6 +518,10 @@ void *sci0 (
     if (number == 12)
     {
         int rv_fsync_int = (int) sys_fsync(arg2);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return (void*) (rv_fsync_int & 0xFFFFFFFF);
     }
 
@@ -479,6 +530,9 @@ void *sci0 (
     {
         // int rv_fsync_int = (int) sys_fdatasync(arg2);
         // return (void*) (rv_fsync_int & 0xFFFFFFFF);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
 
         return NULL;
     }
@@ -538,8 +592,13 @@ void *sci0 (
 // Reserved: 33 - free number
 
 // 34: Setup cursor position for the current virtual console
-    if (number == SCI0_WINK_SET_CURSOR){
+    if (number == SCI0_WINK_SET_CURSOR)
+    {
         wink_set_cursor((unsigned long) arg2, (unsigned long) arg3);
+        
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -571,8 +630,6 @@ void *sci0 (
     }
 
 // 42 - free
-
-
 
 // 43 - Create an empty file
 // See: fs.c
@@ -620,6 +677,9 @@ void *sci0 (
             (unsigned int) wproxy_Color 
         );
 
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -640,32 +700,43 @@ void *sci0 (
             (unsigned long) message_address[8]   // ca_h
         );
  
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
 // 49 - Show system info
 // See: sys.c
-    if (number == SCI0_SHOW_SYSTEM_INFO){
+    if (number == SCI0_SHOW_SYSTEM_INFO)
+    {
         sys_show_system_info((int) arg2);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
 // 50
 
 // 51
-// #test
 // Set fullscreen exclusive mode
-    if (number == 51){
+    if (number == 51)
+    {
         InputBrokerInfo.fullscreen_exclusive = TRUE;
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
-// #test
 // Slab allocator for shared memory
 // See: paging
     if (number == 55)
     {
-        // Get a 2MB user mode shared region.
+        // Get a 2MB user mode shared region
         return (void*) get_2mb_user_heap_page();
     }
 
@@ -673,8 +744,13 @@ void *sci0 (
 
 // 65 - Put a char in the current virtual console
 // IN: ch, console id.
-    if (number == SCI0_KGWS_PUTCHAR){
+    if (number == SCI0_KGWS_PUTCHAR)
+    {
         __servicePutChar((int) arg2, (int) arg3);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -698,6 +774,10 @@ void *sci0 (
                 p->exit_in_progress = TRUE;
             }
         }
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -800,6 +880,10 @@ void *sci0 (
     if (number == SCI0_CURRENTPROCESSINFO)
     {
         show_currentprocess_info();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -812,6 +896,10 @@ void *sci0 (
 // 82 - Show information about all the processes
     if (number == 82){
         show_process_information();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -851,6 +939,10 @@ void *sci0 (
                 p->flower->wait4tid_pending = TRUE;
             }
         }
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL; 
     }
 
@@ -975,6 +1067,10 @@ void *sci0 (
     if (number == 121){
         debug_print("sci0: [121] sys_sigaction not implemented\n");
         //return (void*) sys_sigaction();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -991,8 +1087,13 @@ void *sci0 (
 // #todo: 
 // Precisamos armazenasr os argumentos em algum lugar.
 // #bugbug: Precisamos criar um request.
-    if (number == 124){
+    if (number == 124)
+    {
         kernel_request = KR_DEFERED_SYSTEMPROCEDURE;
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1025,6 +1126,10 @@ void *sci0 (
             (int) arg2, 
             (unsigned short) (arg3 & 0xFFFF), 
             (unsigned int)   (arg4 & 0xFFFFFFFF) );
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1032,7 +1137,11 @@ void *sci0 (
 
 
 // 130 - Draw text
-    if (number == 130){
+    if (number == 130)
+    {
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1050,6 +1159,10 @@ void *sci0 (
             (unsigned long)  message_address[2],    // c
             (unsigned long)  message_address[3],    // fg
             (unsigned long)  message_address[4] );  // bg
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1063,6 +1176,10 @@ void *sci0 (
             (unsigned long)  message_address[1],   // y 
             (unsigned long)  message_address[2],   // color
             (unsigned long)  message_address[3] ); // c
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1148,19 +1265,32 @@ void *sci0 (
 // #bugbug: We need to delete the functions in ring 3 
 // that are still calling it.
 
-    if (number == SCI0_PWD){
+    if (number == SCI0_PWD)
+    {
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
 // 171 - Get current volume id
-    if (number == SCI0_GETCURRENTVOLUMEID){
+    if (number == SCI0_GETCURRENTVOLUMEID)
+    {
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return (void *) current_volume;
     }
 
 // 172 - Set current volume id
 //#bugbug: Estamos modificando, sem aplicar nenhum filtro.
-    if (number == SCI0_SETCURRENTVOLUMEID){
+    if (number == SCI0_SETCURRENTVOLUMEID)
+    {
         current_volume = (int) arg2;
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1169,8 +1299,13 @@ void *sci0 (
 // o numero do volume e o número do diretório,
 // args in: disk id, volume id, directory id
 // See: fs.c
-    if (number == SCI0_LISTFILES){
-        fsListFiles( arg2, arg3, arg4 );
+    if (number == SCI0_LISTFILES)
+    {
+        fsListFiles(arg2, arg3, arg4);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1188,9 +1323,14 @@ void *sci0 (
 // +Atualiza o pathname na string global.
 // +Carrega o arquivo referente ao diretório atual.
 // See: fs.c
-    if (number == 175){
+    if (number == 175)
+    {
         debug_print("sci0: 175\n");
         sys_cd_command((char *) arg2);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1202,6 +1342,10 @@ void *sci0 (
     {
         debug_print("sci0: 176\n");
         fs_pathname_backup(CurrentPID, (int) arg3);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1214,6 +1358,10 @@ void *sci0 (
     {
         debug_print("sci0: [177]\n");
         fsList((const char *) arg2);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1260,7 +1408,11 @@ void *sci0 (
 // 210~219: terminal/virtual console support.
 
 // 211
-    if (number == SCI0_GETCURRENTTERMINAL){
+    if (number == SCI0_GETCURRENTTERMINAL)
+    {
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return (void *) current_terminal;
     }
 
@@ -1269,6 +1421,10 @@ void *sci0 (
     {
         // #todo: Permissions.
         current_terminal = (int) arg2;
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1300,15 +1456,24 @@ void *sci0 (
 // Poderia ser uma chamada para configurar o posicionamento 
 // e outra para configurar as dimensões.
 // #todo: Atomic stuff.
-    if (number == SCI0_GET_KERNELSEMAPHORE){
+    if (number == SCI0_GET_KERNELSEMAPHORE)
+    {
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return (void *) __spinlock_ipc;
     }
 
 // 227 - close gate
 // Entering critical section.
 // See: te.c
-    if (number == SCI0_CLOSE_KERNELSEMAPHORE){
+    if (number == SCI0_CLOSE_KERNELSEMAPHORE)
+    {
         process_close_gate(CurrentPID);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1319,8 +1484,13 @@ void *sci0 (
 // essa flag. Isso fica mais fácil de lembrar se
 // existir uma flag na estrutura de processo.
 // See: te.c
-    if (number == SCI0_OPEN_KERNELSEMAPHORE){
+    if (number == SCI0_OPEN_KERNELSEMAPHORE)
+    {
         process_open_gate(CurrentPID);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1329,7 +1499,11 @@ void *sci0 (
 //---------------------
 
 // 236 - Get tty id
-    if (number == 236){
+    if (number == 236)
+    {
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return (void *) current_tty;
     }
 
@@ -1354,8 +1528,13 @@ void *sci0 (
 
 // 248 - sys_execve()
 // see: kunistd.c in libk/
-    if (number == 248){
+    if (number == 248)
+    {
         printk("[248]: sys_execve() Not implemented\n");
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return (void *) -1;
     }
 
@@ -1528,6 +1707,10 @@ void *sci0 (
         message_address[2] = bldisp_get_current_mouse_x();
         message_address[3] = bldisp_get_current_mouse_y();
         // ...
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         // signature
         return (void*) 1234;
         //return NULL;
@@ -1552,13 +1735,25 @@ void *sci0 (
     if (number == SCI0_SYS_UNAME)
 	{
         int_retval = (-EFAULT); //Bad address
-        if ((void*) arg2 == NULL){
+        if ((void*) arg2 == NULL)
+        {
+            // Cleaning the flag
+            // t->flags &= ~TF_IN_SYSCALL;
+
             return (void*) (int_retval & 0xFFFFFFFF);
         }
         int_retval = (int) sys_uname((struct utsname *) arg2);
-        if (int_retval < 0){
+        if (int_retval < 0)
+        {
+            // Cleaning the flag
+            // t->flags &= ~TF_IN_SYSCALL;
+
             return (void*) (int_retval & 0xFFFFFFFF);
 		}
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
 		return NULL;  //ok
     }
 
@@ -1569,6 +1764,10 @@ void *sci0 (
     {
         debug_print("sci0: [390]\n");
         // bg_initialize(,COLOR_BLUE,TRUE);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1585,6 +1784,10 @@ void *sci0 (
             (unsigned long) message_address[3],
             (unsigned int)  message_address[4],
             (unsigned long) message_address[5] );
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1599,14 +1802,22 @@ void *sci0 (
     {
         debug_print("sci0: SCI0_GET_DS_PID\n");
         cg = (struct cgroup_d *) arg2;
-        if ((void *) cg == NULL){
+        if ((void *) cg == NULL)
+        {
+            // Cleaning the flag
+            // t->flags &= ~TF_IN_SYSCALL;
+
             return NULL;
         }
         if ( cg->used == TRUE && cg->magic == 1234 )
         {
             return (void *) cg->service_display_server.pid; 
         }        
-        // It means pid=0.
+        // It means pid=0
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1635,21 +1846,15 @@ void *sci0 (
         if (__ds_ok == TRUE){
             return (void*) TRUE;
         }
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }   
 
-// #deprecated
-// 514 - get wm PID for a given cgroup
-    if (number == SCI0_GET_WM_PID){
-        panic("sci0: SCI0_GET_WM_PID\n");
-        return NULL;
-    }
-// #deprecated
-// 515 - set wm PID for a given cgroup
-    if (number == SCI0_SET_WM_PID){
-        panic("sci0: SCI0_SET_WM_PID\n");
-        return NULL;
-    }
+// 514 - free
+// 515 - free
 
 // --------------------------------------------
 // 518 - Register the ring3 browser.
@@ -1674,6 +1879,10 @@ void *sci0 (
         if (browser_server_ok == TRUE){
             return (void*) TRUE;
         }
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }   
 
@@ -1684,7 +1893,11 @@ void *sci0 (
 // This is a ring0 pointer.
 // A ring3 process can't handle this thing.
 // Get current cgroup. (ring0 pointer hahaha)
-    if (number == 519){
+    if (number == 519)
+    {
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return (void *) system_cg;
     }
 
@@ -1708,6 +1921,10 @@ void *sci0 (
                 return (void *) TRUE;  //ok 
             }
         }
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL; //fail
     }    
 
@@ -1750,6 +1967,10 @@ void *sci0 (
         if (CurrentTID == INIT_TID){
             taskswitch_lock();
         }
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1760,6 +1981,10 @@ void *sci0 (
         if (CurrentTID == INIT_TID){
             taskswitch_unlock();
         }
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1770,6 +1995,10 @@ void *sci0 (
         if (CurrentTID == INIT_TID){
             scheduler_lock();
         }
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1780,6 +2009,10 @@ void *sci0 (
         if (CurrentTID == INIT_TID){
             scheduler_unlock();
         }
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1791,6 +2024,10 @@ void *sci0 (
         // #bugbug
         // Showing only one type of object,
         devmgr_show_device_list(ObjectTypeTTY);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1899,20 +2136,34 @@ void *sci0 (
             (unsigned long) message_address[1],
             (unsigned long) message_address[2],
             (unsigned long) message_address[3] );
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
-// 893 - Invalidate the thread's surface rectangle.
-    if (number == 893){
+// 893 - Invalidate the thread's surface rectangle
+    if (number == 893)
+    {
         __invalidate_surface_rectangle();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
     //...
 
 // 896 - Invalidate the whole screen
-    if (number == 896){
+    if (number == 896)
+    {
         invalidate_screen();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1921,17 +2172,29 @@ void *sci0 (
     if (number == 897)
     {
         __service897();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
 // 898 - Enter the kernel console. (enable prompt)
     if (number == 898){
         input_enter_kernel_console();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 // 899 - Exit the kernel console. (disable prompt)
     if (number == 899){
         input_exit_kernel_console();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -1983,6 +2246,10 @@ void *sci0 (
     if (number == 940)
     {
         wink_use_windowing_system();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
     // ...
@@ -2016,6 +2283,10 @@ void *sci0 (
             (unsigned long) arg2,    // long1  
             (unsigned long) arg3 );  // long2
         */
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -2024,6 +2295,10 @@ void *sci0 (
     if (number == 999)
     {
         fs_show_root_fs_info();
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -2107,6 +2382,10 @@ void *sci0 (
     if (number == 1008)
     {
         show_socket_for_a_process((int) arg2);
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -2115,6 +2394,10 @@ void *sci0 (
     if (number == 1009)
     {
         sys_socket_shutdown( (int) arg2, (int) arg3 );
+
+        // Cleaning the flag
+        // t->flags &= ~TF_IN_SYSCALL;
+
         return NULL;
     }
 
@@ -2151,10 +2434,10 @@ void *sci0 (
 
 // ...
 
-// ========================================================
-// done:
-
     // __default_syscall_counter++;
+
+// Cleaning the flag
+    // t->flags &= ~TF_IN_SYSCALL;
 
     return NULL;
 }

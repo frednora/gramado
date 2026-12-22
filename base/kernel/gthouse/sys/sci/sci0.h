@@ -462,15 +462,9 @@
 // We need a helper function for this.
 #define SCI0_SET_DS_PID  513
 
-// #deprecated
-// 514 - get wm PID for a given cgroup
-// IN: cgroup
-#define SCI0_GET_WM_PID  514
+// 514 - free
+// 515 - free
 
-// #deprecated
-// 515 - set wm PID for a given cgroup
-// IN: cgroup, pid
-#define SCI0_SET_WM_PID  515
 
 // Ingo for ws and wm.
 //#define SCI0_SHOW_X_SERVER_INFO  516  // show x server info
