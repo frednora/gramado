@@ -900,7 +900,6 @@ static int input_compare_string(void)
         goto exit_cmp;
     }
 
-/*
     // demo01
     if ( gramado_strncmp(prompt,"demo01",6) == 0 )
     {
@@ -911,7 +910,7 @@ static int input_compare_string(void)
         isTimeToQuitCmdLine = TRUE;
         goto exit_cmp;
     }
-*/
+
 
     // ...
 

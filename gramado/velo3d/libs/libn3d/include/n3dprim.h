@@ -31,6 +31,17 @@ struct n3d_vec_d
     unsigned int color;
 };
 
+// When the vector has 4 values.
+// Good for the math.
+struct n3d_vec4_d 
+{
+    float x;
+    float y;
+    float z;
+    float w;
+    unsigned int color;
+};
+
 // float 3D triangle
 // For nora3d library.
 struct n3d_triangle_d

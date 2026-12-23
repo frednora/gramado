@@ -315,8 +315,10 @@ build-install-de:
 # dependencies
 	@cp $(L2_SHELL_ASSETS)/themes/theme01/*.BMP  $(BUILD)/DE
 
-# Velociraptor 3D demo
+# Velociraptor 3D demos
 	@-cp $(L2_VELO3D)/bin/ENG00.BIN   $(BUILD)/DE/
+	@-cp $(L2_VELO3D)/bin/ENG01.BIN   $(BUILD)/DE/
+
 # dependencies
 	@-cp $(L2_VELO3D)/assets/OBJ06.TXT  $(BUILD)/
 	@-cp $(L2_VELO3D)/assets/OBJ07.TXT  $(BUILD)/
