@@ -2271,6 +2271,23 @@ DDINIT_e1000 (
 // Let's save the pointer for the current nic
     currentNIC = intel_nic;
 
+//
+// #test
+// At this point we gotta plug this NIC device driver into
+// a network interface
+//
+
+
+// #todo
+// #test
+
+    if ((void*) CurrentNetworkInterface != NULL)
+    {
+        CurrentNetworkInterface->priv_nic = 
+            (struct intel_nic_info_d *) intel_nic;
+    }
+
+
 // Global flag
     e1000_initialized = TRUE;
 

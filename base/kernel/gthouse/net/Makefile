@@ -105,7 +105,7 @@ all:
 	$(Q)$(CC) -c sockint.c  $(KERNEL_INCLUDE) $(CFLAGS) -o sockint.o
 
 # Network inteface support
-	$(Q)$(CC) -c ifconfig/netif.c  $(KERNEL_INCLUDE) $(CFLAGS) -o netif.o
+	$(Q)$(CC) -c netif/netif.c  $(KERNEL_INCLUDE) $(CFLAGS) -o netif.o
 
 # ethernet
 	$(Q)$(CC) -c ethernet/ethernet.c  $(KERNEL_INCLUDE) $(CFLAGS) -o ethernet.o

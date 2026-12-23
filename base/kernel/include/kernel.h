@@ -412,7 +412,9 @@ extern int system_state;
 #include "../gthouse/net/sockint.h"  //
 #include "../gthouse/net/socket.h"   // last always
 #include "../gthouse/net/domain.h"
-#include "../gthouse/net/ifconfig/netif.h"  // Network interface
+
+#include "../gthouse/net/netif/netif.h"  // Network interface
+
 // Top level header for net/
 #include "../gthouse/net/net.h"     //(network) Gerenciamento de rede.  
 

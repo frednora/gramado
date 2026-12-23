@@ -19,6 +19,9 @@ struct net_interface_d
 
     int initialized;
 
+// It points to a struture for the NIC device driver.
+    void *priv_nic;
+
     char name[NET_IF_NAME_SIZE];   // Interface name (e.g., "eth0")
     int link_up;     // Physical link status
 

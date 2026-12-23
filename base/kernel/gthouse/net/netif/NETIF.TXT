@@ -1,0 +1,45 @@
+
+
+Kernel abstraction layer
+============================
+
+
+Network Interface (netif / iface)
+
+This is the logical representation of a network port.
+One physical NIC usually creates one (or more) netifs.
+
+ps: (nic device driver and network interface operates together)
+
+Typical fields:
++ name (eth0, enp0s3…)
++ MAC address
++ MTU
++ flags (UP, RUNNING, PROMISC…)
++ pointer to the underlying driver / device
++ statistics
++ IP configuration (or link to it)
++ queues / ring buffers (sometimes owned by the driver, sometimes by the netif)
+
+The netif is what the rest of the kernel (and userland) talks to. 
+The driver is hidden behind it.
+
+=================================================
+
+PCI bus enumeration
+        ↓
+NIC driver probe → creates driver private structure
+        ↓
+Driver registers a netif (or the core creates one and hands it to the driver)
+        ↓
+netif is brought UP → driver enables RX/TX, IRQs, etc.
+        ↓
+Incoming packet:  hardware → driver → netif → protocol stack
+Outgoing packet:  socket → protocol stack → netif → driver → hardware
+
+Core idea (the most important sentence)
++ The network interface is the kernel-visible abstraction.
++ The NIC driver is the hardware-specific implementation that sits underneath it.
+
+They are two different structures that point to each other.
+

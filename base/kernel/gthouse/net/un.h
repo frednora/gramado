@@ -25,8 +25,12 @@ typedef __sa_family_t  sa_family_t;
 
 #define UNIX_PATH_MAX  108
 
-// #bugbug
-// #ps: Historically it was 16 bytes
+// It is the Unix domain socket address structure, 
+// used for local inter-process communication (IPC) 
+// via filesystem pathnames.
+// + AF_UNIX (or AF_LOCAL)
+// + Pathname (108 bytes on Linux; 104 on BSD/macOS)
+
 struct sockaddr_un 
 {
     uint16_t sun_family; 

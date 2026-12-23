@@ -66,6 +66,8 @@ int netif_initialize(void)
     struct net_interface_d *ni;
     register int i=0;
 
+    CurrentNetworkInterface = NULL;
+
 // Create object
     ni = (void*) kmalloc( sizeof(struct net_interface_d) );
     if ((void*) ni == NULL)
@@ -75,6 +77,11 @@ int netif_initialize(void)
     ni->used = TRUE;
     ni->magic = 1234;
     ni->initialized = FALSE;
+
+// No NIC device driver connected to it yet.
+    ni->priv_nic = NULL;
+
+
     // name
     for (i=0; i<NET_IF_NAME_SIZE; i++){
         ni->name[i] = 0;    
