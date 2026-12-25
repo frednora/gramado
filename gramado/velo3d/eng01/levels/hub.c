@@ -2139,19 +2139,20 @@ void demoHumanoidSetup(void)
 
     register int i=0;
 
+/*
 // The seqeunce values.
 // These are the 12 faces in order.
-     int seq[36] = { 
+    int seq[36] = { 
         1,2,4, 1,4,3, // north 
         3,4,6, 3,6,5, // top 
         5,6,8, 5,8,7, // south 
         7,8,2, 7,2,1, // bottom 
         2,8,6, 2,6,4, // east 
         7,1,3, 7,3,5  // west 
-        };
-
+    };
     int seq_i=0;
     int seq_max = 12 * 3;
+*/
 
 /*
     for (i=0; i<8; i++){
@@ -2176,11 +2177,13 @@ void demoHumanoidSetup(void)
     __setupTerrain();
 
     int count=0;
-    int rand1=0;
+    // int rand1=0;
 
 // =============================================================
 // Humanoids (Player + Enemies)
 // =============================================================
+
+// 128 vectors per model
 
     for (count=0; count<MODEL_MAX; count++)
     {
@@ -2204,13 +2207,12 @@ void demoHumanoidSetup(void)
         model->interaction_radius = (float) 0.8f;
                 
         // Initialize vectors
-        for (i=0; i<128; i++){
+        for (i=0; i<VECTORS_PER_MODEL; i++){
             model->vecs[i].x = (float) 0.0f;
             model->vecs[i].y = (float) 0.0f;
             model->vecs[i].z = (float) 0.0f;
         };
 
-    
         // -- Test -----------------------------------------------------
         struct obj_element_d elem;
         //struct n3d_vec_d vertex;     
@@ -2345,8 +2347,7 @@ void demoHumanoidSetup(void)
         s_model->rop = 0;
 
         // Initialize vectors
-        for (i=0; i<128; i++)
-        {
+        for (i=0; i<VECTORS_PER_MODEL; i++){
             s_model->vecs[i].x = (float) 0.0f;
             s_model->vecs[i].y = (float) 0.0f;
             s_model->vecs[i].z = (float) 0.0f;
@@ -2362,6 +2363,9 @@ void demoHumanoidSetup(void)
 
         int VertexCounter = 1; 
         int FaceCounter = 1;
+        // #bugbug:
+        // Our limit of vectors is VECTORS_PER_MODEL
+        // Our limit of faces is FACES_PER_MODEL
         do {
             //if (VertexCounter > 8)
                 //break;
@@ -2524,7 +2528,8 @@ void demoHumanoidSetup(void)
 // World
 //
 
-    if ((void *) current_world_3d == NULL){
+    if ((void *) current_world_3d == NULL)
+    {
         printf("current_world_3d\n");
         exit(0);
     }

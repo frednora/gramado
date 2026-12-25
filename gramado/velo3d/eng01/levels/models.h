@@ -39,6 +39,10 @@ typedef enum {
 // 6. Inventory & Equipment
 // 7. Appearance & Customization (especially in modern games)
 
+#define VECTORS_PER_MODEL  128
+#define FACES_PER_MODEL    128
+#define COLORS_PER_MODEL   128
+
 struct model_d
 {
     // Header
@@ -48,15 +52,15 @@ struct model_d
     // Geometry
 
     // We don't need 32 vectors. But its ok.
-    struct n3d_vec_d vecs[128]; //32
+    struct n3d_vec_d vecs[VECTORS_PER_MODEL];
     int vertex_count; // how many faces are stored
 
     // Faces (12 triangles for a cube) 
-    struct n3d_face_d faces[128];  // (16+1) each face has vi[3] indices 
+    struct n3d_face_d faces[FACES_PER_MODEL];  // (16+1) each face has vi[3] indices 
     int face_count; // how many faces are stored
-
-    unsigned int colors[128];  //32 #bugbug: colors needs to fit the number of faces.
-
+// Face color
+// #ps: Same as the number of faces
+    unsigned int colors[COLORS_PER_MODEL];
     unsigned long rop;  // Desired ROP value
 
     float fThetaAngle;

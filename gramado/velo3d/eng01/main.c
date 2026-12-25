@@ -1,5 +1,5 @@
 /*
-# demo00 - 3D game for Gramado OS.
+# demo01 - 3D game for Gramado OS.
 # This is also a server.
 # It's called by the init process.
 # 2022 - Created by Fred Nora.
