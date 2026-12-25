@@ -661,8 +661,11 @@ static int input_compare_string(void)
         printf ("init: This is the first user application. instance={%x}\n",
             InstanceID );
         
-        do_create_stuff();
+        // do_create_stuff();
     
+        //long ldValue = 123456781234;
+        //printf("Signed long %ld\n", ldValue);
+
         goto exit_cmp;
     }
 

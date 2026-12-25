@@ -2242,11 +2242,9 @@ char *kinguio_utoa(
         kinguio_i2hex_versao2(lu, cp, 16);
     else 
         __utoa_r(lu, cp);
+
     return dst;
-
-    return dst;  //#bugbug
 }
-
 
 char *kinguio_itoa (int val, char *str) 
 {
@@ -2287,7 +2285,7 @@ char *kinguio_itoa (int val, char *str)
     return str;
 }
 
-// #local
+// Append bytes
 static char *_vsputs_r(char *dest, char *src)
 {
     unsigned char *usrc  = (unsigned char *) src;
@@ -2314,7 +2312,8 @@ kinguio_vsprintf(
 
 // d|i|x
     int   d=0;
-    long ld=0;  //signed long
+    long ld=0;  // signed long
+
 // u
     //unsigned char u=0;
     unsigned int   u=0;
@@ -2343,50 +2342,63 @@ kinguio_vsprintf(
             
             switch (fmt[index]){
             
-            // int
+            // int (Char type)
             case 'c':
-                //*_c_r = c = (char) va_arg (ap, int);
-                c = (char) va_arg (ap, int);
+                c = (char) va_arg(ap, int);
                 *_c_r = c;
-                str_tmp = _vsputs_r( str_tmp, _c_r );  //print
+                str_tmp = _vsputs_r(str_tmp, _c_r);
                 break;
 
             // char*
             case 's':
             case 'S':
                 s = va_arg(ap, char*);
-                if( (void*) s != NULL ){
-                    str_tmp = _vsputs_r(str_tmp,s);
+                if ((void*) s != NULL){
+                    str_tmp = _vsputs_r(str_tmp, s);
                 }
-                if( (void*) s == NULL ){
-                    str_tmp = _vsputs_r(str_tmp,"(null)");
+                if ((void*) s == NULL){
+                    str_tmp = _vsputs_r(str_tmp, "(null)");
                 }
                 break;
 
             // int
             case 'd':
             case 'i':
-                d = va_arg (ap, int);
-                kinguio_itoa (d,buffer);
-                str_tmp = _vsputs_r(str_tmp,buffer);
+                if(type64bit == TRUE){
+                    ld = va_arg(ap, long);
+                    // #bugbug: 
+                    // We are using unsigned (utoa) here.
+                    // But at least its long.
+                    kinguio_utoa(ld, buffer, 10);  // ok
+                    str_tmp = _vsputs_r(str_tmp, buffer);
+                    type64bit=FALSE;     
+                    break;
+                }
+                d = va_arg(ap, int);
+                kinguio_itoa(d,buffer);
+                str_tmp = _vsputs_r(str_tmp, buffer);
                 break;
 
             // unsigned long
             case 'u':
+
+                // (unsigned long)
                 //'lu'
-                if(type64bit==TRUE){
-                    lu = va_arg (ap, unsigned long);
+                if (type64bit == TRUE){
+                    lu = va_arg(ap, unsigned long);
                     //kinguio_itoa (lu,buffer);
-                    kinguio_utoa(lu, buffer, 10);  //ok
-                    str_tmp  = _vsputs_r(str_tmp,buffer);
+                    kinguio_utoa(lu, buffer, 10);  // ok
+                    str_tmp = _vsputs_r(str_tmp, buffer);
                     type64bit=FALSE;
                     break;
                 }
+
+                // (unsigned int)
                 //if(type64bit==FALSE){
-                u = va_arg (ap, unsigned int);
-                kinguio_itoa (u,buffer);
+                u = va_arg(ap, unsigned int);
+                kinguio_itoa(u, buffer);
                 //utoa(u, buffer, 10);
-                str_tmp  = _vsputs_r(str_tmp,buffer);
+                str_tmp  = _vsputs_r(str_tmp, buffer);
                 //}
                 break;
 
@@ -2394,37 +2406,36 @@ kinguio_vsprintf(
             case 'X':
             case 'x':
                 //'lx'  #fail
-                if(type64bit==TRUE){
+                if (type64bit==TRUE){
                     lu = va_arg (ap, unsigned long);
                     //kinguio_itoa (lu,buffer);
                     kinguio_utoa(lu, buffer, 16);
-                    str_tmp  = _vsputs_r(str_tmp,buffer);
+                    str_tmp  = _vsputs_r(str_tmp, buffer);
                     type64bit=FALSE;
                     break;
                 }
-                d = va_arg (ap, int);
+                d = va_arg(ap, int);
                 //d = va_arg (ap, unsigned int);
-                kinguio_i2hex(d,buffer,8);
-                str_tmp  = _vsputs_r(str_tmp,buffer);
+                kinguio_i2hex(d, buffer, 8);
+                str_tmp  = _vsputs_r(str_tmp, buffer);
                 break;
 
             default:
-                str_tmp = _vsputs_r(str_tmp,"%%");
+                str_tmp = _vsputs_r(str_tmp, "%%");
                 break;
             };
             break;
 
         default:
             *_c_r = fmt[index];
-            str_tmp  = _vsputs_r(str_tmp,_c_r);
+            str_tmp = _vsputs_r(str_tmp, _c_r);
             break;
         };
 
         ++index;
     };
 
-// done:
-// Return size ?
+// done: Return the string size
     return (int) ((long)str_tmp - (long)str);
 }
 //=============================================================
