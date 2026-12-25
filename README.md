@@ -2,6 +2,12 @@
 
 Fred Nora: gramado
 
+```
++ This hobby os was created by hand during the PRE-AI era.
++
++ ++++ THIS REPOSITORY IS GONNA BE ARCHIVED SOON! ++++
++
+```
 
 # How to test it?
 
